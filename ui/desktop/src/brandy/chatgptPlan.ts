@@ -139,18 +139,40 @@ export function searchOf(item: Json): Omit<WebSearch, 'session'> {
   };
 }
 
+/** OpenAI's own marks for a source, such as "cite turn3view0" between signs that no font has. */
+const MARKS = /[ \t]?\ue200[^\ue201"]*\ue201/g;
+const LONGEST_MARK = 300;
+
+/** Takes the marks out of a text that comes in pieces, also when one is cut in two. */
+export class Unmarked {
+  private held = '';
+
+  add(piece: string): string {
+    const text = (this.held + piece).replace(MARKS, '');
+    const open = text.search(/[ \t]?\ue200/);
+    const cut = open >= 0 && text.length - open < LONGEST_MARK ? open : text.length;
+    this.held = text.slice(cut);
+    return text.slice(0, cut);
+  }
+}
+
 /** Takes out what the engine can't read, and puts the sources under an answer that lacks them. */
 export class Answer {
   private text = '';
   private readonly sources: Source[] = [];
+  private readonly unmarked = new Unmarked();
   /** Where its text is. A step that only calls a tool has none. */
   private place: Json | null = null;
 
   constructor(private readonly onSearch: (search: Omit<WebSearch, 'session'>) => void) {}
 
   /** The events for the engine in place of this one. */
-  take(event: Json): Json[] {
-    const type = String(event.type);
+  take(raw: Json): Json[] {
+    const type = String(raw.type);
+    const isPiece = type === 'response.output_text.delta';
+    const event: Json = isPiece
+      ? { ...raw, delta: this.unmarked.add(String(raw.delta ?? '')) }
+      : JSON.parse(JSON.stringify(raw).replace(MARKS, ''));
     if (type.startsWith('response.web_search_call')) return [];
     if (type === 'response.output_item.added' || type === 'response.output_item.done') {
       if (!isSearch(event.item)) return [event];
@@ -160,13 +182,14 @@ export class Answer {
       });
       return [];
     }
-    if (type === 'response.output_text.delta') {
+    if (isPiece) {
       this.text += event.delta;
       this.place = {
         item_id: event.item_id,
         output_index: event.output_index,
         content_index: event.content_index,
       };
+      if (!event.delta && raw.delta) return [];
     }
     if (type === 'response.output_text.annotation.added') {
       this.note(event.annotation as Json);

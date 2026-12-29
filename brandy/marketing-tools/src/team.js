@@ -56,7 +56,7 @@ const SCHEDULE = text('The title or the id of the schedule');
 const TOOLS = [
   tool(
     'start_thread',
-    'Gives one piece of work to an agent of the team, in a thread of its own that the user can open and follow. Use it for everything that makes something or takes more than a minute. Start one thread for each result, all in the same answer when they do not need each other: they run side by side. The result comes back to this chat by itself, so never wait for it or ask for it. The agent does not see this chat.',
+    'Gives one piece of work to an agent of the team, in a thread of its own that the user can open and follow. Use it for everything that makes something or takes more than a minute. One thread takes all results that belong together. Start several in the same answer when they do not need each other: they run side by side. The result comes back to this chat by itself, so never wait for it or ask for it. The agent does not see this chat.',
     {
       title: text('What the thread makes, in three to six words, such as "Plan October blog posts"'),
       agent: text('The agent that does it, by its name from the list of the team, such as "Email Marketer". Write "Brandy" for work that fits nobody.'),

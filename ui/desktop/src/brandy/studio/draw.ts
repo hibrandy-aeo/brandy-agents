@@ -26,6 +26,8 @@ export interface Job {
   format?: 'png' | 'pdf' | 'mp4';
   /** A web page: drawn in its full length, once as on a phone, and looked over. */
   web?: boolean;
+  /** A large logo, which also comes back small enough to be part of the page. */
+  logo?: string;
   seconds?: number;
   sound?: string;
   preview?: boolean;
@@ -199,6 +201,19 @@ const smaller = (png: Buffer): Buffer => {
     : png;
 };
 
+const LOGO_WIDTHS = [512, 320, 200];
+const LOGO_BYTES = 45_000;
+
+/** The logo in the largest size that still fits into a page, with what is see-through in it. */
+function smallLogo(file: string): Buffer | undefined {
+  const logo = nativeImage.createFromPath(file);
+  if (logo.isEmpty()) return;
+  const { width } = logo.getSize();
+  return LOGO_WIDTHS.map((most) =>
+    (width > most ? logo.resize({ width: most, quality: 'best' }) : logo).toPNG()
+  ).find((png) => png.length <= LOGO_BYTES);
+}
+
 const inches = (px: number) => px / 96;
 
 export async function drawJob(job: Job, dir: string, assets: string): Promise<Drawn> {
@@ -269,6 +284,8 @@ export async function drawJob(job: Job, dir: string, assets: string): Promise<Dr
   const work = async (): Promise<Drawn> => {
     await window.loadURL(`${HOST}/page/0`);
     await page.setUp();
+    const logo = job.logo && smallLogo(job.logo);
+    if (logo) await save('logo.png', logo);
     if (job.kind === 'design') {
       await design(job, page, contents, save, show, info, stage);
     } else {

@@ -5,14 +5,16 @@ import { acpRenameSession } from '../../../acp/sessions';
 import type { TeamReply, TeamRequest } from '../../../brandy/api';
 import { createSession } from '../../../sessions';
 import type { Message } from '../../../types/message';
+import type { Session } from '../../../types/session';
 import type { FixedExtensionEntry } from '../../ConfigContext';
-import { agentRecipe, listAgents } from '../agents';
+import { agentRecipe, listAgents, modelSettings } from '../agents';
 import { filesWritten } from '../code/work';
 import { textOf } from '../job/documents';
 import { isAnswer } from '../job/unanswered';
 import { isOnThisComputer } from '../modelNames';
 import { startsTurn } from '../cards/cards';
 import { CLOUD } from '../models/cloud';
+import type { Chosen } from '../models/useChangeModel';
 import { listSkills } from '../skills/skills';
 import {
   NO_BRAND,
@@ -145,6 +147,20 @@ async function handedTo(name: string, task: string) {
   }
 }
 
+/** For work that no agent fits, done by Brandy in a thread. */
+const brandyRecipe = (title: string, model?: Chosen) => ({
+  version: '1.0.0',
+  title,
+  description: 'Work for the team',
+  instructions: 'You are Brandy, and you do this job yourself.',
+  ...modelSettings(model),
+});
+
+const modelOf = ({ provider_name, model_config }: Session): Chosen | undefined =>
+  provider_name && model_config?.model_name
+    ? { provider: provider_name, model: model_config.model_name }
+    : undefined;
+
 async function openThread(
   lead: string,
   args: TeamRequest['args'],
@@ -153,10 +169,11 @@ async function openThread(
   const title = text(args.title) || 'New thread';
   const { agent, task } = await handedTo(text(args.agent), text(args.task));
   const { session: leader, activePromptAttemptId: batch } = snapshotOf(lead)!;
-  const model = agent ? (await readAgentModels())[agent.name] : undefined;
+  // "Same as Brandy" means this chat, also when other chats now start with another model.
+  const model = (agent && (await readAgentModels())[agent.name]) ?? modelOf(leader!);
   const session = await createSession(leader!.working_dir, {
     allExtensions: extensions,
-    agentRecipe: agent ? agentRecipe(agent, title, model) : undefined,
+    agentRecipe: agent ? agentRecipe(agent, title, model) : brandyRecipe(title, model),
   });
   await acpRenameSession(session.id, title);
   await giveRole(session.id, TEAM_ROLE);

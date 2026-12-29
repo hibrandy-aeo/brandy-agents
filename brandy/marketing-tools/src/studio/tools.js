@@ -264,20 +264,30 @@ const LOGO_MARK = /LOGO_DATA|(?<=\ssrc\s*=\s*["'])logo(?=["'])/g;
 const INLINE_BYTES = 60_000;
 const inside = (folder, file) => !path.relative(folder, file).startsWith('..') && !path.isAbsolute(path.relative(folder, file));
 
-/** Puts the brand's logo into a saved page, so that it also shows outside the app. A large one goes next to it. */
+const LOGO_IN = 'The logo is in the page now, so the page is one file. Do not put it in again. Change the page with small edits from here on, and do not read it whole.';
+const asData = (file, data) => {
+  const ending = path.extname(file).slice(1).toLowerCase();
+  return `data:image/${{ svg: 'svg+xml', jpg: 'jpeg' }[ending] ?? ending};base64,${data.toString('base64')}`;
+};
+
+/** Puts the brand's logo into a saved page, so that it also shows outside the app. `large`: only the app can make it small enough. */
 function putLogoIn(from, page, logo) {
   if (page.search(LOGO_MARK) < 0 || !inside(here(), from)) return { page, said: '' };
   if (!logo || !existsSync(logo)) return { page, said: 'The brand has no saved logo, so write its name as text instead of the logo.' };
-  const ending = path.extname(logo).slice(1).toLowerCase();
   const data = readFileSync(logo);
-  let value = `data:image/${{ svg: 'svg+xml', jpg: 'jpeg' }[ending] ?? ending};base64,${data.toString('base64')}`;
-  if (data.length > INLINE_BYTES) {
-    value = `brand-logo.${ending}`;
-    copyFileSync(logo, path.join(path.dirname(from), value));
-  }
-  const next = page.replace(LOGO_MARK, () => value);
+  if (data.length > INLINE_BYTES) return { page, said: '', large: logo };
+  const next = page.replace(LOGO_MARK, () => asData(logo, data));
   writeFileSync(from, next);
-  return { page: next, said: data.length > INLINE_BYTES ? `The logo is next to the page as "${value}".` : 'The logo is in the page now. Change the page with small edits from here on, and do not read it whole.' };
+  return { page: next, said: LOGO_IN };
+}
+
+/** `small`: what the app made of a large logo. Without it the logo goes next to the page. */
+function putLargeLogoIn(from, logo, small) {
+  const name = `brand-logo${path.extname(logo).toLowerCase()}`;
+  if (!small) copyFileSync(logo, path.join(path.dirname(from), name));
+  const value = small ? asData(small, readFileSync(small)) : name;
+  writeFileSync(from, readFileSync(from, 'utf8').replace(LOGO_MARK, () => value));
+  return small ? LOGO_IN : `The logo is next to the page as "${name}".`;
 }
 
 /** A drawing as SVG becomes a page of its own size. A small one is drawn twice as large, so it stays sharp. */
@@ -298,13 +308,14 @@ async function makeDesign({ title, html, file, width, height, format, seconds },
   let page = String(html ?? '');
   let base = here();
   let logoSaid = '';
+  let large = '';
   let web = false;
   let from = '';
   const look = await knownLook();
   if (!page.trim() && file) {
     from = localPath(file);
     if (!from || !existsSync(from)) throw new Error(`File not found: ${file}`);
-    ({ page, said: logoSaid } = putLogoIn(from, readFileSync(from, 'utf8'), look.logo));
+    ({ page, said: logoSaid, large } = putLogoIn(from, readFileSync(from, 'utf8'), look.logo));
     base = path.dirname(from);
     web = !/^(pdf|mp4)$/i.test(format ?? '') && isWebPage(page);
   }
@@ -332,9 +343,10 @@ async function makeDesign({ title, html, file, width, height, format, seconds },
     .replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/gi, (whole, _q, value) => (/^(data:|#)/i.test(value) ? whole : `url("${address(value)}")`));
   const head = web ? (/fonts\.googleapis/i.test(page) ? '<link rel="stylesheet" href="/studio/fonts.css">' : '') : `<link rel="stylesheet" href="/studio/base.css"><style>:root{--color:${look.color};--accent:${look.accent || look.color};--ink:#0a0a0a;--paper:#ffffff}body{font-family:var(--body)}section.page{position:relative;width:${size.width}px;height:${size.height}px;overflow:hidden}${look.headline === 'sans' ? ':root{--head:var(--body)}' : ''}h1,h2{font-family:var(--head);font-weight:${look.headline === 'sans' ? 800 : 400}}</style>`;
   page = /<head[^>]*>/i.test(page) ? page.replace(/<head[^>]*>/i, (tag) => `${tag}<meta charset="utf-8">${head}`) : `<!doctype html><html><head><meta charset="utf-8">${head}</head><body>${page}</body></html>`;
-  const { outputs, info, clean } = await render({ kind: 'design', pages: [{ html: page, own: true }], files, ...size, format: type, web, seconds: Math.min(30, Math.max(1, Number(seconds) || 8)), preview: true }, { seconds: 290 });
+  const { outputs, info, clean } = await render({ kind: 'design', pages: [{ html: page, own: true }], files, ...size, format: type, web, ...(large ? { logo: large } : {}), seconds: Math.min(30, Math.max(1, Number(seconds) || 8)), preview: true }, { seconds: 290 });
   try {
-    const results = outputs.filter((f) => !f.endsWith('preview.png') && !f.endsWith(LOOK));
+    if (large) logoSaid = putLargeLogoIn(from, large, outputs.find((f) => path.basename(f) === 'logo.png'));
+    const results = outputs.filter((f) => !/^(preview|logo)\.png$/.test(path.basename(f)) && !f.endsWith(LOOK));
     const more = type === 'pdf' ? { pages: info.pages } : type === 'mp4' ? { ...size, seconds: info.seconds } : size;
     const drawn = results.map((from, i) => ({ from, name: web ? path.basename(from) : results.length > 1 ? `${i + 1}.${type}` : undefined, type, ...(web ? {} : more) }));
     if (drawn.length === 1) delete drawn[0].name;

@@ -3,12 +3,12 @@ import type { ClaudeGauge, ClaudeProblem, ClaudeState } from '../../../brandy/ap
 import { worksByItself } from '../../../acp/notes';
 import type { ProviderDetails } from '../../../types/providers';
 import { live } from '../live';
+import { CLAUDE_CODE } from './claudeCode';
 import { rememberLabels } from './labels';
 import type { Pick } from './modelList';
 import { useKept } from '../kept';
 
-/** The engine's name for work that goes through the user's own Claude Code. */
-export const CLAUDE_CODE = 'claude-acp';
+export { CLAUDE_CODE };
 
 const state = live<ClaudeState | null>(null, (set) => {
   void window.electron.brandy.claude.state().then(set);

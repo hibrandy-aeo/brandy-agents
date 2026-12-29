@@ -11,7 +11,8 @@ import type { ConfigKey, ProviderDetails } from '../../../types/providers';
 import { LOCAL_PROVIDER } from '../modelNames';
 import { live } from '../live';
 import { asService, CHATGPT, OLD_CHATGPT } from './chatgpt';
-import { asClaude, CLAUDE_CODE } from './claude';
+import { asClaude } from './claude';
+import { CLAUDE_CODE } from './claudeCode';
 import { asCloud, CLOUD, CLOUD_IS_OPEN } from './cloud';
 import { asPlan, GEMINI_PLAN, GROK_PLAN, PLAN_PROGRAMS } from './plans';
 

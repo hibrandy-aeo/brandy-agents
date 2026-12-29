@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.7.4",
+    "date": "2026-12-29",
+    "items": [
+      "An agent set to \"Same as Brandy\" now always uses the model of the chat that gave it the job.",
+      "Web pages with a large logo take one step less, and the logo is part of the page.",
+      "The Claude plan shows its right name, and says that it uses the limits of your plan.",
+      "Answers on the ChatGPT plan no longer show odd marks where a source belongs.",
+      "What belongs together, such as posts and a PDF, is one job now and is checked once. That uses less of your plan."
+    ]
+  },
+  {
     "version": "0.7.3",
     "date": "2026-12-29",
     "items": [

@@ -392,6 +392,36 @@ it('tells what is searched and names the sources that the answer leaves out', as
   ]);
 });
 
+it('leaves out the marks for sources that only OpenAI can read', async () => {
+  await account.connect();
+  const delta = (text: string) => ({
+    type: 'response.output_text.delta',
+    item_id: 'm',
+    delta: text,
+  });
+  const mark = '\ue200cite\ue202turn3view0\ue201';
+  const whole = `Done. ${mark}\n\nNext.`;
+  answers = [
+    stream(
+      delta('Done. \ue200ci'),
+      delta('te\ue202turn3view0'),
+      delta('\ue201\n\nNext.'),
+      { type: 'response.output_text.done', item_id: 'm', text: whole },
+      {
+        type: 'response.completed',
+        response: {
+          output: [{ type: 'message', content: [{ type: 'output_text', text: whole }] }],
+        },
+      }
+    ),
+  ];
+  const { events } = await ask();
+  const pieces = events.filter(({ type }) => type === 'response.output_text.delta');
+  expect(pieces.map(({ delta: text }) => text).join('')).toBe('Done.\n\nNext.');
+  expect(events.at(-2)!.text).toBe('Done.\n\nNext.');
+  expect(JSON.stringify(events)).not.toContain('turn3view0');
+});
+
 it('names no sources for a step without text, which the engine could not read', async () => {
   await account.connect();
   answers = [

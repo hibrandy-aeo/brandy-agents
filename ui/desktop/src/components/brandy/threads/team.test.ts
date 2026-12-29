@@ -33,7 +33,11 @@ vi.mock('../../../sessions', () => ({
     return { id };
   }),
 }));
-vi.mock('../agents', () => ({ listAgents: vi.fn(), agentRecipe: vi.fn(() => ({ title: 'x' })) }));
+vi.mock('../agents', () => ({
+  listAgents: vi.fn(),
+  agentRecipe: vi.fn(() => ({ title: 'x' })),
+  modelSettings: vi.fn((model?: Chosen) => ({ settings: model })),
+}));
 let schedules: Automation[] = [];
 const paused = new Set<string>();
 vi.mock('../../../acp/schedules', () => ({
@@ -231,6 +235,17 @@ describe('the team', () => {
     ]);
     expect(notes.t1.service).toBe('claude-acp');
     expect(mail.map(([to]) => to)).toEqual(['t1', 't2']);
+  });
+
+  it('gives agents without a model of their own the one of this chat, not the last one picked', async () => {
+    const big = { provider: 'openai', model: 'big' };
+    Object.assign(chats.get('lead')!.session!, { model_config: { model_name: 'big' } });
+    await start('A', 'social');
+    await start('B');
+    expect(vi.mocked(agentRecipe).mock.calls[0][2]).toEqual(big);
+    expect(vi.mocked(createSession).mock.calls[1][1]).toMatchObject({
+      agentRecipe: { settings: big },
+    });
   });
 
   it('lets only the agents on this computer take turns when the rest works online', async () => {

@@ -25,6 +25,7 @@ const home = process.cwd();
 const jobs = path.join(config, 'brandy', 'studio', 'jobs');
 const drawn = [];
 let app;
+let noLogo = false;
 
 /** Stands in for the app: answers each job with the files that the real one would draw. */
 function answer() {
@@ -37,6 +38,7 @@ function answer() {
     const outputs = { pdf: ['document.pdf'], film: ['film.mp4'], design: [`design.${job.format}`], images: [...Array(job.count ?? 1)].map((_, i) => `slide-${String(i + 1).padStart(3, '0')}.png`) }[job.kind];
     if (job.pdf) outputs.push('slides.pdf');
     if (job.preview) outputs.push('preview.png');
+    if (job.logo && !noLogo) outputs.unshift('logo.png');
     for (const file of outputs) writeFileSync(path.join(dir, file), file.endsWith('.png') ? PNG : `${file} ${job.pages?.[0]?.html ?? ''}`);
     writeFileSync(path.join(dir, 'done.tmp'), JSON.stringify({ outputs, info: { pages: 2, seconds: 12, small: [] } }));
     renameSync(path.join(dir, 'done.tmp'), path.join(dir, 'done.json'));
@@ -187,6 +189,30 @@ test('a saved web page gets the logo and is looked over', async () => {
   writeFileSync(file, '<section class="card page"><a>1</a><img src="logo"></section>');
   await call('make_design', { title: 'Slide', file: 'page.html' });
   assert.equal(drawn[1].web, false);
+  saveLook({ logo: kept });
+});
+
+test('a large logo comes back small from the app and goes into the page', async () => {
+  drawn.length = 0;
+  const kept = readLook().logo;
+  const logo = path.join(config, 'brandy', 'studio', 'logos', 'large.png');
+  mkdirSync(path.dirname(logo), { recursive: true });
+  writeFileSync(logo, Buffer.concat([PNG, Buffer.alloc(70_000)]));
+  saveLook({ logo });
+  const file = path.join(brand, 'large.html');
+  const page = '<!doctype html><title>Tea</title><img src="LOGO_DATA" alt="Tea"><a href="#buy">Buy</a>';
+  writeFileSync(file, page);
+  const { text, made: artifact } = await call('make_design', { title: 'Large', file: 'large.html' });
+  assert.equal(drawn[0].logo, logo);
+  assert.match(readFileSync(file, 'utf8'), /<img src="data:image\/png;base64,[\w+/=]{10,2000}" alt="Tea">/);
+  assert.match(text, /the page is one file/);
+  assert.ok(artifact.files.every(({ path: made }) => !made.endsWith('logo.png')));
+  noLogo = true;
+  writeFileSync(file, page);
+  const { text: beside } = await call('make_design', { title: 'Large', file: 'large.html' });
+  noLogo = false;
+  assert.match(beside, /next to the page as "brand-logo.png"/);
+  assert.match(readFileSync(file, 'utf8'), /src="brand-logo.png"/);
   saveLook({ logo: kept });
 });
 

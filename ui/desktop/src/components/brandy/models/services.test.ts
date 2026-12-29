@@ -1,7 +1,9 @@
 import { expect, it, vi } from 'vitest';
 import { acpListSettingsProviderDetails } from '../../../acp/providers';
 import type { ProviderDetails } from '../../../types/providers';
-import { refreshServices } from './services';
+// First, as in the app: it and the list of services need each other.
+import './claude';
+import { billLine, planOf, refreshServices, serviceName } from './services';
 
 vi.mock('../../../acp/providers', () => ({ acpListSettingsProviderDetails: vi.fn() }));
 
@@ -27,4 +29,11 @@ it('offers no agent of others whose steps would pass our guardrails by', async (
   ]);
   const names = (await refreshServices()).map(({ name }) => name);
   expect(names.sort()).toEqual(['anthropic', 'claude-acp', 'codex-acp']);
+});
+
+it('says that Claude runs on the plan and is not billed on top', () => {
+  const claude = service('claude-acp', true);
+  expect(serviceName(claude)).toBe('Claude plan');
+  expect(billLine(claude)).toBe('Uses the limits of your Claude plan.');
+  expect(planOf('claude-acp')).toBe('Claude');
 });
