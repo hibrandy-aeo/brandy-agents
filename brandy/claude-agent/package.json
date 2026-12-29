@@ -1,0 +1,12 @@
+{
+  "name": "brandy-claude-agent",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Lets agents work through the Claude Code that the user has installed and signed in to.",
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.js" },
+  "license": "MIT",
+  "dependencies": {
+    "@agentclientprotocol/claude-agent-acp": "0.120.1"
+  }
+}

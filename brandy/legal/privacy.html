@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy note for Brandy Agents</title>
+<style>
+:root { color-scheme: light dark; --ink: #0a0a0a; --paper: #fff; --soft: #f4f1ff; --line: #ddd6f3; --link: #5234e0 }
+@media (prefers-color-scheme: dark) { :root { --ink: #f6f4ff; --paper: #0a0a0a; --soft: #17132b; --line: #362e5c; --link: #b3a5ff } }
+body { margin: 0; padding: 48px 24px 96px; background: var(--paper); color: var(--ink); font: 17px/1.6 Figtree, system-ui, sans-serif }
+main { max-width: 760px; margin: auto }
+h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px }
+h2 { font-size: 21px; line-height: 1.3; margin: 44px 0 10px }
+a { color: var(--link) }
+li { margin: 6px 0 }
+.wide { overflow-x: auto; margin: 16px 0 }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; line-height: 1.5 }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line) }
+td:first-child { width: 28% }
+</style>
+<main>
+<h1>Privacy note for Brandy Agents</h1>
+<p>Last changed on 29 December 2026.</p>
+<p>Brandy Agents runs on your computer. Brandilite LLC, the company that makes it, does not receive your chats, files, brand notes, keys, saved logins or the sign-ins of your tools. The app has no usage tracking and no ads. A Brandy account is optional, and everything about it is under &quot;If you have a Brandy account&quot;.</p>
+<p>Text leaves your computer when you use something that is online: an AI service you chose, a web search, a website or a tool you connected. This note lists each case.</p>
+<h2>What stays on your computer</h2>
+<ul>
+<li><strong>Chats, threads, schedules, settings, brand notes and memory</strong> are in the app&#39;s own data folder. To see it, go to Settings, Advanced, &quot;Open the folder&quot;.</li>
+<li><strong>Files the agents make</strong> are in the folder &quot;Brandy Agents&quot; in your user folder, unless you pick another one.</li>
+<li><strong>Saved logins, the ChatGPT sign-in and the sign-in of your Brandy account</strong> are encrypted with the protection that Windows gives each user, so only your Windows account on this computer can open them. The AI never sees a saved password.</li>
+<li><strong>Keys and the sign-ins of your tools</strong> are encrypted the same way when you quit the app. While it runs, and after a crash until the next normal quit, they are in a plain file in the data folder that only your Windows account can open, because the engine reads them from there. So don&#39;t share that folder. Programs from Google, xAI and Anthropic keep their own sign-ins in their own way.</li>
+<li><strong>The app lock</strong> uses Windows Hello. Windows tells the app only yes or no. Your PIN, face or fingerprint never reaches it.</li>
+<li><strong>Logs</strong> of errors stay on your computer. We see them only if you send them to us.</li>
+</ul>
+<h2>What leaves your computer, and where it goes</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>When</th>
+<th>What is sent</th>
+<th>Who gets it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>An agent works with an online AI service</td>
+<td>Your message, the chat so far, your instructions and brand notes, and the files, pages and screenshots the agent works with</td>
+<td>The service you chose, for example OpenAI, Anthropic, Google, xAI or OpenRouter, under your own account or key</td>
+</tr>
+<tr>
+<td>An agent works with a model on this computer</td>
+<td>Nothing</td>
+<td>Nobody</td>
+</tr>
+<tr>
+<td>You connect a ChatGPT plan</td>
+<td>You sign in on OpenAI&#39;s own page. The app registers itself there and sends a random number for this computer. It keeps the sign-in and your account&#39;s email address on your computer</td>
+<td>OpenAI</td>
+</tr>
+<tr>
+<td>You connect a Claude plan</td>
+<td>You sign in through Claude Code, a program from Anthropic. The app downloads what is missing for that from Anthropic and npm. It never sees that sign-in</td>
+<td>Anthropic. Claude Code follows Anthropic&#39;s own privacy settings</td>
+</tr>
+<tr>
+<td>You connect a Gemini plan</td>
+<td>You sign in with your Google account on Google&#39;s own page, through Antigravity, a program from Google. The app downloads that program from Google&#39;s servers. Antigravity keeps the sign-in in the app&#39;s data folder, and the app does not read it. The app turns off the program&#39;s usage reports</td>
+<td>Google. It may use what you do through Antigravity to improve its products, unless you turn that off in your Google account</td>
+</tr>
+<tr>
+<td>You connect a Grok plan</td>
+<td>You sign in with your own account on xAI&#39;s page, through Grok Build, a program from xAI. The app downloads that program from npm. Grok Build keeps the sign-in in the app&#39;s data folder, and the app does not read it. The app turns off the program&#39;s usage reports</td>
+<td>xAI, under its own terms and privacy policy</td>
+</tr>
+<tr>
+<td>An agent searches the web</td>
+<td>The search words, and if used the period and the website</td>
+<td>OpenAI, Anthropic, Google or xAI if you use their plan. With other models: You.com, only after you turned web search on, or a search tool you connected. For You.com its <a href="https://you.com/terms">terms</a> and <a href="https://you.com/aup">rules of use</a> count</td>
+</tr>
+<tr>
+<td>An agent opens a website</td>
+<td>What every visit sends: the address of the page and your IP address</td>
+<td>That website</td>
+</tr>
+<tr>
+<td>An agent works in your Chrome</td>
+<td>What it reads there becomes part of the chat, see the first line. The extension itself talks only to the app on this computer</td>
+<td>The websites, and your AI service</td>
+</tr>
+<tr>
+<td>You let agents control the desktop</td>
+<td>Screenshots become part of the chat, see the first line</td>
+<td>Your AI service</td>
+</tr>
+<tr>
+<td>You connect a tool</td>
+<td>What the agent reads and writes there</td>
+<td>That tool</td>
+</tr>
+<tr>
+<td>You speak instead of type</td>
+<td>Your recording</td>
+<td>The speech service you chose, or nobody with a speech model on this computer</td>
+</tr>
+<tr>
+<td>You download a model</td>
+<td>Which file you want</td>
+<td>Hugging Face</td>
+</tr>
+<tr>
+<td>You look for tools on the Plugins page or install one</td>
+<td>Your search words, or the name of the tool</td>
+<td>The public MCP registry, GitHub, npm or PyPI, and osv.dev, which knows harmful packages</td>
+</tr>
+<tr>
+<td>You add a marketplace, open it or install a plugin from it</td>
+<td>The name of the marketplace&#39;s public folder on GitHub. The app reads its list and downloads the plugin&#39;s files from there. A plugin can bring tools that talk to other services, and the app shows you its risky parts before you turn it on</td>
+<td>GitHub</td>
+</tr>
+</tbody></table></div>
+<h2>What the app fetches by itself</h2>
+<p>These requests carry nothing about you or your work. As with every request on the internet, the other side sees your IP address.</p>
+<ul>
+<li><strong>Updates.</strong> Shortly after the start and every six hours the app reads a small file on its public page at GitHub that says which version is newest. GitHub sees your internet address then, as with any website. You can turn this off in Settings, Updates. Nothing is installed without you.</li>
+<li><strong>Brandy accounts.</strong> The app asks hibrandy.com whether accounts are open.</li>
+<li><strong>The list of AI models.</strong> The engine reads the public list at models.dev.</li>
+<li><strong>Spelling dictionaries.</strong> On Windows and Linux the built-in browser part of the app gets its English dictionaries from a Google server. Your words are not sent. You can turn spell checking off in Settings, Voice and writing.</li>
+</ul>
+<h2>What other services do with your text</h2>
+<p>Once text reaches a service you chose, that service&#39;s terms and privacy policy apply, together with the settings in your account there. Some services may use text to improve their models unless you turn that off. If you work with private client details, check those settings first, or use a model on this computer.</p>
+<p>Agents ask before they send, publish, buy or delete something, unless you changed that under Guardrails. The agents are told not to put private details into web searches, but a model can make mistakes. Please don&#39;t rely on it alone.</p>
+<h2>If you have a Brandy account</h2>
+<p>You can use the app without one. If you make one, you do that on hibrandy.com in your browser, and we keep:</p>
+<ul>
+<li>your email address, your first name if you sign in with Google, how and when you made the account and when you last signed in</li>
+<li>for the second step: the public part of your passkey, or your authenticator key in encrypted form with recovery codes that we can&#39;t read</li>
+<li>for each computer you signed in on: the app version, when you signed in and last used it. No computer name and no IP address</li>
+<li>whether you want tips and updates by email, with the date and the words you agreed to</li>
+</ul>
+<p>We send tips and updates only if you say yes, and every one of those emails has a link to stop them. Your chats, files, brands and keys are not part of the account and stay on your computer. To delete the account, go to Settings, Account, or to <a href="https://hibrandy.com/app/account">https://hibrandy.com/app/account</a>. That works right away, and backups follow within 30 days. The full text is at <a href="https://hibrandy.com/privacy#brandy-agents">https://hibrandy.com/privacy#brandy-agents</a>.</p>
+<h2>If you write to us</h2>
+<p>If you report an answer, or send a problem, an idea or logs to <a href="mailto:hello@brandilite.com">hello@brandilite.com</a>, we keep the message so we can answer and fix the problem. We don&#39;t sell it or use it for ads. Write to the same address to have it deleted.</p>
+<h2>See, save or delete your data</h2>
+<p>Everything is on your computer, so you can do this yourself in Settings, My data:</p>
+<ul>
+<li>&quot;Save a backup&quot; puts what you made in one file.</li>
+<li>&quot;Delete my data&quot; lets you pick what goes: memory, brands, chats, keys, models and more.</li>
+<li>&quot;Uninstall Brandy Agents&quot; removes the app, with or without your data.</li>
+</ul>
+<p>What you sent to another service has to be deleted there.</p>
+<h2>Changes and contact</h2>
+<p>This note is part of the app and of its public source code, so every change can be seen. The version that came with your app is under Settings, General, &quot;Privacy note&quot;.</p>
+<p>Brandilite LLC, 117 S Lexington St Ste 100, Harrisonville, MO 64701-2444, United States. Email: <a href="mailto:hello@brandilite.com">hello@brandilite.com</a></p>
+</main>
+</html>

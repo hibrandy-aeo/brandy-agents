@@ -1,0 +1,4 @@
+provider: github
+owner: brandy-agents-updates-disabled
+repo: brandy-agents
+updaterCacheDirName: brandy-agents-updater

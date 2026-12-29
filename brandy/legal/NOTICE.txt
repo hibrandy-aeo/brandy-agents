@@ -1,0 +1,55 @@
+Brandy Agents
+Copyright 2026 Brandilite LLC
+
+This product is built on Goose (https://github.com/aaif-goose/goose), version 1.64.0,
+Copyright the Goose contributors, licensed under the Apache License, Version 2.0.
+See GOOSE-LICENSE.txt. Brandy Agents is a separate product. It is not made, endorsed
+or supported by the Goose project or the Agentic AI Foundation.
+
+What was changed from Goose 1.64.0
+- The desktop app has a new name, logo, colors and fonts.
+- New pages and controls: a main chat with threads, Agents, Schedules, Brand, Memory, Guardrails,
+  Tools, Skills, models on this computer, ChatGPT and Claude plans, voice, documents, pictures,
+  videos and an extension for Chrome.
+- Usage tracking is turned off. The updater of Goose is replaced by one that looks at the
+  place shown in Settings, Updates. It sends nothing about the user and installs nothing
+  without being asked.
+- Settings are kept in the app's own data folder.
+- Built-in marketing agents, skills, prompts and default settings were added.
+- The goose backend program itself is the official 1.64.0 release and is unchanged,
+  apart from a new code signature on Mac. The libraries inside it are in GOOSE-LIBRARIES.txt.
+
+Also included
+- Marketing tools and the Chrome extension, Copyright 2026 Brandilite LLC, MIT License
+  (BRANDY-LICENSE.txt). Packaged with the Bun runtime 1.5.0 (https://github.com/oven-sh/bun),
+  MIT License. Bun links JavaScriptCore from WebKit under the LGPL-2. BUN-LICENSE.txt names
+  all of its parts and says how to build it with a changed copy of them. Our own part can be
+  built again from the source of this app.
+- claude-agent-acp, by Zed Industries and contributors, Apache License 2.0
+  (https://github.com/agentclientprotocol/claude-agent-acp).
+- llama.cpp b13499, Copyright the ggml authors, MIT License. It runs the models on this
+  computer. Its license and those of the parts in it are in LLAMA-CPP-LICENSES.txt.
+- cua-driver 0.79.3, Copyright 2025 Cua AI, Inc., MIT License (CUA-DRIVER-LICENSE.txt).
+- uv (Windows only), Copyright Astral Software Inc., MIT License (UV-LICENSE.txt).
+- Figtree font, SIL Open Font License 1.1 (FIGTREE-LICENSE.txt).
+- Gloock font, SIL Open Font License 1.1 (GLOOCK-LICENSE.txt). Documents, images and videos
+  that the app makes use Gloock and Figtree. The license lets everyone use what is made
+  with them for any purpose.
+- The released app also has the Perfectly Nostalgic font, Copyright 2022 Gloriatype, all rights
+  reserved. It is not in this source code, which uses Gloock in its place.
+- mp4-muxer 5.2.2, Copyright 2023 Vanilagy, MIT License (MP4-MUXER-LICENSE.txt).
+- marked 18.4.4, MIT License (MARKED-LICENSE.txt).
+- PDF.js 6.5.438 (pdfjs-dist), Copyright Mozilla Foundation, Apache License 2.0. It reads PDF files
+  for the agents. The license is in THIRD-PARTY-NOTICES.txt.
+- Packages from npm, with their licenses in THIRD-PARTY-NOTICES.txt.
+- Electron and Chromium under their own licenses. See LICENSE and LICENSES.chromium.html in
+  the app folder.
+
+Not included
+- Claude Code and the Claude Agent SDK are programs of Anthropic, all rights reserved. The app
+  gets them from Anthropic and npm when a person connects their Claude plan. Anthropic's terms
+  apply: https://code.claude.com/docs/en/legal-and-compliance
+- Models are downloaded from Hugging Face when a person picks one. Each has its own license.
+
+Product and company names and logos in the app belong to their owners. Showing them
+does not mean they endorse this product.

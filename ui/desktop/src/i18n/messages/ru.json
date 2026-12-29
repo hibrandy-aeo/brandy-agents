@@ -1,0 +1,269 @@
+{
+  "baseChat.failedToLoadSession": {
+    "defaultMessage": "Не удалось загрузить сеанс"
+  },
+  "baseChat.reconnecting": {
+    "defaultMessage": "Соединение потеряно. Повторное подключение…"
+  },
+  "baseChat.retry": {
+    "defaultMessage": "Повторить"
+  },
+  "chat.notification.taskComplete.body": {
+    "defaultMessage": "Нажмите здесь, чтобы сфокусироваться на Brandy Agents."
+  },
+  "chat.notification.taskComplete.title": {
+    "defaultMessage": "Brandy завершил задачу."
+  },
+  "chatInput.dictationError": {
+    "defaultMessage": "Ошибка диктовки"
+  },
+  "chatInput.failedToReadImage": {
+    "defaultMessage": "Не удалось прочитать файл изображения"
+  },
+  "chatInput.navigationShortcut": {
+    "defaultMessage": "{prefix}↑/{prefix}↓ для навигации по сообщениям"
+  },
+  "chatInput.processingDroppedFiles": {
+    "defaultMessage": "Обработка перетащенных файлов..."
+  },
+  "chatInput.recording": {
+    "defaultMessage": "Запись..."
+  },
+  "chatInput.restartingSession": {
+    "defaultMessage": "Перезапуск сеанса..."
+  },
+  "chatInput.send": {
+    "defaultMessage": "Отправить"
+  },
+  "chatInput.transcribing": {
+    "defaultMessage": "Расшифровка..."
+  },
+  "chatInput.typeMessage": {
+    "defaultMessage": "Введите сообщение для отправки"
+  },
+  "chatInput.waitingForCancellation": {
+    "defaultMessage": "Ожидание завершения отмены"
+  },
+  "chatInput.waitingForImages": {
+    "defaultMessage": "Ожидание сохранения изображений..."
+  },
+  "creditsExhaustedNotification.addCredits": {
+    "defaultMessage": "Добавить кредиты"
+  },
+  "creditsExhaustedNotification.insufficientCredits": {
+    "defaultMessage": "Недостаточно кредитов"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "При подключении к внешнему бэкенду можно прикреплять только изображения"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "Структурированный результат не получен"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "Структурированный результат отклонён"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Структурированный результат возвращён"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Возвращается структурированный результат…"
+  },
+  "markdownContent.failedToOpenLink": {
+    "defaultMessage": "Не удалось открыть ссылку"
+  },
+  "markdownContent.noApplicationFound": {
+    "defaultMessage": "Не найдено приложение для открытия этой ссылки."
+  },
+  "mcpAppRenderer.appFallbackTitle": {
+    "defaultMessage": "Приложение"
+  },
+  "mcpAppRenderer.close": {
+    "defaultMessage": "Закрыть"
+  },
+  "mcpAppRenderer.exitFullscreen": {
+    "defaultMessage": "Выйти из полноэкранного режима"
+  },
+  "mcpAppRenderer.exitFullscreenTitle": {
+    "defaultMessage": "Выйти из полноэкранного режима (Esc)"
+  },
+  "mcpAppRenderer.failedToInitSandbox": {
+    "defaultMessage": "Не удалось инициализировать прокси песочницы"
+  },
+  "mcpAppRenderer.failedToLoadResource": {
+    "defaultMessage": "Не удалось загрузить ресурс"
+  },
+  "mcpAppRenderer.fullscreen": {
+    "defaultMessage": "Полный экран"
+  },
+  "mcpAppRenderer.invalidUrl": {
+    "defaultMessage": "Неверный URL"
+  },
+  "mcpAppRenderer.movePipWindow": {
+    "defaultMessage": "Переместить окно «картинка в картинке»"
+  },
+  "mcpAppRenderer.pictureInPicture": {
+    "defaultMessage": "Картинка в картинке"
+  },
+  "mcpAppRenderer.playingInPip": {
+    "defaultMessage": "Воспроизведение в режиме «картинка в картинке»"
+  },
+  "mcpAppRenderer.resizePipWindow": {
+    "defaultMessage": "Изменить размер окна «картинка в картинке»"
+  },
+  "mentionPopover.itemsFound": {
+    "defaultMessage": "{count, plural, one {Найден # элемент} few {Найдено # элемента} many {Найдено # элементов} other {Найдено # элемента}}"
+  },
+  "mentionPopover.loadingCommands": {
+    "defaultMessage": "Загрузка команд..."
+  },
+  "mentionPopover.noCommandsFound": {
+    "defaultMessage": "Команды по запросу «{query}» не найдены"
+  },
+  "mentionPopover.noItemsFound": {
+    "defaultMessage": "Элементы по запросу «{query}» не найдены"
+  },
+  "mentionPopover.scanningFiles": {
+    "defaultMessage": "Сканирование файлов..."
+  },
+  "messageCopyLink.copied": {
+    "defaultMessage": "Скопировано!"
+  },
+  "messageCopyLink.copy": {
+    "defaultMessage": "Копировать"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "{count, plural, one {# сообщение скрыто} few {# сообщения скрыты} many {# сообщений скрыто} other {# сообщений скрыто}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "Модель изменена: {previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model} (запрошенная)"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "Показать все"
+  },
+  "modelAndProviderContext.modelChangedTitle": {
+    "defaultMessage": "Модель изменена"
+  },
+  "modelAndProviderContext.selectModel": {
+    "defaultMessage": "Выбрать модель"
+  },
+  "modelAndProviderContext.switchModelSuccess": {
+    "defaultMessage": "Модель успешно переключена -- используется {model} от {provider}"
+  },
+  "modelAndProviderContext.unknownProviderMsg": {
+    "defaultMessage": "Неизвестный провайдер в конфигурации -- проверьте config.yaml"
+  },
+  "modelAndProviderContext.unknownProviderTitle": {
+    "defaultMessage": "Поиск имени провайдера"
+  },
+  "standaloneAppView.failedToLoad": {
+    "defaultMessage": "Не удалось загрузить приложение"
+  },
+  "standaloneAppView.initializing": {
+    "defaultMessage": "Инициализация приложения..."
+  },
+  "standaloneAppView.missingParams": {
+    "defaultMessage": "Отсутствуют обязательные параметры"
+  },
+  "subagentSessionNotice.loadLatestProgress": {
+    "defaultMessage": "Загрузить последний прогресс"
+  },
+  "subagentSessionNotice.notice": {
+    "defaultMessage": "Прогресс субагента здесь не отображается в реальном времени."
+  },
+  "toolApprovalButtons.allowOnce": {
+    "defaultMessage": "Разрешить один раз"
+  },
+  "toolApprovalButtons.allowedOnce": {
+    "defaultMessage": "Разрешено один раз"
+  },
+  "toolApprovalButtons.alwaysAllow": {
+    "defaultMessage": "Всегда разрешать"
+  },
+  "toolApprovalButtons.alwaysAllowed": {
+    "defaultMessage": "Всегда разрешено"
+  },
+  "toolApprovalButtons.cancelled": {
+    "defaultMessage": "Отменено"
+  },
+  "toolApprovalButtons.denied": {
+    "defaultMessage": "Отклонено"
+  },
+  "toolApprovalButtons.deniedOnce": {
+    "defaultMessage": "Отклонено один раз"
+  },
+  "toolApprovalButtons.deny": {
+    "defaultMessage": "Отклонить"
+  },
+  "toolApprovalButtons.staleApprovalRequest": {
+    "defaultMessage": "This approval request is no longer active."
+  },
+  "toolCallWithResponse.code": {
+    "defaultMessage": "Код"
+  },
+  "toolCallWithResponse.loadingSpinner": {
+    "defaultMessage": "Индикатор загрузки"
+  },
+  "toolCallWithResponse.logs": {
+    "defaultMessage": "Журналы"
+  },
+  "toolCallWithResponse.output": {
+    "defaultMessage": "Вывод"
+  },
+  "toolCallWithResponse.toolDetails": {
+    "defaultMessage": "Сведения об инструменте"
+  },
+  "toolCallWithResponse.toolResultAlt": {
+    "defaultMessage": "Результат инструмента"
+  },
+  "toolCallWithResponse.viewSubagentSession": {
+    "defaultMessage": "Просмотреть сеанс субагента"
+  },
+  "userMessage.cancel": {
+    "defaultMessage": "Отмена"
+  },
+  "userMessage.cancelAriaLabel": {
+    "defaultMessage": "Отменить редактирование"
+  },
+  "userMessage.editAriaLabel": {
+    "defaultMessage": "Изменить содержимое сообщения"
+  },
+  "userMessage.editImagesHeading": {
+    "defaultMessage": "Прикрепленные изображения:"
+  },
+  "userMessage.editInPlace": {
+    "defaultMessage": "Изменить на месте"
+  },
+  "userMessage.editInPlaceAriaLabel": {
+    "defaultMessage": "Изменить сообщение на месте"
+  },
+  "userMessage.editInPlaceDescription": {
+    "defaultMessage": "Изменить на месте обновляет этот сеанс • Ответвить сеанс создает новый сеанс"
+  },
+  "userMessage.editInPlaceTitle": {
+    "defaultMessage": "Обновить сообщение в этом сеансе"
+  },
+  "userMessage.editMessageAriaLabel": {
+    "defaultMessage": "Изменить сообщение: {preview}"
+  },
+  "userMessage.editPlaceholder": {
+    "defaultMessage": "Измените сообщение..."
+  },
+  "userMessage.emptyError": {
+    "defaultMessage": "Сообщение не может быть пустым"
+  },
+  "userMessage.forkSession": {
+    "defaultMessage": "Форкнуть сеанс"
+  },
+  "userMessage.forkSessionAriaLabel": {
+    "defaultMessage": "Форкнуть сеанс с измененным сообщением"
+  },
+  "userMessage.forkSessionTitle": {
+    "defaultMessage": "Создать новый сеанс с измененным сообщением"
+  },
+  "userMessage.removeImageFromEdit": {
+    "defaultMessage": "Удалить изображение из сообщения"
+  }
+}

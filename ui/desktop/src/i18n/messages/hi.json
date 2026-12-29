@@ -1,0 +1,269 @@
+{
+  "baseChat.failedToLoadSession": {
+    "defaultMessage": "सत्र लोड करने में विफल"
+  },
+  "baseChat.reconnecting": {
+    "defaultMessage": "कनेक्शन टूट गया। फिर से कनेक्ट किया जा रहा है…"
+  },
+  "baseChat.retry": {
+    "defaultMessage": "पुनः प्रयास करें"
+  },
+  "chat.notification.taskComplete.body": {
+    "defaultMessage": "Brandy Agents को फोकस में वापस लाने के लिए यहां क्लिक करें।"
+  },
+  "chat.notification.taskComplete.title": {
+    "defaultMessage": "Brandy ने कार्य पूरा किया।"
+  },
+  "chatInput.dictationError": {
+    "defaultMessage": "श्रुतलेख त्रुटि"
+  },
+  "chatInput.failedToReadImage": {
+    "defaultMessage": "छवि फ़ाइल पढ़ने में विफल"
+  },
+  "chatInput.navigationShortcut": {
+    "defaultMessage": "संदेशों को नेविगेट करने के लिए {prefix}↑/{prefix}↓"
+  },
+  "chatInput.processingDroppedFiles": {
+    "defaultMessage": "छोड़ी गई फ़ाइलें संसाधित हो रही हैं..."
+  },
+  "chatInput.recording": {
+    "defaultMessage": "रिकॉर्डिंग..."
+  },
+  "chatInput.restartingSession": {
+    "defaultMessage": "सत्र पुनः प्रारंभ हो रहा है..."
+  },
+  "chatInput.send": {
+    "defaultMessage": "भेजें"
+  },
+  "chatInput.transcribing": {
+    "defaultMessage": "प्रतिलेखन..."
+  },
+  "chatInput.typeMessage": {
+    "defaultMessage": "भेजने के लिए एक संदेश टाइप करें"
+  },
+  "chatInput.waitingForCancellation": {
+    "defaultMessage": "रद्दीकरण समाप्त होने की प्रतीक्षा की जा रही है"
+  },
+  "chatInput.waitingForImages": {
+    "defaultMessage": "छवियों को सहेजने की प्रतीक्षा की जा रही है..."
+  },
+  "creditsExhaustedNotification.addCredits": {
+    "defaultMessage": "क्रेडिट जोड़ें"
+  },
+  "creditsExhaustedNotification.insufficientCredits": {
+    "defaultMessage": "अपर्याप्त क्रेडिट"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "बाहरी बैकएंड से कनेक्ट होने पर केवल चित्र संलग्न किए जा सकते हैं"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "संरचित परिणाम एकत्र नहीं किया गया"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "संरचित परिणाम अस्वीकार कर दिया गया"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "संरचित परिणाम लौटाया गया"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "संरचित परिणाम लौटाया जा रहा है…"
+  },
+  "markdownContent.failedToOpenLink": {
+    "defaultMessage": "लिंक खोलने में विफल"
+  },
+  "markdownContent.noApplicationFound": {
+    "defaultMessage": "इस लिंक को खोलने के लिए कोई एप्लिकेशन नहीं मिला."
+  },
+  "mcpAppRenderer.appFallbackTitle": {
+    "defaultMessage": "ऐप"
+  },
+  "mcpAppRenderer.close": {
+    "defaultMessage": "बंद करें"
+  },
+  "mcpAppRenderer.exitFullscreen": {
+    "defaultMessage": "फ़ुलस्क्रीन से बाहर निकलें"
+  },
+  "mcpAppRenderer.exitFullscreenTitle": {
+    "defaultMessage": "फ़ुलस्क्रीन से बाहर निकलें (Esc)"
+  },
+  "mcpAppRenderer.failedToInitSandbox": {
+    "defaultMessage": "सैंडबॉक्स प्रॉक्सी आरंभ करने में विफल"
+  },
+  "mcpAppRenderer.failedToLoadResource": {
+    "defaultMessage": "संसाधन लोड करने में विफल"
+  },
+  "mcpAppRenderer.fullscreen": {
+    "defaultMessage": "फ़ुलस्क्रीन"
+  },
+  "mcpAppRenderer.invalidUrl": {
+    "defaultMessage": "अमान्य URL"
+  },
+  "mcpAppRenderer.movePipWindow": {
+    "defaultMessage": "पिक्चर-इन-पिक्चर विंडो को स्थानांतरित करें"
+  },
+  "mcpAppRenderer.pictureInPicture": {
+    "defaultMessage": "चित्र-में-चित्र"
+  },
+  "mcpAppRenderer.playingInPip": {
+    "defaultMessage": "पिक्चर-इन-पिक्चर में बजाना"
+  },
+  "mcpAppRenderer.resizePipWindow": {
+    "defaultMessage": "पिक्चर-इन-पिक्चर विंडो का आकार बदलें"
+  },
+  "mentionPopover.itemsFound": {
+    "defaultMessage": "{count,plural,one{# आइटम मिला} other{# आइटम मिले}}"
+  },
+  "mentionPopover.loadingCommands": {
+    "defaultMessage": "आदेश लोड हो रहे हैं..."
+  },
+  "mentionPopover.noCommandsFound": {
+    "defaultMessage": "\"{query}\" से मेल खाता कोई आदेश नहीं मिला"
+  },
+  "mentionPopover.noItemsFound": {
+    "defaultMessage": "\"{query}\" से मेल खाता कोई आइटम नहीं मिला"
+  },
+  "mentionPopover.scanningFiles": {
+    "defaultMessage": "फ़ाइलें स्कैन की जा रही हैं..."
+  },
+  "messageCopyLink.copied": {
+    "defaultMessage": "नकल की गई!"
+  },
+  "messageCopyLink.copy": {
+    "defaultMessage": "प्रतिलिपि"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "{count, plural, one {# संदेश छिपाया गया} other {# संदेश छिपाए गए}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "मॉडल बदला गया: {previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model} (अनुरोधित)"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "सभी दिखाएँ"
+  },
+  "modelAndProviderContext.modelChangedTitle": {
+    "defaultMessage": "मॉडल बदल गया"
+  },
+  "modelAndProviderContext.selectModel": {
+    "defaultMessage": "मॉडल का चयन करें"
+  },
+  "modelAndProviderContext.switchModelSuccess": {
+    "defaultMessage": "मॉडल सफलतापूर्वक बदला गया -- {provider} से {model} इस्तेमाल किया जा रहा है"
+  },
+  "modelAndProviderContext.unknownProviderMsg": {
+    "defaultMessage": "कॉन्फ़िग में अज्ञात प्रदाता -- कृपया अपनी config.yaml जांचें"
+  },
+  "modelAndProviderContext.unknownProviderTitle": {
+    "defaultMessage": "प्रदाता का नाम लुकअप"
+  },
+  "standaloneAppView.failedToLoad": {
+    "defaultMessage": "ऐप लोड करने में विफल"
+  },
+  "standaloneAppView.initializing": {
+    "defaultMessage": "ऐप प्रारंभ किया जा रहा है..."
+  },
+  "standaloneAppView.missingParams": {
+    "defaultMessage": "आवश्यक पैरामीटर गुम हैं"
+  },
+  "subagentSessionNotice.loadLatestProgress": {
+    "defaultMessage": "नवीनतम प्रगति लोड करें"
+  },
+  "subagentSessionNotice.notice": {
+    "defaultMessage": "सबएजेंट की प्रगति यहाँ लाइव नहीं दिखाई जाती।"
+  },
+  "toolApprovalButtons.allowOnce": {
+    "defaultMessage": "एक बार अनुमति दें"
+  },
+  "toolApprovalButtons.allowedOnce": {
+    "defaultMessage": "एक बार अनुमति दी गई"
+  },
+  "toolApprovalButtons.alwaysAllow": {
+    "defaultMessage": "हमेशा अनुमति दें"
+  },
+  "toolApprovalButtons.alwaysAllowed": {
+    "defaultMessage": "हमेशा अनुमति है"
+  },
+  "toolApprovalButtons.cancelled": {
+    "defaultMessage": "रद्द कर दिया गया"
+  },
+  "toolApprovalButtons.denied": {
+    "defaultMessage": "इनकार किया"
+  },
+  "toolApprovalButtons.deniedOnce": {
+    "defaultMessage": "एक बार इनकार कर दिया"
+  },
+  "toolApprovalButtons.deny": {
+    "defaultMessage": "इन्कार"
+  },
+  "toolApprovalButtons.staleApprovalRequest": {
+    "defaultMessage": "This approval request is no longer active."
+  },
+  "toolCallWithResponse.code": {
+    "defaultMessage": "कोड"
+  },
+  "toolCallWithResponse.loadingSpinner": {
+    "defaultMessage": "स्पिनर लोड हो रहा है"
+  },
+  "toolCallWithResponse.logs": {
+    "defaultMessage": "लॉग"
+  },
+  "toolCallWithResponse.output": {
+    "defaultMessage": "आउटपुट"
+  },
+  "toolCallWithResponse.toolDetails": {
+    "defaultMessage": "उपकरण विवरण"
+  },
+  "toolCallWithResponse.toolResultAlt": {
+    "defaultMessage": "उपकरण परिणाम"
+  },
+  "toolCallWithResponse.viewSubagentSession": {
+    "defaultMessage": "सबएजेंट सत्र देखें"
+  },
+  "userMessage.cancel": {
+    "defaultMessage": "रद्द करें"
+  },
+  "userMessage.cancelAriaLabel": {
+    "defaultMessage": "संपादन रद्द करें"
+  },
+  "userMessage.editAriaLabel": {
+    "defaultMessage": "संदेश सामग्री संपादित करें"
+  },
+  "userMessage.editImagesHeading": {
+    "defaultMessage": "संलग्न छवियाँ:"
+  },
+  "userMessage.editInPlace": {
+    "defaultMessage": "यथास्थान संपादित करें"
+  },
+  "userMessage.editInPlaceAriaLabel": {
+    "defaultMessage": "संदेश को यथास्थान संपादित करें"
+  },
+  "userMessage.editInPlaceDescription": {
+    "defaultMessage": "स्थान में संपादित करें इस सत्र को अपडेट करता है • फोर्क सत्र एक नया सत्र बनाता है"
+  },
+  "userMessage.editInPlaceTitle": {
+    "defaultMessage": "इस सत्र में संदेश अद्यतन करें"
+  },
+  "userMessage.editMessageAriaLabel": {
+    "defaultMessage": "संदेश संपादित करें: {preview}"
+  },
+  "userMessage.editPlaceholder": {
+    "defaultMessage": "अपना संदेश संपादित करें..."
+  },
+  "userMessage.emptyError": {
+    "defaultMessage": "संदेश खाली नहीं हो सकता"
+  },
+  "userMessage.forkSession": {
+    "defaultMessage": "कांटा सत्र"
+  },
+  "userMessage.forkSessionAriaLabel": {
+    "defaultMessage": "संपादित संदेश के साथ फोर्क सत्र"
+  },
+  "userMessage.forkSessionTitle": {
+    "defaultMessage": "संपादित संदेश के साथ एक नया सत्र बनाएं"
+  },
+  "userMessage.removeImageFromEdit": {
+    "defaultMessage": "संदेश से छवि हटाएँ"
+  }
+}

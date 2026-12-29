@@ -1,0 +1,269 @@
+{
+  "baseChat.failedToLoadSession": {
+    "defaultMessage": "Gagal Memuatkan Sesi"
+  },
+  "baseChat.reconnecting": {
+    "defaultMessage": "Sambungan terputus. Menyambung semula…"
+  },
+  "baseChat.retry": {
+    "defaultMessage": "Cuba semula"
+  },
+  "chat.notification.taskComplete.body": {
+    "defaultMessage": "Klik di sini untuk membawa Brandy Agents kembali ke fokus."
+  },
+  "chat.notification.taskComplete.title": {
+    "defaultMessage": "Brandy telah menyelesaikan tugasan."
+  },
+  "chatInput.dictationError": {
+    "defaultMessage": "Ralat Imlak"
+  },
+  "chatInput.failedToReadImage": {
+    "defaultMessage": "Gagal membaca fail imej"
+  },
+  "chatInput.navigationShortcut": {
+    "defaultMessage": "{prefix}↑/{prefix}↓ untuk menavigasi mesej"
+  },
+  "chatInput.processingDroppedFiles": {
+    "defaultMessage": "Memproses fail yang dilepaskan..."
+  },
+  "chatInput.recording": {
+    "defaultMessage": "Merakam..."
+  },
+  "chatInput.restartingSession": {
+    "defaultMessage": "Memulakan semula sesi..."
+  },
+  "chatInput.send": {
+    "defaultMessage": "Hantar"
+  },
+  "chatInput.transcribing": {
+    "defaultMessage": "Mentranskripsi..."
+  },
+  "chatInput.typeMessage": {
+    "defaultMessage": "Taip mesej untuk dihantar"
+  },
+  "chatInput.waitingForCancellation": {
+    "defaultMessage": "Menunggu pembatalan selesai"
+  },
+  "chatInput.waitingForImages": {
+    "defaultMessage": "Menunggu imej disimpan..."
+  },
+  "creditsExhaustedNotification.addCredits": {
+    "defaultMessage": "Tambah kredit"
+  },
+  "creditsExhaustedNotification.insufficientCredits": {
+    "defaultMessage": "Kredit Tidak Mencukupi"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "Hanya imej boleh dilampirkan apabila disambungkan ke backend luaran"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "Hasil berstruktur tidak dikumpulkan"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "Hasil berstruktur telah ditolak"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Hasil berstruktur dikembalikan"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Mengembalikan hasil berstruktur…"
+  },
+  "markdownContent.failedToOpenLink": {
+    "defaultMessage": "Gagal Membuka Pautan"
+  },
+  "markdownContent.noApplicationFound": {
+    "defaultMessage": "Tiada aplikasi dijumpai untuk membuka pautan ini."
+  },
+  "mcpAppRenderer.appFallbackTitle": {
+    "defaultMessage": "Apl"
+  },
+  "mcpAppRenderer.close": {
+    "defaultMessage": "Tutup"
+  },
+  "mcpAppRenderer.exitFullscreen": {
+    "defaultMessage": "Keluar skrin penuh"
+  },
+  "mcpAppRenderer.exitFullscreenTitle": {
+    "defaultMessage": "Keluar skrin penuh (Esc)"
+  },
+  "mcpAppRenderer.failedToInitSandbox": {
+    "defaultMessage": "Gagal memulakan proksi kotak pasir"
+  },
+  "mcpAppRenderer.failedToLoadResource": {
+    "defaultMessage": "Gagal memuatkan sumber"
+  },
+  "mcpAppRenderer.fullscreen": {
+    "defaultMessage": "Skrin penuh"
+  },
+  "mcpAppRenderer.invalidUrl": {
+    "defaultMessage": "URL tidak sah"
+  },
+  "mcpAppRenderer.movePipWindow": {
+    "defaultMessage": "Alihkan tetingkap Gambar-dalam-Gambar"
+  },
+  "mcpAppRenderer.pictureInPicture": {
+    "defaultMessage": "Gambar-dalam-Gambar"
+  },
+  "mcpAppRenderer.playingInPip": {
+    "defaultMessage": "Bermain dalam Gambar-dalam-Gambar"
+  },
+  "mcpAppRenderer.resizePipWindow": {
+    "defaultMessage": "Ubah saiz tetingkap Gambar-dalam-Gambar"
+  },
+  "mentionPopover.itemsFound": {
+    "defaultMessage": "{count,plural,one{# item dijumpai} other{# item dijumpai}}"
+  },
+  "mentionPopover.loadingCommands": {
+    "defaultMessage": "Memuatkan arahan..."
+  },
+  "mentionPopover.noCommandsFound": {
+    "defaultMessage": "Tiada arahan ditemui yang sepadan dengan \"{query}\""
+  },
+  "mentionPopover.noItemsFound": {
+    "defaultMessage": "Tiada item ditemui yang sepadan dengan \"{query}\""
+  },
+  "mentionPopover.scanningFiles": {
+    "defaultMessage": "Mengimbas fail..."
+  },
+  "messageCopyLink.copied": {
+    "defaultMessage": "Disalin!"
+  },
+  "messageCopyLink.copy": {
+    "defaultMessage": "Salin"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "{count, plural, other {# mesej disembunyikan}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "Model ditukar: {previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model} (diminta)"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "Tunjukkan semua"
+  },
+  "modelAndProviderContext.modelChangedTitle": {
+    "defaultMessage": "Model ditukar"
+  },
+  "modelAndProviderContext.selectModel": {
+    "defaultMessage": "Pilih Model"
+  },
+  "modelAndProviderContext.switchModelSuccess": {
+    "defaultMessage": "Berjaya menukar model -- menggunakan {model} daripada {provider}"
+  },
+  "modelAndProviderContext.unknownProviderMsg": {
+    "defaultMessage": "Penyedia tidak diketahui dalam konfigurasi -- sila periksa config.yaml anda"
+  },
+  "modelAndProviderContext.unknownProviderTitle": {
+    "defaultMessage": "Carian nama penyedia"
+  },
+  "standaloneAppView.failedToLoad": {
+    "defaultMessage": "Gagal Memuatkan Aplikasi"
+  },
+  "standaloneAppView.initializing": {
+    "defaultMessage": "Memulakan aplikasi..."
+  },
+  "standaloneAppView.missingParams": {
+    "defaultMessage": "Parameter yang diperlukan tiada"
+  },
+  "subagentSessionNotice.loadLatestProgress": {
+    "defaultMessage": "Muatkan kemajuan terkini"
+  },
+  "subagentSessionNotice.notice": {
+    "defaultMessage": "Kemajuan subagen tidak dipaparkan secara langsung di sini."
+  },
+  "toolApprovalButtons.allowOnce": {
+    "defaultMessage": "Benarkan Sekali"
+  },
+  "toolApprovalButtons.allowedOnce": {
+    "defaultMessage": "Dibenarkan sekali"
+  },
+  "toolApprovalButtons.alwaysAllow": {
+    "defaultMessage": "Sentiasa Benarkan"
+  },
+  "toolApprovalButtons.alwaysAllowed": {
+    "defaultMessage": "Sentiasa dibenarkan"
+  },
+  "toolApprovalButtons.cancelled": {
+    "defaultMessage": "Dibatalkan"
+  },
+  "toolApprovalButtons.denied": {
+    "defaultMessage": "Dinafikan"
+  },
+  "toolApprovalButtons.deniedOnce": {
+    "defaultMessage": "Dinafikan sekali"
+  },
+  "toolApprovalButtons.deny": {
+    "defaultMessage": "Nafikan"
+  },
+  "toolApprovalButtons.staleApprovalRequest": {
+    "defaultMessage": "Permintaan kelulusan ini tidak lagi aktif."
+  },
+  "toolCallWithResponse.code": {
+    "defaultMessage": "Kod"
+  },
+  "toolCallWithResponse.loadingSpinner": {
+    "defaultMessage": "Pemutar pemuatan"
+  },
+  "toolCallWithResponse.logs": {
+    "defaultMessage": "Log"
+  },
+  "toolCallWithResponse.output": {
+    "defaultMessage": "Output"
+  },
+  "toolCallWithResponse.toolDetails": {
+    "defaultMessage": "Butiran Alat"
+  },
+  "toolCallWithResponse.toolResultAlt": {
+    "defaultMessage": "Hasil alat"
+  },
+  "toolCallWithResponse.viewSubagentSession": {
+    "defaultMessage": "Lihat sesi subejen"
+  },
+  "userMessage.cancel": {
+    "defaultMessage": "Batal"
+  },
+  "userMessage.cancelAriaLabel": {
+    "defaultMessage": "Batal penyuntingan"
+  },
+  "userMessage.editAriaLabel": {
+    "defaultMessage": "Sunting kandungan mesej"
+  },
+  "userMessage.editImagesHeading": {
+    "defaultMessage": "Imej dilampirkan:"
+  },
+  "userMessage.editInPlace": {
+    "defaultMessage": "Sunting di Tempat"
+  },
+  "userMessage.editInPlaceAriaLabel": {
+    "defaultMessage": "Sunting mesej di tempat"
+  },
+  "userMessage.editInPlaceDescription": {
+    "defaultMessage": "Sunting di Tempat mengemas kini sesi ini • Cabang Sesi mencipta sesi baharu"
+  },
+  "userMessage.editInPlaceTitle": {
+    "defaultMessage": "Kemas kini mesej dalam sesi ini"
+  },
+  "userMessage.editMessageAriaLabel": {
+    "defaultMessage": "Sunting mesej: {preview}"
+  },
+  "userMessage.editPlaceholder": {
+    "defaultMessage": "Sunting mesej anda..."
+  },
+  "userMessage.emptyError": {
+    "defaultMessage": "Mesej tidak boleh kosong"
+  },
+  "userMessage.forkSession": {
+    "defaultMessage": "Cabang Sesi"
+  },
+  "userMessage.forkSessionAriaLabel": {
+    "defaultMessage": "Cabang sesi dengan mesej yang disunting"
+  },
+  "userMessage.forkSessionTitle": {
+    "defaultMessage": "Cipta sesi baharu dengan mesej yang disunting"
+  },
+  "userMessage.removeImageFromEdit": {
+    "defaultMessage": "Alih keluar imej daripada mesej"
+  }
+}

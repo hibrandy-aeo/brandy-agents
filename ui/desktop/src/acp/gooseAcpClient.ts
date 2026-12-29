@@ -1,0 +1,85 @@
+import {
+  client,
+  methods,
+  type ClientConnection,
+  type CreateElicitationRequest,
+  type CreateElicitationResponse,
+  type RequestPermissionRequest,
+  type RequestPermissionResponse,
+  type SessionNotification,
+  type Stream,
+} from '@agentclientprotocol/sdk/unstable';
+import {
+  GOOSE_EXT_AGENT_REQUESTS,
+  GOOSE_EXT_NOTIFICATIONS,
+  GooseExtClient,
+  type GooseSessionNotification_unstable,
+  type ProviderDeviceCodeNotification_unstable,
+  type RecipeParamsResponse_unstable,
+  type RequestRecipeParams_unstable,
+  zGooseSessionNotification_unstable,
+  zProviderDeviceCodeNotification_unstable,
+  zRequestRecipeParams_unstable,
+} from '@aaif/goose-acp-client';
+import { isWaking, withRest, type GooseAgent } from './rest';
+
+const [gooseSessionUpdate, providerDeviceCode] = GOOSE_EXT_NOTIFICATIONS;
+const [gooseRecipeParamsRequest] = GOOSE_EXT_AGENT_REQUESTS;
+
+export type GooseAcpCallbacks = {
+  requestPermission: (request: RequestPermissionRequest) => Promise<RequestPermissionResponse>;
+  sessionUpdate: (notification: SessionNotification) => Promise<void>;
+  createElicitation: (request: CreateElicitationRequest) => Promise<CreateElicitationResponse>;
+  unstable_sessionRecipeRequestParams: (
+    request: RequestRecipeParams_unstable
+  ) => Promise<RecipeParamsResponse_unstable>;
+  unstable_sessionUpdate: (notification: GooseSessionNotification_unstable) => Promise<void>;
+  unstable_providerDeviceCode: (
+    notification: ProviderDeviceCodeNotification_unstable
+  ) => Promise<void>;
+};
+
+export type GooseAcpClient = {
+  connection: Pick<ClientConnection, 'close' | 'closed'> & { agent: GooseAgent };
+  goose: GooseExtClient;
+};
+
+export function connectGooseAcpClient(
+  stream: Stream,
+  callbacks: GooseAcpCallbacks
+): GooseAcpClient {
+  const app = client({ name: 'goose' })
+    .onRequest(methods.client.session.requestPermission, (context) =>
+      callbacks.requestPermission(context.params)
+    )
+    .onNotification(methods.client.session.update, async (context) => {
+      if (!isWaking(context.params.sessionId)) await callbacks.sessionUpdate(context.params);
+    })
+    .onRequest(methods.client.elicitation.create, (context) =>
+      callbacks.createElicitation(context.params)
+    )
+    .onRequest(gooseRecipeParamsRequest.method, zRequestRecipeParams_unstable, (context) =>
+      callbacks.unstable_sessionRecipeRequestParams(context.params)
+    )
+    .onNotification(
+      gooseSessionUpdate.method,
+      zGooseSessionNotification_unstable,
+      async (context) => {
+        if (isWaking(context.params.sessionId)) return;
+        await callbacks.unstable_sessionUpdate(context.params);
+      }
+    )
+    .onNotification(
+      providerDeviceCode.method,
+      zProviderDeviceCodeNotification_unstable,
+      (context) => callbacks.unstable_providerDeviceCode(context.params)
+    );
+
+  const connection = app.connect(stream);
+  const agent = withRest(connection.agent);
+
+  return {
+    connection: { agent, closed: connection.closed, close: (error) => connection.close(error) },
+    goose: new GooseExtClient(agent),
+  };
+}

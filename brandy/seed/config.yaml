@@ -1,0 +1,143 @@
+# Settings for Brandy Agents. You can change most of these inside the app.
+GOOSE_MODE: approve
+GOOSE_TELEMETRY_ENABLED: false
+# Chats are named after the first message instead of an extra AI call.
+GOOSE_DISABLE_SESSION_NAMING: true
+# Stops a confused model from looping and spending your credits.
+GOOSE_MAX_TURNS: 100
+GOOSE_SUBAGENT_MAX_TURNS: 40
+extensions:
+  marketing:
+    enabled: true
+    type: stdio
+    name: marketing
+    description: Free checks for websites, SEO, AI search, ads, posts and campaign links. They run on this computer.
+    cmd: brandy-tools
+    args: []
+    envs: {}
+    env_keys: []
+    timeout: 300
+    bundled: true
+  search:
+    enabled: true
+    type: stdio
+    name: search
+    description: Finds current pages and news on the web, free and without an account
+    cmd: brandy-tools
+    args: [search]
+    envs: {}
+    env_keys: []
+    timeout: 300
+    bundled: true
+  developer:
+    enabled: true
+    type: platform
+    name: developer
+    description: Read, write and edit files, and run commands
+    display_name: Files and Commands
+    bundled: true
+  summon:
+    enabled: true
+    type: platform
+    name: summon
+    description: Load skills and hand work to other agents
+    display_name: Agent Teamwork
+    bundled: true
+  memory:
+    enabled: true
+    type: stdio
+    name: memory
+    description: Remembers what you prefer and what is true for your brand
+    cmd: brandy-tools
+    args: [memory]
+    envs: {}
+    env_keys: []
+    timeout: 300
+    bundled: true
+  apps:
+    enabled: true
+    type: platform
+    name: apps
+    description: Build small apps such as calculators, trackers and dashboards from chat
+    display_name: Apps
+    bundled: true
+  autovisualiser:
+    enabled: true
+    type: builtin
+    name: autovisualiser
+    description: Turn numbers into charts inside the chat
+    display_name: Charts
+    timeout: 300
+    bundled: true
+    # The other chart types are rare in marketing and cost about 2,500 tokens per message.
+    available_tools: [show_chart, render_donut]
+  chatrecall:
+    enabled: true
+    type: platform
+    name: chatrecall
+    description: Search your past chats for context
+    display_name: Past Chats
+    bundled: true
+  extensionmanager:
+    enabled: false
+    type: platform
+    name: Extension Manager
+    description: Find, turn on and turn off extensions
+    display_name: Extension Manager
+    bundled: true
+    available_tools: [search_available_extensions, manage_extensions]
+  tom:
+    enabled: false
+    type: platform
+    name: tom
+    description: Add your own note to every message
+    display_name: Top Of Mind
+    bundled: true
+  desktopcontrol:
+    enabled: false
+    type: stdio
+    name: desktopcontrol
+    description: Lets agents see and use the apps on this computer. Off until you turn it on.
+    cmd: cua-driver
+    args:
+      - mcp
+    envs: {}
+    env_keys: []
+    timeout: 300
+    bundled: true
+  computercontroller:
+    enabled: false
+    type: builtin
+    name: computercontroller
+    description: Web scraping, scripts and office files
+    display_name: Computer Helper
+    timeout: 300
+    bundled: true
+  scheduler:
+    enabled: false
+    type: platform
+    name: scheduler
+    description: Lets agents create schedules by themselves. Scheduled work runs with full access.
+    display_name: Scheduler
+    bundled: true
+  analyze:
+    enabled: false
+    type: platform
+    name: analyze
+    description: Study the structure of a code project
+    display_name: Code Analysis
+    bundled: true
+  code_execution:
+    enabled: false
+    type: platform
+    name: code_execution
+    description: Combine tool calls in code to save tokens
+    display_name: Code Mode
+    bundled: true
+  summarize:
+    enabled: false
+    type: platform
+    name: summarize
+    description: Load files or folders and get a summary
+    display_name: Summarize
+    bundled: true

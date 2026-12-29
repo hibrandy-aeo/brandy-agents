@@ -1,0 +1,269 @@
+{
+  "baseChat.failedToLoadSession": {
+    "defaultMessage": "Oturum Yüklenemedi"
+  },
+  "baseChat.reconnecting": {
+    "defaultMessage": "Bağlantı kesildi. Yeniden bağlanılıyor…"
+  },
+  "baseChat.retry": {
+    "defaultMessage": "Yeniden dene"
+  },
+  "chat.notification.taskComplete.body": {
+    "defaultMessage": "Brandy Agents'yi tekrar odağa almak için buraya tıklayın."
+  },
+  "chat.notification.taskComplete.title": {
+    "defaultMessage": "Brandy görevi tamamladı."
+  },
+  "chatInput.dictationError": {
+    "defaultMessage": "Dikte Hatası"
+  },
+  "chatInput.failedToReadImage": {
+    "defaultMessage": "Resim dosyası okunamadı"
+  },
+  "chatInput.navigationShortcut": {
+    "defaultMessage": "Mesajlarda gezinmek için {prefix}↑/{prefix}↓"
+  },
+  "chatInput.processingDroppedFiles": {
+    "defaultMessage": "Bırakılan dosyalar işleniyor..."
+  },
+  "chatInput.recording": {
+    "defaultMessage": "Kaydediliyor..."
+  },
+  "chatInput.restartingSession": {
+    "defaultMessage": "Oturum yeniden başlatılıyor..."
+  },
+  "chatInput.send": {
+    "defaultMessage": "Gönder"
+  },
+  "chatInput.transcribing": {
+    "defaultMessage": "Metne dönüştürülüyor..."
+  },
+  "chatInput.typeMessage": {
+    "defaultMessage": "Göndermek için bir mesaj yazın"
+  },
+  "chatInput.waitingForCancellation": {
+    "defaultMessage": "İptalin tamamlanması bekleniyor"
+  },
+  "chatInput.waitingForImages": {
+    "defaultMessage": "Resimlerin kaydedilmesi bekleniyor..."
+  },
+  "creditsExhaustedNotification.addCredits": {
+    "defaultMessage": "Kredi ekle"
+  },
+  "creditsExhaustedNotification.insufficientCredits": {
+    "defaultMessage": "Yetersiz Kredi"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "Harici bir arka uca bağlıyken yalnızca görseller eklenebilir"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "Yapılandırılmış sonuç toplanmadı"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "Yapılandırılmış sonuç reddedildi"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Yapılandırılmış sonuç döndürüldü"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Yapılandırılmış sonuç döndürülüyor…"
+  },
+  "markdownContent.failedToOpenLink": {
+    "defaultMessage": "Bağlantı Açılamadı"
+  },
+  "markdownContent.noApplicationFound": {
+    "defaultMessage": "Bu bağlantıyı açacak uygulama bulunamadı."
+  },
+  "mcpAppRenderer.appFallbackTitle": {
+    "defaultMessage": "Uygulama"
+  },
+  "mcpAppRenderer.close": {
+    "defaultMessage": "Kapat"
+  },
+  "mcpAppRenderer.exitFullscreen": {
+    "defaultMessage": "Tam ekrandan çık"
+  },
+  "mcpAppRenderer.exitFullscreenTitle": {
+    "defaultMessage": "Tam ekrandan çık (Esc)"
+  },
+  "mcpAppRenderer.failedToInitSandbox": {
+    "defaultMessage": "Korumalı alan proxy'si başlatılamadı"
+  },
+  "mcpAppRenderer.failedToLoadResource": {
+    "defaultMessage": "Kaynak yüklenemedi"
+  },
+  "mcpAppRenderer.fullscreen": {
+    "defaultMessage": "Tam ekran"
+  },
+  "mcpAppRenderer.invalidUrl": {
+    "defaultMessage": "Geçersiz URL"
+  },
+  "mcpAppRenderer.movePipWindow": {
+    "defaultMessage": "Resim İçinde Resim penceresini taşıyın"
+  },
+  "mcpAppRenderer.pictureInPicture": {
+    "defaultMessage": "Resim İçinde Resim"
+  },
+  "mcpAppRenderer.playingInPip": {
+    "defaultMessage": "Resim İçinde Resim'de Oynatma"
+  },
+  "mcpAppRenderer.resizePipWindow": {
+    "defaultMessage": "Resim İçinde Resim penceresini yeniden boyutlandırın"
+  },
+  "mentionPopover.itemsFound": {
+    "defaultMessage": "{count,plural,one{# öğe bulundu} other{# öğe bulundu}}"
+  },
+  "mentionPopover.loadingCommands": {
+    "defaultMessage": "Komutlar yükleniyor..."
+  },
+  "mentionPopover.noCommandsFound": {
+    "defaultMessage": "\"{query}\" ile eşleşen komut bulunamadı"
+  },
+  "mentionPopover.noItemsFound": {
+    "defaultMessage": "\"{query}\" ile eşleşen öğe bulunamadı"
+  },
+  "mentionPopover.scanningFiles": {
+    "defaultMessage": "Dosyalar taranıyor..."
+  },
+  "messageCopyLink.copied": {
+    "defaultMessage": "Kopyalandı!"
+  },
+  "messageCopyLink.copy": {
+    "defaultMessage": "Kopyala"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "{count, plural, other {# mesaj gizlendi}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "Model değişti: {previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model} (istenen)"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "Tümünü göster"
+  },
+  "modelAndProviderContext.modelChangedTitle": {
+    "defaultMessage": "Model değiştirildi"
+  },
+  "modelAndProviderContext.selectModel": {
+    "defaultMessage": "Modeli Seçin"
+  },
+  "modelAndProviderContext.switchModelSuccess": {
+    "defaultMessage": "{provider}'den {model} kullanılarak modeller başarıyla değiştirildi"
+  },
+  "modelAndProviderContext.unknownProviderMsg": {
+    "defaultMessage": "Config'de bilinmeyen sağlayıcı -- lütfen config.yaml dosyanızı inceleyin"
+  },
+  "modelAndProviderContext.unknownProviderTitle": {
+    "defaultMessage": "Sağlayıcı adı araması"
+  },
+  "standaloneAppView.failedToLoad": {
+    "defaultMessage": "Uygulama Yüklenemedi"
+  },
+  "standaloneAppView.initializing": {
+    "defaultMessage": "Uygulama başlatılıyor..."
+  },
+  "standaloneAppView.missingParams": {
+    "defaultMessage": "Gerekli parametreler eksik"
+  },
+  "subagentSessionNotice.loadLatestProgress": {
+    "defaultMessage": "En son ilerlemeyi yükle"
+  },
+  "subagentSessionNotice.notice": {
+    "defaultMessage": "Alt ajan ilerlemesi burada canlı olarak gösterilmez."
+  },
+  "toolApprovalButtons.allowOnce": {
+    "defaultMessage": "Bir Kez İzin Ver"
+  },
+  "toolApprovalButtons.allowedOnce": {
+    "defaultMessage": "Bir kez izin verildi"
+  },
+  "toolApprovalButtons.alwaysAllow": {
+    "defaultMessage": "Her Zaman İzin Ver"
+  },
+  "toolApprovalButtons.alwaysAllowed": {
+    "defaultMessage": "Her zaman izin verilir"
+  },
+  "toolApprovalButtons.cancelled": {
+    "defaultMessage": "İptal edildi"
+  },
+  "toolApprovalButtons.denied": {
+    "defaultMessage": "Reddedildi"
+  },
+  "toolApprovalButtons.deniedOnce": {
+    "defaultMessage": "Bir kez reddedildi"
+  },
+  "toolApprovalButtons.deny": {
+    "defaultMessage": "Reddet"
+  },
+  "toolApprovalButtons.staleApprovalRequest": {
+    "defaultMessage": "This approval request is no longer active."
+  },
+  "toolCallWithResponse.code": {
+    "defaultMessage": "Kod"
+  },
+  "toolCallWithResponse.loadingSpinner": {
+    "defaultMessage": "Döndürücü yükleniyor"
+  },
+  "toolCallWithResponse.logs": {
+    "defaultMessage": "Günlükler"
+  },
+  "toolCallWithResponse.output": {
+    "defaultMessage": "Çıkış"
+  },
+  "toolCallWithResponse.toolDetails": {
+    "defaultMessage": "Araç Ayrıntıları"
+  },
+  "toolCallWithResponse.toolResultAlt": {
+    "defaultMessage": "Araç sonucu"
+  },
+  "toolCallWithResponse.viewSubagentSession": {
+    "defaultMessage": "Alt temsilci oturumunu görüntüle"
+  },
+  "userMessage.cancel": {
+    "defaultMessage": "İptal"
+  },
+  "userMessage.cancelAriaLabel": {
+    "defaultMessage": "Düzenlemeyi iptal et"
+  },
+  "userMessage.editAriaLabel": {
+    "defaultMessage": "Mesaj içeriğini düzenle"
+  },
+  "userMessage.editImagesHeading": {
+    "defaultMessage": "Ekli görseller:"
+  },
+  "userMessage.editInPlace": {
+    "defaultMessage": "Yerinde Düzenle"
+  },
+  "userMessage.editInPlaceAriaLabel": {
+    "defaultMessage": "Mesajı yerinde düzenleyin"
+  },
+  "userMessage.editInPlaceDescription": {
+    "defaultMessage": "Yerinde Düzenle bu oturumu günceller • Oturumu Çatalla yeni bir oturum oluşturur"
+  },
+  "userMessage.editInPlaceTitle": {
+    "defaultMessage": "Bu oturumdaki mesajı güncelleyin"
+  },
+  "userMessage.editMessageAriaLabel": {
+    "defaultMessage": "Mesajı düzenle: {preview}"
+  },
+  "userMessage.editPlaceholder": {
+    "defaultMessage": "Mesajınızı düzenleyin..."
+  },
+  "userMessage.emptyError": {
+    "defaultMessage": "Mesaj boş olamaz"
+  },
+  "userMessage.forkSession": {
+    "defaultMessage": "Çatal Oturumu"
+  },
+  "userMessage.forkSessionAriaLabel": {
+    "defaultMessage": "Düzenlenmiş mesajla oturumu çatallayın"
+  },
+  "userMessage.forkSessionTitle": {
+    "defaultMessage": "Düzenlenen mesajla yeni bir oturum oluşturun"
+  },
+  "userMessage.removeImageFromEdit": {
+    "defaultMessage": "Görseli mesajdan kaldır"
+  }
+}

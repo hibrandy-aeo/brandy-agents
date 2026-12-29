@@ -1,0 +1,269 @@
+{
+  "baseChat.failedToLoadSession": {
+    "defaultMessage": "無法載入工作階段"
+  },
+  "baseChat.reconnecting": {
+    "defaultMessage": "連線已中斷。正在重新連線…"
+  },
+  "baseChat.retry": {
+    "defaultMessage": "重試"
+  },
+  "chat.notification.taskComplete.body": {
+    "defaultMessage": "按一下這裡讓 Brandy Agents 重新回到焦點。"
+  },
+  "chat.notification.taskComplete.title": {
+    "defaultMessage": "Brandy 已完成工作。"
+  },
+  "chatInput.dictationError": {
+    "defaultMessage": "聽寫錯誤"
+  },
+  "chatInput.failedToReadImage": {
+    "defaultMessage": "無法讀取影像檔案"
+  },
+  "chatInput.navigationShortcut": {
+    "defaultMessage": "{prefix}↑/{prefix}↓ 可瀏覽訊息"
+  },
+  "chatInput.processingDroppedFiles": {
+    "defaultMessage": "正在處理拖放的檔案…"
+  },
+  "chatInput.recording": {
+    "defaultMessage": "錄音中…"
+  },
+  "chatInput.restartingSession": {
+    "defaultMessage": "正在重新啟動工作階段…"
+  },
+  "chatInput.send": {
+    "defaultMessage": "傳送"
+  },
+  "chatInput.transcribing": {
+    "defaultMessage": "正在轉錄…"
+  },
+  "chatInput.typeMessage": {
+    "defaultMessage": "輸入要傳送的訊息"
+  },
+  "chatInput.waitingForCancellation": {
+    "defaultMessage": "正在等待取消作業完成"
+  },
+  "chatInput.waitingForImages": {
+    "defaultMessage": "正在等待影像儲存…"
+  },
+  "creditsExhaustedNotification.addCredits": {
+    "defaultMessage": "新增點數"
+  },
+  "creditsExhaustedNotification.insufficientCredits": {
+    "defaultMessage": "點數不足"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "連線到外部後端時只能附加圖片"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "未收集到結構化結果"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "結構化結果遭到拒絕"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "已傳回結構化結果"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "正在傳回結構化結果…"
+  },
+  "markdownContent.failedToOpenLink": {
+    "defaultMessage": "開啟連結失敗"
+  },
+  "markdownContent.noApplicationFound": {
+    "defaultMessage": "找不到可開啟此連結的應用程式。"
+  },
+  "mcpAppRenderer.appFallbackTitle": {
+    "defaultMessage": "應用程式"
+  },
+  "mcpAppRenderer.close": {
+    "defaultMessage": "關閉"
+  },
+  "mcpAppRenderer.exitFullscreen": {
+    "defaultMessage": "結束全螢幕"
+  },
+  "mcpAppRenderer.exitFullscreenTitle": {
+    "defaultMessage": "結束全螢幕（Esc）"
+  },
+  "mcpAppRenderer.failedToInitSandbox": {
+    "defaultMessage": "初始化沙箱代理失敗"
+  },
+  "mcpAppRenderer.failedToLoadResource": {
+    "defaultMessage": "載入資源失敗"
+  },
+  "mcpAppRenderer.fullscreen": {
+    "defaultMessage": "全螢幕"
+  },
+  "mcpAppRenderer.invalidUrl": {
+    "defaultMessage": "無效的 URL"
+  },
+  "mcpAppRenderer.movePipWindow": {
+    "defaultMessage": "移動子母畫面視窗"
+  },
+  "mcpAppRenderer.pictureInPicture": {
+    "defaultMessage": "子母畫面"
+  },
+  "mcpAppRenderer.playingInPip": {
+    "defaultMessage": "正在子母畫面中播放"
+  },
+  "mcpAppRenderer.resizePipWindow": {
+    "defaultMessage": "調整子母畫面視窗大小"
+  },
+  "mentionPopover.itemsFound": {
+    "defaultMessage": "{count,plural,one{找到 # 個項目} other{找到 # 個項目}}"
+  },
+  "mentionPopover.loadingCommands": {
+    "defaultMessage": "正在載入指令…"
+  },
+  "mentionPopover.noCommandsFound": {
+    "defaultMessage": "找不到符合「{query}」的指令"
+  },
+  "mentionPopover.noItemsFound": {
+    "defaultMessage": "找不到符合「{query}」的項目"
+  },
+  "mentionPopover.scanningFiles": {
+    "defaultMessage": "正在掃描檔案…"
+  },
+  "messageCopyLink.copied": {
+    "defaultMessage": "已複製！"
+  },
+  "messageCopyLink.copy": {
+    "defaultMessage": "複製"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "已隱藏 {count, plural, other {# 則訊息}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "模型已變更：{previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model} (已請求)"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "全部顯示"
+  },
+  "modelAndProviderContext.modelChangedTitle": {
+    "defaultMessage": "模型已變更"
+  },
+  "modelAndProviderContext.selectModel": {
+    "defaultMessage": "選擇模型"
+  },
+  "modelAndProviderContext.switchModelSuccess": {
+    "defaultMessage": "已成功切換模型 -- 正在使用來自 {provider} 的 {model}"
+  },
+  "modelAndProviderContext.unknownProviderMsg": {
+    "defaultMessage": "設定中有未知的供應商 -- 請檢查您的 config.yaml"
+  },
+  "modelAndProviderContext.unknownProviderTitle": {
+    "defaultMessage": "供應商名稱查詢"
+  },
+  "standaloneAppView.failedToLoad": {
+    "defaultMessage": "無法載入應用程式"
+  },
+  "standaloneAppView.initializing": {
+    "defaultMessage": "正在初始化應用程式..."
+  },
+  "standaloneAppView.missingParams": {
+    "defaultMessage": "缺少必要參數"
+  },
+  "subagentSessionNotice.loadLatestProgress": {
+    "defaultMessage": "載入最新進度"
+  },
+  "subagentSessionNotice.notice": {
+    "defaultMessage": "子代理的進度不會在此即時顯示。"
+  },
+  "toolApprovalButtons.allowOnce": {
+    "defaultMessage": "允許一次"
+  },
+  "toolApprovalButtons.allowedOnce": {
+    "defaultMessage": "已允許一次"
+  },
+  "toolApprovalButtons.alwaysAllow": {
+    "defaultMessage": "一律允許"
+  },
+  "toolApprovalButtons.alwaysAllowed": {
+    "defaultMessage": "已設為一律允許"
+  },
+  "toolApprovalButtons.cancelled": {
+    "defaultMessage": "已取消"
+  },
+  "toolApprovalButtons.denied": {
+    "defaultMessage": "已拒絕"
+  },
+  "toolApprovalButtons.deniedOnce": {
+    "defaultMessage": "已拒絕一次"
+  },
+  "toolApprovalButtons.deny": {
+    "defaultMessage": "拒絕"
+  },
+  "toolApprovalButtons.staleApprovalRequest": {
+    "defaultMessage": "此核准要求已不再有效。"
+  },
+  "toolCallWithResponse.code": {
+    "defaultMessage": "程式碼"
+  },
+  "toolCallWithResponse.loadingSpinner": {
+    "defaultMessage": "載入指示器"
+  },
+  "toolCallWithResponse.logs": {
+    "defaultMessage": "記錄"
+  },
+  "toolCallWithResponse.output": {
+    "defaultMessage": "輸出"
+  },
+  "toolCallWithResponse.toolDetails": {
+    "defaultMessage": "工具詳細資料"
+  },
+  "toolCallWithResponse.toolResultAlt": {
+    "defaultMessage": "工具結果"
+  },
+  "toolCallWithResponse.viewSubagentSession": {
+    "defaultMessage": "檢視子代理工作階段"
+  },
+  "userMessage.cancel": {
+    "defaultMessage": "取消"
+  },
+  "userMessage.cancelAriaLabel": {
+    "defaultMessage": "取消編輯"
+  },
+  "userMessage.editAriaLabel": {
+    "defaultMessage": "編輯訊息內容"
+  },
+  "userMessage.editImagesHeading": {
+    "defaultMessage": "附加圖片："
+  },
+  "userMessage.editInPlace": {
+    "defaultMessage": "就地編輯"
+  },
+  "userMessage.editInPlaceAriaLabel": {
+    "defaultMessage": "就地編輯訊息"
+  },
+  "userMessage.editInPlaceDescription": {
+    "defaultMessage": "就地編輯會更新此工作階段 • 分支工作階段會建立新的工作階段"
+  },
+  "userMessage.editInPlaceTitle": {
+    "defaultMessage": "更新此工作階段中的訊息"
+  },
+  "userMessage.editMessageAriaLabel": {
+    "defaultMessage": "編輯訊息：{preview}"
+  },
+  "userMessage.editPlaceholder": {
+    "defaultMessage": "編輯您的訊息..."
+  },
+  "userMessage.emptyError": {
+    "defaultMessage": "訊息不可為空白"
+  },
+  "userMessage.forkSession": {
+    "defaultMessage": "分支工作階段"
+  },
+  "userMessage.forkSessionAriaLabel": {
+    "defaultMessage": "以編輯後的訊息分支工作階段"
+  },
+  "userMessage.forkSessionTitle": {
+    "defaultMessage": "以編輯後的訊息建立新的工作階段"
+  },
+  "userMessage.removeImageFromEdit": {
+    "defaultMessage": "從訊息中移除圖片"
+  }
+}

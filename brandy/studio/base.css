@@ -1,0 +1,5 @@
+@import "/studio/fonts.css";
+:root{--head:Gloock,Georgia,"Times New Roman",serif;--body:Figtree,"Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{scrollbar-width:none}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+out/
+.vite/
+.pnpm-store/
+*.log
+*.tsbuildinfo
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
+ui/desktop/src/bin/goose

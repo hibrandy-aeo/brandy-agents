@@ -1,0 +1,269 @@
+{
+  "baseChat.failedToLoadSession": {
+    "defaultMessage": "Sitzung konnte nicht geladen werden"
+  },
+  "baseChat.reconnecting": {
+    "defaultMessage": "Verbindung unterbrochen. Verbindung wird wiederhergestellt…"
+  },
+  "baseChat.retry": {
+    "defaultMessage": "Wiederholen"
+  },
+  "chat.notification.taskComplete.body": {
+    "defaultMessage": "Klicken Sie hier, um Brandy Agents wieder in den Vordergrund zu holen."
+  },
+  "chat.notification.taskComplete.title": {
+    "defaultMessage": "Brandy hat die Aufgabe abgeschlossen."
+  },
+  "chatInput.dictationError": {
+    "defaultMessage": "Diktierfehler"
+  },
+  "chatInput.failedToReadImage": {
+    "defaultMessage": "Bilddatei konnte nicht gelesen werden"
+  },
+  "chatInput.navigationShortcut": {
+    "defaultMessage": "{prefix}↑/{prefix}↓ zum Navigieren der Nachrichten"
+  },
+  "chatInput.processingDroppedFiles": {
+    "defaultMessage": "Abgelegte Dateien werden verarbeitet..."
+  },
+  "chatInput.recording": {
+    "defaultMessage": "Aufnahme läuft..."
+  },
+  "chatInput.restartingSession": {
+    "defaultMessage": "Sitzung wird neu gestartet..."
+  },
+  "chatInput.send": {
+    "defaultMessage": "Senden"
+  },
+  "chatInput.transcribing": {
+    "defaultMessage": "Transkription läuft..."
+  },
+  "chatInput.typeMessage": {
+    "defaultMessage": "Geben Sie eine Nachricht zum Senden ein"
+  },
+  "chatInput.waitingForCancellation": {
+    "defaultMessage": "Warten auf Abschluss des Abbruchs"
+  },
+  "chatInput.waitingForImages": {
+    "defaultMessage": "Warten auf das Speichern der Bilder..."
+  },
+  "creditsExhaustedNotification.addCredits": {
+    "defaultMessage": "Guthaben hinzufügen"
+  },
+  "creditsExhaustedNotification.insufficientCredits": {
+    "defaultMessage": "Unzureichendes Guthaben"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "Bei Verbindung mit einem externen Backend können nur Bilder angehängt werden"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "Strukturiertes Ergebnis wurde nicht erfasst"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "Strukturiertes Ergebnis wurde abgelehnt"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Strukturiertes Ergebnis zurückgegeben"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Strukturiertes Ergebnis wird zurückgegeben…"
+  },
+  "markdownContent.failedToOpenLink": {
+    "defaultMessage": "Link konnte nicht geöffnet werden"
+  },
+  "markdownContent.noApplicationFound": {
+    "defaultMessage": "Keine Anwendung zum Öffnen dieses Links gefunden."
+  },
+  "mcpAppRenderer.appFallbackTitle": {
+    "defaultMessage": "App"
+  },
+  "mcpAppRenderer.close": {
+    "defaultMessage": "Schließen"
+  },
+  "mcpAppRenderer.exitFullscreen": {
+    "defaultMessage": "Vollbild beenden"
+  },
+  "mcpAppRenderer.exitFullscreenTitle": {
+    "defaultMessage": "Vollbild beenden (Esc)"
+  },
+  "mcpAppRenderer.failedToInitSandbox": {
+    "defaultMessage": "Sandbox-Proxy konnte nicht initialisiert werden"
+  },
+  "mcpAppRenderer.failedToLoadResource": {
+    "defaultMessage": "Ressource konnte nicht geladen werden"
+  },
+  "mcpAppRenderer.fullscreen": {
+    "defaultMessage": "Vollbild"
+  },
+  "mcpAppRenderer.invalidUrl": {
+    "defaultMessage": "Ungültige URL"
+  },
+  "mcpAppRenderer.movePipWindow": {
+    "defaultMessage": "Bild-in-Bild-Fenster verschieben"
+  },
+  "mcpAppRenderer.pictureInPicture": {
+    "defaultMessage": "Bild-in-Bild"
+  },
+  "mcpAppRenderer.playingInPip": {
+    "defaultMessage": "Wiedergabe im Bild-in-Bild-Modus"
+  },
+  "mcpAppRenderer.resizePipWindow": {
+    "defaultMessage": "Bild-in-Bild-Fenster in der Größe ändern"
+  },
+  "mentionPopover.itemsFound": {
+    "defaultMessage": "{count,plural,one{# Element gefunden} other{# Elemente gefunden}}"
+  },
+  "mentionPopover.loadingCommands": {
+    "defaultMessage": "Befehle werden geladen..."
+  },
+  "mentionPopover.noCommandsFound": {
+    "defaultMessage": "Keine Befehle gefunden, die \"{query}\" entsprechen"
+  },
+  "mentionPopover.noItemsFound": {
+    "defaultMessage": "Keine Elemente gefunden, die \"{query}\" entsprechen"
+  },
+  "mentionPopover.scanningFiles": {
+    "defaultMessage": "Dateien werden durchsucht..."
+  },
+  "messageCopyLink.copied": {
+    "defaultMessage": "Kopiert!"
+  },
+  "messageCopyLink.copy": {
+    "defaultMessage": "Kopieren"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "{count, plural, one {# Nachricht ausgeblendet} other {# Nachrichten ausgeblendet}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "Modell geändert: {previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model} (angefordert)"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "Alle anzeigen"
+  },
+  "modelAndProviderContext.modelChangedTitle": {
+    "defaultMessage": "Modell geändert"
+  },
+  "modelAndProviderContext.selectModel": {
+    "defaultMessage": "Modell auswählen"
+  },
+  "modelAndProviderContext.switchModelSuccess": {
+    "defaultMessage": "Modelle erfolgreich gewechselt – {model} von {provider} wird verwendet"
+  },
+  "modelAndProviderContext.unknownProviderMsg": {
+    "defaultMessage": "Unbekannter Anbieter in der Konfiguration – bitte überprüfen Sie Ihre config.yaml"
+  },
+  "modelAndProviderContext.unknownProviderTitle": {
+    "defaultMessage": "Anbietername-Suche"
+  },
+  "standaloneAppView.failedToLoad": {
+    "defaultMessage": "App konnte nicht geladen werden"
+  },
+  "standaloneAppView.initializing": {
+    "defaultMessage": "App wird initialisiert..."
+  },
+  "standaloneAppView.missingParams": {
+    "defaultMessage": "Erforderliche Parameter fehlen"
+  },
+  "subagentSessionNotice.loadLatestProgress": {
+    "defaultMessage": "Neuesten Fortschritt laden"
+  },
+  "subagentSessionNotice.notice": {
+    "defaultMessage": "Der Fortschritt des Subagenten wird hier nicht live angezeigt."
+  },
+  "toolApprovalButtons.allowOnce": {
+    "defaultMessage": "Einmal erlauben"
+  },
+  "toolApprovalButtons.allowedOnce": {
+    "defaultMessage": "Einmal erlaubt"
+  },
+  "toolApprovalButtons.alwaysAllow": {
+    "defaultMessage": "Immer erlauben"
+  },
+  "toolApprovalButtons.alwaysAllowed": {
+    "defaultMessage": "Immer erlaubt"
+  },
+  "toolApprovalButtons.cancelled": {
+    "defaultMessage": "Abgebrochen"
+  },
+  "toolApprovalButtons.denied": {
+    "defaultMessage": "Verweigert"
+  },
+  "toolApprovalButtons.deniedOnce": {
+    "defaultMessage": "Einmal verweigert"
+  },
+  "toolApprovalButtons.deny": {
+    "defaultMessage": "Verweigern"
+  },
+  "toolApprovalButtons.staleApprovalRequest": {
+    "defaultMessage": "Diese Genehmigungsanfrage ist nicht mehr aktiv."
+  },
+  "toolCallWithResponse.code": {
+    "defaultMessage": "Code"
+  },
+  "toolCallWithResponse.loadingSpinner": {
+    "defaultMessage": "Ladeanimation"
+  },
+  "toolCallWithResponse.logs": {
+    "defaultMessage": "Protokolle"
+  },
+  "toolCallWithResponse.output": {
+    "defaultMessage": "Ausgabe"
+  },
+  "toolCallWithResponse.toolDetails": {
+    "defaultMessage": "Tool-Details"
+  },
+  "toolCallWithResponse.toolResultAlt": {
+    "defaultMessage": "Tool-Ergebnis"
+  },
+  "toolCallWithResponse.viewSubagentSession": {
+    "defaultMessage": "Subagent-Sitzung anzeigen"
+  },
+  "userMessage.cancel": {
+    "defaultMessage": "Abbrechen"
+  },
+  "userMessage.cancelAriaLabel": {
+    "defaultMessage": "Bearbeitung abbrechen"
+  },
+  "userMessage.editAriaLabel": {
+    "defaultMessage": "Nachrichteninhalt bearbeiten"
+  },
+  "userMessage.editImagesHeading": {
+    "defaultMessage": "Angehängte Bilder:"
+  },
+  "userMessage.editInPlace": {
+    "defaultMessage": "An Ort und Stelle bearbeiten"
+  },
+  "userMessage.editInPlaceAriaLabel": {
+    "defaultMessage": "Nachricht an Ort und Stelle bearbeiten"
+  },
+  "userMessage.editInPlaceDescription": {
+    "defaultMessage": "An Ort und Stelle bearbeiten aktualisiert diese Sitzung • Sitzung verzweigen erstellt eine neue Sitzung"
+  },
+  "userMessage.editInPlaceTitle": {
+    "defaultMessage": "Die Nachricht in dieser Sitzung aktualisieren"
+  },
+  "userMessage.editMessageAriaLabel": {
+    "defaultMessage": "Nachricht bearbeiten: {preview}"
+  },
+  "userMessage.editPlaceholder": {
+    "defaultMessage": "Bearbeiten Sie Ihre Nachricht..."
+  },
+  "userMessage.emptyError": {
+    "defaultMessage": "Nachricht darf nicht leer sein"
+  },
+  "userMessage.forkSession": {
+    "defaultMessage": "Sitzung verzweigen"
+  },
+  "userMessage.forkSessionAriaLabel": {
+    "defaultMessage": "Sitzung mit bearbeiteter Nachricht verzweigen"
+  },
+  "userMessage.forkSessionTitle": {
+    "defaultMessage": "Eine neue Sitzung mit der bearbeiteten Nachricht erstellen"
+  },
+  "userMessage.removeImageFromEdit": {
+    "defaultMessage": "Bild aus Nachricht entfernen"
+  }
+}

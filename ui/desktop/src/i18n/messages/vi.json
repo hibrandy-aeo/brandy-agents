@@ -1,0 +1,269 @@
+{
+  "baseChat.failedToLoadSession": {
+    "defaultMessage": "Không thể tải phiên"
+  },
+  "baseChat.reconnecting": {
+    "defaultMessage": "Mất kết nối. Đang kết nối lại…"
+  },
+  "baseChat.retry": {
+    "defaultMessage": "Thử lại"
+  },
+  "chat.notification.taskComplete.body": {
+    "defaultMessage": "Nhấp vào đây để đưa Brandy Agents trở lại tiêu điểm."
+  },
+  "chat.notification.taskComplete.title": {
+    "defaultMessage": "Brandy đã hoàn thành tác vụ."
+  },
+  "chatInput.dictationError": {
+    "defaultMessage": "Lỗi đọc chính tả"
+  },
+  "chatInput.failedToReadImage": {
+    "defaultMessage": "Không thể đọc tệp hình ảnh"
+  },
+  "chatInput.navigationShortcut": {
+    "defaultMessage": "{prefix}↑/{prefix}↓ để điều hướng tin nhắn"
+  },
+  "chatInput.processingDroppedFiles": {
+    "defaultMessage": "Đang xử lý các tệp đã thả..."
+  },
+  "chatInput.recording": {
+    "defaultMessage": "Đang ghi âm..."
+  },
+  "chatInput.restartingSession": {
+    "defaultMessage": "Đang khởi động lại phiên..."
+  },
+  "chatInput.send": {
+    "defaultMessage": "Gửi"
+  },
+  "chatInput.transcribing": {
+    "defaultMessage": "Đang chuyển lời nói thành văn bản..."
+  },
+  "chatInput.typeMessage": {
+    "defaultMessage": "Nhập tin nhắn để gửi"
+  },
+  "chatInput.waitingForCancellation": {
+    "defaultMessage": "Đang chờ hủy hoàn tất"
+  },
+  "chatInput.waitingForImages": {
+    "defaultMessage": "Đang chờ lưu hình ảnh..."
+  },
+  "creditsExhaustedNotification.addCredits": {
+    "defaultMessage": "Thêm tín dụng"
+  },
+  "creditsExhaustedNotification.insufficientCredits": {
+    "defaultMessage": "Không đủ tín dụng"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "Chỉ có thể đính kèm hình ảnh khi kết nối với backend bên ngoài"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "Chưa thu thập được kết quả có cấu trúc"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "Kết quả có cấu trúc đã bị từ chối"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Đã trả về kết quả có cấu trúc"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Đang trả về kết quả có cấu trúc…"
+  },
+  "markdownContent.failedToOpenLink": {
+    "defaultMessage": "Không mở được liên kết"
+  },
+  "markdownContent.noApplicationFound": {
+    "defaultMessage": "Không tìm thấy ứng dụng nào để mở liên kết này."
+  },
+  "mcpAppRenderer.appFallbackTitle": {
+    "defaultMessage": "Ứng dụng"
+  },
+  "mcpAppRenderer.close": {
+    "defaultMessage": "Đóng"
+  },
+  "mcpAppRenderer.exitFullscreen": {
+    "defaultMessage": "Thoát toàn màn hình"
+  },
+  "mcpAppRenderer.exitFullscreenTitle": {
+    "defaultMessage": "Thoát toàn màn hình (Esc)"
+  },
+  "mcpAppRenderer.failedToInitSandbox": {
+    "defaultMessage": "Không khởi tạo được proxy hộp cát"
+  },
+  "mcpAppRenderer.failedToLoadResource": {
+    "defaultMessage": "Không tải được tài nguyên"
+  },
+  "mcpAppRenderer.fullscreen": {
+    "defaultMessage": "Toàn màn hình"
+  },
+  "mcpAppRenderer.invalidUrl": {
+    "defaultMessage": "URL không hợp lệ"
+  },
+  "mcpAppRenderer.movePipWindow": {
+    "defaultMessage": "Di chuyển cửa sổ Hình-trong-hình"
+  },
+  "mcpAppRenderer.pictureInPicture": {
+    "defaultMessage": "Hình-trong-hình"
+  },
+  "mcpAppRenderer.playingInPip": {
+    "defaultMessage": "Đang phát ở chế độ Hình-trong-hình"
+  },
+  "mcpAppRenderer.resizePipWindow": {
+    "defaultMessage": "Thay đổi kích cỡ cửa sổ Hình-trong-hình"
+  },
+  "mentionPopover.itemsFound": {
+    "defaultMessage": "{count,plural,one{# mục được tìm thấy} other{# mục được tìm thấy}}"
+  },
+  "mentionPopover.loadingCommands": {
+    "defaultMessage": "Đang tải lệnh..."
+  },
+  "mentionPopover.noCommandsFound": {
+    "defaultMessage": "Không tìm thấy lệnh nào khớp với \"{query}\""
+  },
+  "mentionPopover.noItemsFound": {
+    "defaultMessage": "Không tìm thấy mục nào khớp với \"{query}\""
+  },
+  "mentionPopover.scanningFiles": {
+    "defaultMessage": "Đang quét tệp..."
+  },
+  "messageCopyLink.copied": {
+    "defaultMessage": "Đã sao chép!"
+  },
+  "messageCopyLink.copy": {
+    "defaultMessage": "Sao chép"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "{count, plural, other {# tin nhắn đã bị ẩn}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "Mô hình đã thay đổi: {previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model} (đã yêu cầu)"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "Hiển thị tất cả"
+  },
+  "modelAndProviderContext.modelChangedTitle": {
+    "defaultMessage": "Đã thay đổi mô hình"
+  },
+  "modelAndProviderContext.selectModel": {
+    "defaultMessage": "Chọn mô hình"
+  },
+  "modelAndProviderContext.switchModelSuccess": {
+    "defaultMessage": "Đã chuyển đổi mô hình thành công -- đang sử dụng {model} từ {provider}"
+  },
+  "modelAndProviderContext.unknownProviderMsg": {
+    "defaultMessage": "Nhà cung cấp không xác định trong cấu hình -- vui lòng kiểm tra config.yaml của bạn"
+  },
+  "modelAndProviderContext.unknownProviderTitle": {
+    "defaultMessage": "Tra cứu tên nhà cung cấp"
+  },
+  "standaloneAppView.failedToLoad": {
+    "defaultMessage": "Không thể tải ứng dụng"
+  },
+  "standaloneAppView.initializing": {
+    "defaultMessage": "Đang khởi tạo ứng dụng..."
+  },
+  "standaloneAppView.missingParams": {
+    "defaultMessage": "Thiếu tham số bắt buộc"
+  },
+  "subagentSessionNotice.loadLatestProgress": {
+    "defaultMessage": "Tải tiến trình mới nhất"
+  },
+  "subagentSessionNotice.notice": {
+    "defaultMessage": "Tiến trình của tác tử con không được hiển thị trực tiếp tại đây."
+  },
+  "toolApprovalButtons.allowOnce": {
+    "defaultMessage": "Cho phép một lần"
+  },
+  "toolApprovalButtons.allowedOnce": {
+    "defaultMessage": "Đã cho phép một lần"
+  },
+  "toolApprovalButtons.alwaysAllow": {
+    "defaultMessage": "Luôn cho phép"
+  },
+  "toolApprovalButtons.alwaysAllowed": {
+    "defaultMessage": "Luôn được cho phép"
+  },
+  "toolApprovalButtons.cancelled": {
+    "defaultMessage": "Đã hủy"
+  },
+  "toolApprovalButtons.denied": {
+    "defaultMessage": "Đã từ chối"
+  },
+  "toolApprovalButtons.deniedOnce": {
+    "defaultMessage": "Đã từ chối một lần"
+  },
+  "toolApprovalButtons.deny": {
+    "defaultMessage": "Từ chối"
+  },
+  "toolApprovalButtons.staleApprovalRequest": {
+    "defaultMessage": "Yêu cầu phê duyệt này không còn hiệu lực."
+  },
+  "toolCallWithResponse.code": {
+    "defaultMessage": "Mã"
+  },
+  "toolCallWithResponse.loadingSpinner": {
+    "defaultMessage": "Biểu tượng tải"
+  },
+  "toolCallWithResponse.logs": {
+    "defaultMessage": "Nhật ký"
+  },
+  "toolCallWithResponse.output": {
+    "defaultMessage": "Đầu ra"
+  },
+  "toolCallWithResponse.toolDetails": {
+    "defaultMessage": "Chi tiết công cụ"
+  },
+  "toolCallWithResponse.toolResultAlt": {
+    "defaultMessage": "Kết quả công cụ"
+  },
+  "toolCallWithResponse.viewSubagentSession": {
+    "defaultMessage": "Xem phiên làm việc của tác nhân con"
+  },
+  "userMessage.cancel": {
+    "defaultMessage": "Hủy"
+  },
+  "userMessage.cancelAriaLabel": {
+    "defaultMessage": "Hủy chỉnh sửa"
+  },
+  "userMessage.editAriaLabel": {
+    "defaultMessage": "Chỉnh sửa nội dung tin nhắn"
+  },
+  "userMessage.editImagesHeading": {
+    "defaultMessage": "Hình ảnh đính kèm:"
+  },
+  "userMessage.editInPlace": {
+    "defaultMessage": "Chỉnh sửa tại chỗ"
+  },
+  "userMessage.editInPlaceAriaLabel": {
+    "defaultMessage": "Chỉnh sửa tin nhắn tại chỗ"
+  },
+  "userMessage.editInPlaceDescription": {
+    "defaultMessage": "Chỉnh sửa tại chỗ cập nhật phiên làm việc này • Tách nhánh phiên làm việc tạo một phiên làm việc mới"
+  },
+  "userMessage.editInPlaceTitle": {
+    "defaultMessage": "Cập nhật tin nhắn trong phiên làm việc này"
+  },
+  "userMessage.editMessageAriaLabel": {
+    "defaultMessage": "Chỉnh sửa tin nhắn: {preview}"
+  },
+  "userMessage.editPlaceholder": {
+    "defaultMessage": "Chỉnh sửa tin nhắn của bạn..."
+  },
+  "userMessage.emptyError": {
+    "defaultMessage": "Tin nhắn không được để trống"
+  },
+  "userMessage.forkSession": {
+    "defaultMessage": "Tách nhánh phiên làm việc"
+  },
+  "userMessage.forkSessionAriaLabel": {
+    "defaultMessage": "Tách nhánh phiên làm việc với tin nhắn đã chỉnh sửa"
+  },
+  "userMessage.forkSessionTitle": {
+    "defaultMessage": "Tạo một phiên làm việc mới với tin nhắn đã chỉnh sửa"
+  },
+  "userMessage.removeImageFromEdit": {
+    "defaultMessage": "Xóa hình ảnh khỏi tin nhắn"
+  }
+}

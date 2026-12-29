@@ -1,0 +1,1110 @@
+/* ═══════════════════════════════════════════════════════════
+   1. TAILWIND IMPORTS & CONFIG
+   ═══════════════════════════════════════════════════════════ */
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './brandy.css' layer(components);
+@import './brandy-chrome.css' layer(components);
+@import './brandy-space.css' layer(components);
+@import './brandy-pages.css' layer(components);
+@import './brandy-calm.css' layer(components);
+
+@source '../../index.html';
+@source '../**/*.{js,ts,jsx,tsx}';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --breakpoint-md: 930px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   2. TAILWIND PRIMITIVES — @theme {}
+   Palette colors, breakpoints, shadow reset.
+   Build-time values Tailwind uses directly. NOT part of MCP spec.
+   ═══════════════════════════════════════════════════════════ */
+
+@theme {
+  --shadow-*: initial;
+
+  --color-white: #ffffff;
+  --color-black: #0a0a0a;
+
+  /* Brand palette: purple, orange, black and white only. Every Tailwind hue
+     maps to one of them, so a stray blue or green class can't break the brand. */
+  --color-purple-50: #f5f3ff;
+  --color-purple-100: #ebe7ff;
+  --color-purple-200: #d9d2ff;
+  --color-purple-300: #bcb0ff;
+  --color-purple-400: #9580ff;
+  --color-purple-500: #7157ff;
+  --color-purple-600: #5f43f0;
+  --color-purple-700: #5234e0;
+  --color-purple-800: #4328b8;
+  --color-purple-900: #351f92;
+  --color-purple-950: #1f1160;
+  --color-violet-50: #f5f3ff;
+  --color-violet-100: #ebe7ff;
+  --color-violet-200: #d9d2ff;
+  --color-violet-300: #bcb0ff;
+  --color-violet-400: #9580ff;
+  --color-violet-500: #7157ff;
+  --color-violet-600: #5f43f0;
+  --color-violet-700: #5234e0;
+  --color-violet-800: #4328b8;
+  --color-violet-900: #351f92;
+  --color-violet-950: #1f1160;
+  --color-indigo-50: #f5f3ff;
+  --color-indigo-100: #ebe7ff;
+  --color-indigo-200: #d9d2ff;
+  --color-indigo-300: #bcb0ff;
+  --color-indigo-400: #9580ff;
+  --color-indigo-500: #7157ff;
+  --color-indigo-600: #5f43f0;
+  --color-indigo-700: #5234e0;
+  --color-indigo-800: #4328b8;
+  --color-indigo-900: #351f92;
+  --color-indigo-950: #1f1160;
+  --color-blue-50: #f5f3ff;
+  --color-blue-100: #ebe7ff;
+  --color-blue-200: #d9d2ff;
+  --color-blue-300: #bcb0ff;
+  --color-blue-400: #9580ff;
+  --color-blue-500: #7157ff;
+  --color-blue-600: #5f43f0;
+  --color-blue-700: #5234e0;
+  --color-blue-800: #4328b8;
+  --color-blue-900: #351f92;
+  --color-blue-950: #1f1160;
+  --color-sky-50: #f5f3ff;
+  --color-sky-100: #ebe7ff;
+  --color-sky-200: #d9d2ff;
+  --color-sky-300: #bcb0ff;
+  --color-sky-400: #9580ff;
+  --color-sky-500: #7157ff;
+  --color-sky-600: #5f43f0;
+  --color-sky-700: #5234e0;
+  --color-sky-800: #4328b8;
+  --color-sky-900: #351f92;
+  --color-sky-950: #1f1160;
+  --color-cyan-50: #f5f3ff;
+  --color-cyan-100: #ebe7ff;
+  --color-cyan-200: #d9d2ff;
+  --color-cyan-300: #bcb0ff;
+  --color-cyan-400: #9580ff;
+  --color-cyan-500: #7157ff;
+  --color-cyan-600: #5f43f0;
+  --color-cyan-700: #5234e0;
+  --color-cyan-800: #4328b8;
+  --color-cyan-900: #351f92;
+  --color-cyan-950: #1f1160;
+  --color-teal-50: #f5f3ff;
+  --color-teal-100: #ebe7ff;
+  --color-teal-200: #d9d2ff;
+  --color-teal-300: #bcb0ff;
+  --color-teal-400: #9580ff;
+  --color-teal-500: #7157ff;
+  --color-teal-600: #5f43f0;
+  --color-teal-700: #5234e0;
+  --color-teal-800: #4328b8;
+  --color-teal-900: #351f92;
+  --color-teal-950: #1f1160;
+  --color-green-50: #f5f3ff;
+  --color-green-100: #ebe7ff;
+  --color-green-200: #d9d2ff;
+  --color-green-300: #bcb0ff;
+  --color-green-400: #9580ff;
+  --color-green-500: #7157ff;
+  --color-green-600: #5f43f0;
+  --color-green-700: #5234e0;
+  --color-green-800: #4328b8;
+  --color-green-900: #351f92;
+  --color-green-950: #1f1160;
+  --color-emerald-50: #f5f3ff;
+  --color-emerald-100: #ebe7ff;
+  --color-emerald-200: #d9d2ff;
+  --color-emerald-300: #bcb0ff;
+  --color-emerald-400: #9580ff;
+  --color-emerald-500: #7157ff;
+  --color-emerald-600: #5f43f0;
+  --color-emerald-700: #5234e0;
+  --color-emerald-800: #4328b8;
+  --color-emerald-900: #351f92;
+  --color-emerald-950: #1f1160;
+  --color-lime-50: #f5f3ff;
+  --color-lime-100: #ebe7ff;
+  --color-lime-200: #d9d2ff;
+  --color-lime-300: #bcb0ff;
+  --color-lime-400: #9580ff;
+  --color-lime-500: #7157ff;
+  --color-lime-600: #5f43f0;
+  --color-lime-700: #5234e0;
+  --color-lime-800: #4328b8;
+  --color-lime-900: #351f92;
+  --color-lime-950: #1f1160;
+  --color-orange-50: #fff4ef;
+  --color-orange-100: #ffe6db;
+  --color-orange-200: #ffcdb8;
+  --color-orange-300: #ffac8a;
+  --color-orange-400: #ff8a59;
+  --color-orange-500: #ff6a2b;
+  --color-orange-600: #f25a18;
+  --color-orange-700: #d94a0f;
+  --color-orange-800: #c7420c;
+  --color-orange-900: #b83c0a;
+  --color-orange-950: #5a1a00;
+  --color-amber-50: #fff4ef;
+  --color-amber-100: #ffe6db;
+  --color-amber-200: #ffcdb8;
+  --color-amber-300: #ffac8a;
+  --color-amber-400: #ff8a59;
+  --color-amber-500: #ff6a2b;
+  --color-amber-600: #f25a18;
+  --color-amber-700: #d94a0f;
+  --color-amber-800: #c7420c;
+  --color-amber-900: #b83c0a;
+  --color-amber-950: #5a1a00;
+  --color-yellow-50: #fff4ef;
+  --color-yellow-100: #ffe6db;
+  --color-yellow-200: #ffcdb8;
+  --color-yellow-300: #ffac8a;
+  --color-yellow-400: #ff8a59;
+  --color-yellow-500: #ff6a2b;
+  --color-yellow-600: #f25a18;
+  --color-yellow-700: #d94a0f;
+  --color-yellow-800: #c7420c;
+  --color-yellow-900: #b83c0a;
+  --color-yellow-950: #5a1a00;
+  --color-red-50: #fff4ef;
+  --color-red-100: #ffe6db;
+  --color-red-200: #ffcdb8;
+  --color-red-300: #ffac8a;
+  --color-red-400: #ff8a59;
+  --color-red-500: #ff6a2b;
+  --color-red-600: #f25a18;
+  --color-red-700: #d94a0f;
+  --color-red-800: #c7420c;
+  --color-red-900: #b83c0a;
+  --color-red-950: #5a1a00;
+  --color-rose-50: #fff4ef;
+  --color-rose-100: #ffe6db;
+  --color-rose-200: #ffcdb8;
+  --color-rose-300: #ffac8a;
+  --color-rose-400: #ff8a59;
+  --color-rose-500: #ff6a2b;
+  --color-rose-600: #f25a18;
+  --color-rose-700: #d94a0f;
+  --color-rose-800: #c7420c;
+  --color-rose-900: #b83c0a;
+  --color-rose-950: #5a1a00;
+  --color-pink-50: #fff4ef;
+  --color-pink-100: #ffe6db;
+  --color-pink-200: #ffcdb8;
+  --color-pink-300: #ffac8a;
+  --color-pink-400: #ff8a59;
+  --color-pink-500: #ff6a2b;
+  --color-pink-600: #f25a18;
+  --color-pink-700: #d94a0f;
+  --color-pink-800: #c7420c;
+  --color-pink-900: #b83c0a;
+  --color-pink-950: #5a1a00;
+  --color-fuchsia-50: #fff4ef;
+  --color-fuchsia-100: #ffe6db;
+  --color-fuchsia-200: #ffcdb8;
+  --color-fuchsia-300: #ffac8a;
+  --color-fuchsia-400: #ff8a59;
+  --color-fuchsia-500: #ff6a2b;
+  --color-fuchsia-600: #f25a18;
+  --color-fuchsia-700: #d94a0f;
+  --color-fuchsia-800: #c7420c;
+  --color-fuchsia-900: #b83c0a;
+  --color-fuchsia-950: #5a1a00;
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f0f0f0;
+  --color-neutral-200: #e0e0e0;
+  --color-neutral-300: #c7c7c7;
+  --color-neutral-400: #999999;
+  --color-neutral-500: #757575;
+  --color-neutral-600: #5c5c5c;
+  --color-neutral-700: #444444;
+  --color-neutral-800: #2e2e2e;
+  --color-neutral-900: #1c1c1c;
+  --color-neutral-950: #0a0a0a;
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f0f0f0;
+  --color-gray-200: #e0e0e0;
+  --color-gray-300: #c7c7c7;
+  --color-gray-400: #999999;
+  --color-gray-500: #757575;
+  --color-gray-600: #5c5c5c;
+  --color-gray-700: #444444;
+  --color-gray-800: #2e2e2e;
+  --color-gray-900: #1c1c1c;
+  --color-gray-950: #0a0a0a;
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f0f0f0;
+  --color-slate-200: #e0e0e0;
+  --color-slate-300: #c7c7c7;
+  --color-slate-400: #999999;
+  --color-slate-500: #757575;
+  --color-slate-600: #5c5c5c;
+  --color-slate-700: #444444;
+  --color-slate-800: #2e2e2e;
+  --color-slate-900: #1c1c1c;
+  --color-slate-950: #0a0a0a;
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f0f0f0;
+  --color-zinc-200: #e0e0e0;
+  --color-zinc-300: #c7c7c7;
+  --color-zinc-400: #999999;
+  --color-zinc-500: #757575;
+  --color-zinc-600: #5c5c5c;
+  --color-zinc-700: #444444;
+  --color-zinc-800: #2e2e2e;
+  --color-zinc-900: #1c1c1c;
+  --color-zinc-950: #0a0a0a;
+  --color-stone-50: #fafafa;
+  --color-stone-100: #f0f0f0;
+  --color-stone-200: #e0e0e0;
+  --color-stone-300: #c7c7c7;
+  --color-stone-400: #999999;
+  --color-stone-500: #757575;
+  --color-stone-600: #5c5c5c;
+  --color-stone-700: #444444;
+  --color-stone-800: #2e2e2e;
+  --color-stone-900: #1c1c1c;
+  --color-stone-950: #0a0a0a;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   3. MCP SEMANTIC TOKEN REGISTRATION — @theme inline {}
+   Registers every McpUiStyleVariableKey so Tailwind generates utility classes.
+   Self-referential var() for colors, `initial` for non-color tokens.
+   Actual values are set at runtime by theme-tokens.ts (the single source of truth).
+   ═══════════════════════════════════════════════════════════════════════════ */
+@theme inline {
+  --ease-g2: cubic-bezier(0.55, 0, 1, 0.45);
+
+  /* Backgrounds */
+  --color-background-primary: var(--color-background-primary);
+  --color-background-secondary: var(--color-background-secondary);
+  --color-background-tertiary: var(--color-background-tertiary);
+  --color-background-inverse: var(--color-background-inverse);
+  --color-background-ghost: var(--color-background-ghost);
+  --color-background-info: var(--color-background-info);
+  --color-background-danger: var(--color-background-danger);
+  --color-background-success: var(--color-background-success);
+  --color-background-warning: var(--color-background-warning);
+  --color-background-disabled: var(--color-background-disabled);
+
+  /* Text */
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-tertiary: var(--color-text-tertiary);
+  --color-text-inverse: var(--color-text-inverse);
+  --color-text-ghost: var(--color-text-ghost);
+  --color-text-info: var(--color-text-info);
+  --color-text-danger: var(--color-text-danger);
+  --color-text-success: var(--color-text-success);
+  --color-text-warning: var(--color-text-warning);
+  --color-text-disabled: var(--color-text-disabled);
+
+  /* Borders */
+  --color-border-primary: var(--color-border-primary);
+  --color-border-secondary: var(--color-border-secondary);
+  --color-border-tertiary: var(--color-border-tertiary);
+  --color-border-inverse: var(--color-border-inverse);
+  --color-border-ghost: var(--color-border-ghost);
+  --color-border-info: var(--color-border-info);
+  --color-border-danger: var(--color-border-danger);
+  --color-border-success: var(--color-border-success);
+  --color-border-warning: var(--color-border-warning);
+  --color-border-disabled: var(--color-border-disabled);
+
+  /* Rings */
+  --color-ring-primary: var(--color-ring-primary);
+  --color-ring-secondary: var(--color-ring-secondary);
+  --color-ring-inverse: var(--color-ring-inverse);
+  --color-ring-info: var(--color-ring-info);
+  --color-ring-danger: var(--color-ring-danger);
+  --color-ring-success: var(--color-ring-success);
+  --color-ring-warning: var(--color-ring-warning);
+
+  /* Typography */
+  --font-sans: initial;
+  --font-mono: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-text-xs-size: initial;
+  --font-text-sm-size: initial;
+  --font-text-md-size: initial;
+  --font-text-lg-size: initial;
+  --font-heading-xs-size: initial;
+  --font-heading-sm-size: initial;
+  --font-heading-md-size: initial;
+  --font-heading-lg-size: initial;
+  --font-heading-xl-size: initial;
+  --font-heading-2xl-size: initial;
+  --font-heading-3xl-size: initial;
+  --font-text-xs-line-height: initial;
+  --font-text-sm-line-height: initial;
+  --font-text-md-line-height: initial;
+  --font-text-lg-line-height: initial;
+  --font-heading-xs-line-height: initial;
+  --font-heading-sm-line-height: initial;
+  --font-heading-md-line-height: initial;
+  --font-heading-lg-line-height: initial;
+  --font-heading-xl-line-height: initial;
+  --font-heading-2xl-line-height: initial;
+  --font-heading-3xl-line-height: initial;
+
+  /* Border radius */
+  --border-radius-xs: initial;
+  --border-radius-sm: initial;
+  --border-radius-md: initial;
+  --border-radius-lg: initial;
+  --border-radius-xl: initial;
+  --border-radius-full: initial;
+
+  /* Border width */
+  --border-width-regular: initial;
+
+  /* Shadows */
+  --shadow-hairline: initial;
+  --shadow-sm: initial;
+  --shadow-md: initial;
+  --shadow-lg: initial;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   4. GOOSE DESKTOP UI ALIASES — @theme inline {}
+   App-specific tokens that map to MCP spec tokens.
+   Not part of the MCP spec — only used by Goose components.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@theme inline {
+  --font-serif: Nostalgic, Georgia, serif;
+  --color-ring: var(--color-ring-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --shadow-default: var(--shadow-default);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   5. APP-SPECIFIC VARIABLES — :root / .dark
+   Goose-only variables that derive from MCP tokens. These are NOT duplicated
+   in theme-tokens.ts — they exist only here.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Legacy aliases (used by toast and katex styles in this file) */
+  --text-inverse: var(--color-white);
+  --text-danger: var(--color-red-200);
+
+  --color-inline-code: #5234e0;
+
+  /* Search highlighting */
+  --highlight-color: rgba(113, 87, 255, 0.22);
+  --highlight-current: rgba(113, 87, 255, 0.42);
+
+  /* Sidebar aliases (shadcn sidebar component convention) */
+  --sidebar: var(--color-background-secondary);
+  --sidebar-foreground: var(--color-text-primary);
+  --sidebar-primary: var(--color-background-inverse);
+  --sidebar-primary-foreground: var(--color-text-inverse);
+  --sidebar-accent: var(--color-background-secondary);
+  --sidebar-accent-foreground: var(--color-text-primary);
+  --sidebar-border: var(--color-border-primary);
+  --sidebar-ring: var(--color-border-primary);
+
+  /* Custom shadow */
+  --shadow-default:
+    0px 12px 32px 0px rgba(0, 0, 0, 0.04), 0px 8px 16px 0px rgba(0, 0, 0, 0.02),
+    0px 2px 4px 0px rgba(0, 0, 0, 0.04), 0px 0px 1px 0px rgba(0, 0, 0, 0.2);
+}
+
+.dark {
+  /* Legacy aliases */
+  --text-inverse: var(--color-black);
+  --text-danger: var(--color-red-100);
+
+  --color-inline-code: #a899ff;
+
+  /* Search highlighting */
+  --highlight-color: rgba(113, 87, 255, 0.22);
+  --highlight-current: rgba(113, 87, 255, 0.42);
+
+  /* Sidebar aliases */
+  --sidebar: var(--color-background-secondary);
+  --sidebar-foreground: var(--color-text-primary);
+  --sidebar-primary: var(--color-background-inverse);
+  --sidebar-primary-foreground: var(--color-text-inverse);
+  --sidebar-accent: var(--color-background-secondary);
+  --sidebar-accent-foreground: var(--color-text-primary);
+  --sidebar-border: var(--color-border-primary);
+  --sidebar-ring: var(--color-border-primary);
+
+  /* Custom shadow */
+  --shadow-default:
+    0px 12px 32px 0px rgba(0, 0, 0, 0.2), 0px 8px 16px 0px rgba(0, 0, 0, 0.15),
+    0px 2px 4px 0px rgba(0, 0, 0, 0.1), 0px 0px 1px 0px rgba(0, 0, 0, 0.3);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   6. BASE LAYER + FONTS + ANIMATIONS + COMPONENTS
+   Everything below is standard Tailwind @layer base / component styles.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer base {
+  * {
+    @apply border-border-primary;
+  }
+  :root {
+    accent-color: #7157ff;
+  }
+  html,
+  body {
+    font-family: var(--font-sans);
+  }
+  body {
+    @apply text-text-primary;
+  }
+}
+
+@font-face {
+  font-family: 'Figtree Variable';
+  src: url('../assets/fonts/figtree-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Figtree Variable';
+  src: url('../assets/fonts/figtree-latin-ext-wght-normal.woff2') format('woff2-variations');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Figtree Variable';
+  src: url('../assets/fonts/figtree-latin-wght-italic.woff2') format('woff2-variations');
+  font-weight: 300 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* animations */
+@keyframes spark-pulse {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(8%, -8%) scale(1.08);
+    opacity: 0.6;
+  }
+}
+
+.spark-pulse {
+  animation: spark-pulse 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spark-pulse {
+    animation: none;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sidebar-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes wind {
+  0% {
+    transform: translate(0, 0);
+  }
+  99.99% {
+    transform: translate(-100%, 100%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* Non-blocking sidebar animations */
+.sidebar-item {
+  /* Start hidden and positioned to the right */
+  opacity: 0;
+  transform: translateX(20px);
+  animation: sidebar-item-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  /* Use will-change sparingly and remove after animation */
+  will-change: transform, opacity;
+}
+
+.sidebar-item:nth-child(1) {
+  animation-delay: 0.05s;
+}
+.sidebar-item:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.sidebar-item:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.sidebar-item:nth-child(4) {
+  animation-delay: 0.45s;
+}
+.sidebar-item:nth-child(5) {
+  animation-delay: 0.5s;
+}
+.sidebar-item:nth-child(6) {
+  animation-delay: 0.25s;
+}
+.sidebar-item:nth-child(7) {
+  animation-delay: 0.5s;
+}
+
+/* Remove will-change after animation completes */
+.sidebar-item {
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-item {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Global reduced motion support - applies when user has system preference set */
+@media (prefers-reduced-motion: reduce) {
+  /* Disable all CSS animations and transitions, except for toasts which need transitions for auto-dismiss */
+  *:not(.Toastify *),
+  *:not(.Toastify *)::before,
+  *:not(.Toastify *)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Specific animation classes that should be disabled */
+  .animate-shimmer,
+  .animate-spin,
+  .animate-pulse,
+  .animate-bounce,
+  [class*='animate-']:not(.Toastify *) {
+    animation: none !important;
+  }
+
+  /* Page transitions */
+  .page-transition {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  /* Goose icon entrance animation */
+  .goose-icon-entrance {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* Wind/rain animation in welcome logo */
+  [class*='animate-[wind'] {
+    animation: none !important;
+  }
+
+  /* Elements that use opacity-0 with appear animation need to be visible when animations are disabled */
+  .opacity-0[class*='animate-'] {
+    opacity: 1 !important;
+  }
+}
+
+/* The four brand colors also hold for messages. The toast library adds its own :root later. */
+html:root {
+  --toastify-color-success: #7157ff;
+  --toastify-color-info: #7157ff;
+  --toastify-color-warning: #ff6a2b;
+  --toastify-color-error: #ff6a2b;
+  --toastify-icon-color-success: #9580ff;
+  --toastify-icon-color-info: #9580ff;
+  --toastify-icon-color-warning: #ff6a2b;
+  --toastify-icon-color-error: #ff6a2b;
+}
+
+/* The library colors this for its own light and dark themes, which the app does not use. */
+.Toastify .Toastify__close-button {
+  color: var(--b-dim);
+  opacity: 1;
+}
+
+.Toastify .Toastify__close-button:hover {
+  color: var(--b-ink);
+}
+
+.animate-fade-slide-up {
+  animation: fade-slide-up 0.15s ease-out forwards;
+}
+
+/* Hide native scrollbars in Radix ScrollArea (custom scrollbar will show instead) */
+[data-radix-scroll-area-viewport] {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+[data-radix-scroll-area-viewport]::-webkit-scrollbar {
+  display: none;
+}
+
+/* Override Radix UI ScrollArea styles */
+[data-radix-scroll-area-viewport] > div {
+  display: block !important;
+}
+
+/* Native scrollbar styling */
+@layer base {
+  * {
+    scrollbar-width: thin;
+  }
+}
+
+body {
+  background-color: var(--color-background-primary);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.word-break {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
+}
+
+.titlebar-drag-region {
+  -webkit-app-region: drag;
+  height: 44px;
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.bg-inline-code {
+  border-radius: 4px;
+  color: var(--color-inline-code);
+  background-color: var(--color-neutral-50);
+  font-family: monospace;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  padding: 2px 4px;
+}
+
+.dark .bg-inline-code {
+  background-color: var(--color-neutral-900);
+}
+
+.bg-inline-code:before {
+  content: '';
+}
+
+pre:has(> code.bg-inline-code) {
+  padding: 1em;
+}
+
+.bg-inline-code:after {
+  content: '';
+}
+
+.dark :is(.agent-message-bubble, .user-message-bubble) code.bg-inline-code {
+  background-color: transparent;
+  padding: 0;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+/* Sidebar scrollbar styles */
+.sidebar-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
+.dark .sidebar-scrollbar {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  position: absolute;
+  right: 0;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+  border: none;
+}
+
+.dark .sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+.dark .sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Virtualized list styles */
+.virtualized-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-neutral-300) transparent;
+}
+
+.virtualized-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.virtualized-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.virtualized-list::-webkit-scrollbar-thumb {
+  background-color: var(--color-neutral-300);
+  border-radius: 4px;
+}
+
+.dark .virtualized-list::-webkit-scrollbar-thumb {
+  background-color: var(--color-neutral-400);
+}
+
+.virtualized-list::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-neutral-400);
+}
+
+.dark .virtualized-list::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-neutral-300);
+}
+
+/* Ensure virtualized items don't have margin/padding that could break layout */
+.virtualized-list > div {
+  outline: none;
+}
+
+/* Optimize performance for virtualized rendering */
+.virtualized-list * {
+  contain: layout style paint;
+}
+
+/* Goose icon animation to replace framer-motion */
+@keyframes goose-icon-entrance {
+  from {
+    opacity: 0;
+    transform: scale(0.25) translate(-5px, 5px) rotate(-20deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate(0, 0) rotate(0deg);
+  }
+}
+
+.goose-icon-animation {
+  animation: goose-icon-entrance 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  transform-origin: bottom left;
+}
+
+/* Optimize session skeleton loading */
+.session-skeleton {
+  contain: layout style paint;
+  /* Prevent layout thrashing during loading */
+  min-height: 140px;
+}
+
+/* Ensure navigation is always responsive */
+[data-slot='sidebar-menu-button'] {
+  /* Ensure buttons are always clickable during transitions */
+  pointer-events: auto !important;
+  /* Optimize for interaction */
+  touch-action: manipulation;
+}
+
+/* Ensure all navigation buttons are immediately responsive */
+.sidebar-item button,
+.sidebar-item a,
+[data-slot='sidebar-menu-button'] {
+  pointer-events: auto !important;
+  /* Prevent any blocking during animations */
+  will-change: auto;
+}
+
+/* Override any blocking pointer events during animations */
+.sidebar-item,
+.sidebar-item * {
+  pointer-events: auto !important;
+}
+
+/* Optimize route transitions for better performance */
+.route-container {
+  /* Use hardware acceleration for smoother transitions */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  /* Optimize for content changes */
+  contain: layout style paint;
+}
+
+/* Non-blocking page transitions */
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.page-transition {
+  /* Start with proper initial state to prevent flicker */
+  opacity: 0;
+  animation: page-fade-in 0.08s ease-out forwards;
+  /* Don't block interactions during animation */
+  pointer-events: auto;
+}
+
+/* Sidebar transition optimizations */
+[data-slot='sidebar-container'] {
+  /* Promote to composite layer for smoother animations */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  /* Optimize for transform animations */
+  will-change: transform;
+}
+
+[data-slot='sidebar-gap'] {
+  /* Optimize for width animations */
+  will-change: width;
+}
+
+/* Ensure smooth transitions during state changes */
+[data-state='expanded'] [data-slot='sidebar-container'],
+[data-state='collapsed'] [data-slot='sidebar-container'] {
+  will-change: transform;
+}
+
+[data-state='expanded'] [data-slot='sidebar-gap'],
+[data-state='collapsed'] [data-slot='sidebar-gap'] {
+  will-change: width;
+}
+
+/* Subtle back-and-forth shimmer animation for onboarding card */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.15;
+  }
+  50% {
+    transform: translateX(100%);
+    opacity: 0.05;
+  }
+  80% {
+    opacity: 0.15;
+  }
+  100% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 6s ease-in-out infinite;
+}
+
+/* KaTeX Math Rendering */
+
+.b-md .katex {
+  font-size: 1.05em;
+  color: inherit;
+}
+
+.katex-display {
+  margin: 0.75em 0;
+  padding: 1em;
+  background-color: var(--color-background-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  text-align: center;
+}
+
+.katex-display .katex {
+  color: var(--color-neutral-800);
+}
+
+.dark .katex-display .katex {
+  color: #e6e6e6;
+}
+
+.katex-error {
+  color: var(--text-danger);
+}
+
+/* Search Highlighting Styles */
+.search-highlight {
+  background-color: var(--highlight-color);
+  color: var(--color-text-primary);
+  padding: 0;
+  border-radius: 2px;
+}
+
+.search-highlight.current {
+  background-color: var(--highlight-current);
+  box-shadow: inset 0 0 0 1px var(--color-text-primary);
+  z-index: 2;
+}
+
+/* ==========================================================================
+   MCP App Display Mode Entrance Animations
+   ========================================================================== */
+
+@keyframes mcp-enter-pip {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translate(12px, -12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mcp-enter-fullscreen {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mcp-enter-inline {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mcp-app-container.mcp-enter-pip {
+  animation: mcp-enter-pip 200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.mcp-app-container.mcp-enter-fullscreen {
+  animation: mcp-enter-fullscreen 200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.mcp-app-container.mcp-enter-inline {
+  animation: mcp-enter-inline 180ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   AURA THEME — component overrides
+   User message bubbles use the inverted bg-text-primary surface,
+   which turns light in Aura. Restore Aura's dark chat bubble.
+   ═══════════════════════════════════════════════════════════ */
+[data-theme='aura'] .user-message-bubble {
+  background-color: #262626;
+  color: #ffffff;
+}
+
+/* Brandy sidebar: always black, whatever the theme. The tokens are re-pointed
+   here so everything inside keeps using the ordinary text and surface classes. */
+.brandy-sidebar {
+  --color-background-primary: #0b0a10;
+  --color-background-secondary: #16141f;
+  --color-background-tertiary: rgb(255 255 255 / 0.09);
+  --color-text-primary: #ffffff;
+  --color-text-secondary: rgb(255 255 255 / 0.68);
+  --color-text-tertiary: rgb(255 255 255 / 0.45);
+  --color-border-primary: rgb(255 255 255 / 0.1);
+  --color-border-secondary: rgb(255 255 255 / 0.16);
+  background-color: #0b0a10;
+  color: #ffffff;
+}
+.brandy-sidebar ::-webkit-scrollbar-thumb {
+  background-color: rgb(255 255 255 / 0.18);
+}
+
+/* Soft brand glow behind the home screen heading. */
+.brandy-hero-glow {
+  background:
+    radial-gradient(42rem 18rem at 18% -10%, rgb(113 87 255 / 0.16), transparent 70%),
+    radial-gradient(30rem 14rem at 88% -6%, rgb(255 106 43 / 0.1), transparent 70%);
+}

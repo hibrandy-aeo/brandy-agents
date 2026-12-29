@@ -1,0 +1,80 @@
+/* One slide. --w and --h are its size in px, --u is one unit of its type scale, --k is set by page.js so the text fills the slide without running over. */
+html{background:transparent}
+body{font-family:var(--body);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;font-variant-ligatures:common-ligatures}
+.s{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:var(--bg);color:var(--fg);break-after:page;break-inside:avoid;--k:1;--pad:calc(var(--u)*8);
+  --top:calc(var(--u)*8);--bot:calc(var(--u)*7)}
+.s:last-child{break-after:auto}
+/* Apps put their own buttons over the top and bottom of a story or reel. */
+.tall .s{--top:calc(var(--h)*.13);--bot:calc(var(--h)*.17)}
+.s>*{position:absolute}
+.ribbon{inset:0;width:100%;height:100%;overflow:visible}
+.ribbon path{fill:none;stroke:var(--rib);stroke-linecap:round}
+.photo{inset:0;width:100%;height:100%;object-fit:cover}
+.s-photo{background:#0a0a0a}
+.s-photo .back{display:none}
+.s-photo.whole .back{display:block;filter:blur(calc(var(--u)*5)) brightness(.7);transform:scale(1.15)}
+.s-photo.whole .photo:not(.back){object-fit:contain}
+.shade{inset:0;background:linear-gradient(180deg,rgb(0 0 0/.4) 0,rgb(0 0 0/.08) 22%,rgb(0 0 0/.2) 34%,rgb(0 0 0/.68) 54%,rgb(0 0 0/.9) 100%)}
+.in{left:var(--pad);right:var(--pad);top:calc(var(--top) + var(--u)*11);bottom:calc(var(--h)*.2);display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*4.2*var(--k))}
+h1,h2{font-family:var(--head);font-weight:400;margin:0;line-height:1.02;letter-spacing:-.012em;text-wrap:balance;overflow-wrap:break-word}
+.sans{--head:var(--body)}
+.sans h1,.sans h2,.sans .num,.sans .big{font-weight:800;letter-spacing:-.035em;line-height:1}
+h1{font-size:calc(var(--u)*13.5*var(--k))}
+h2{font-size:calc(var(--u)*9*var(--k))}
+p{margin:0;font-size:calc(var(--u)*4.3*var(--k));line-height:1.36;font-weight:450;text-wrap:pretty;overflow-wrap:break-word}
+.s-cover p,.s-cta p{font-size:calc(var(--u)*4.6*var(--k));max-width:92%}
+b,strong{font-weight:750}
+h1 b,h2 b,h1 em,h2 em{font-weight:inherit;font-style:normal;color:var(--hi)}
+.lead{color:var(--mut)}
+.in .note{font-size:calc(var(--u)*3.1*var(--k));color:var(--mut)}
+/* who it is from, and where you are */
+.top{left:var(--pad);right:var(--pad);top:var(--top);height:calc(var(--u)*5);display:flex;align-items:center;justify-content:space-between;font-size:calc(var(--u)*2.7);font-weight:650;letter-spacing:-.01em}
+.who{display:flex;align-items:center;gap:calc(var(--u)*1.6)}
+.logo{height:calc(var(--u)*5.6);max-width:calc(var(--u)*30);object-fit:contain;display:block}
+.logo.solid{border-radius:calc(var(--u)*1.1)}
+.logo.tile{padding:calc(var(--u)*1) calc(var(--u)*1.5);border-radius:calc(var(--u)*1.1);height:calc(var(--u)*7);background:#fff}
+.logo.tile.dark{background:#0a0a0a}
+.count{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:600}
+.swipe{display:flex;align-items:center;gap:calc(var(--u)*1.4);color:var(--fg)}
+.swipe svg{width:calc(var(--u)*5);height:calc(var(--u)*3)}
+/* kinds */
+.num{font-family:var(--head);font-size:calc(var(--u)*7*var(--k));line-height:1;width:calc(var(--u)*13*var(--k));height:calc(var(--u)*13*var(--k));border-radius:50%;display:grid;place-items:center;background:var(--hi);color:var(--onhi);flex:none}
+.rows{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.rows li{display:flex;gap:calc(var(--u)*3*var(--k));align-items:baseline;padding:calc(var(--u)*2.5*var(--k)) 0;font-size:calc(var(--u)*4.4*var(--k));line-height:1.28;font-weight:500}
+.rows li>span:last-child{flex:1;min-width:0;text-wrap:pretty}
+.rows li>i{flex:none;font-style:normal;font-family:var(--head);color:var(--hi);width:calc(var(--u)*5*var(--k));font-size:1.18em;line-height:1}
+.rows li>svg{flex:none;width:calc(var(--u)*5*var(--k));height:calc(var(--u)*4*var(--k));align-self:flex-start;margin-top:.12em}
+.big{font-family:var(--head);font-size:calc(var(--u)*34*min(var(--k),var(--b,1)));line-height:.9;letter-spacing:-.03em;color:var(--hi);white-space:nowrap;word-spacing:.1em}
+.s-stat h2{font-size:calc(var(--u)*7.4*var(--k));line-height:1.1}
+.s-stat .a h2{margin-bottom:calc(var(--u)*-1.5*var(--k))}
+.q{font-family:var(--head);font-size:calc(var(--u)*30);line-height:.8;height:calc(var(--u)*9*var(--k));margin-bottom:calc(var(--u)*-1);color:var(--hi)}
+.s-quote h2{font-size:calc(var(--u)*8.4*var(--k));line-height:1.14}
+.by{font-weight:650;font-size:calc(var(--u)*3.8*var(--k))}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*3)}
+.vs>div{position:relative;padding:calc(var(--u)*4*var(--k)) calc(var(--u)*4);border-radius:calc(var(--u)*3);background:var(--card);min-width:0}
+.vs>div.win{background:var(--hi);color:var(--onhi)}
+.vs small{display:block;font-size:calc(var(--u)*3.4*var(--k));font-weight:700;margin-bottom:calc(var(--u)*2*var(--k))}
+.vs p{font-size:calc(var(--u)*4*var(--k))}
+.narrow .vs{grid-template-columns:1fr}
+.bars{display:flex;flex-direction:column;gap:calc(var(--u)*3.4*var(--k))}
+.bar{display:grid;gap:calc(var(--u)*1.1*var(--k))}
+.bar span{display:flex;justify-content:space-between;gap:1em;font-size:calc(var(--u)*3.9*var(--k));font-weight:600;line-height:1.2}
+.bar u{display:block;text-decoration:none;height:calc(var(--u)*5*var(--k));border-radius:calc(var(--u)*1);background:var(--hi);min-width:calc(var(--u)*1)}
+.bar.rest u{background:var(--bar)}
+.pic{width:100%;flex:1 1 0;min-height:calc(var(--u)*32);object-fit:cover;border-radius:calc(var(--u)*3)}
+.pill{align-self:flex-start;padding:calc(var(--u)*2.7*var(--k)) calc(var(--u)*5*var(--k));border-radius:99px;background:var(--pill);color:var(--onpill);font-weight:700;font-size:calc(var(--u)*4.4*var(--k));line-height:1.1;overflow-wrap:anywhere}
+/* where things stand */
+.s-cover .in{justify-content:flex-start}
+.s-cover.has-photo .in{justify-content:flex-end}
+.s-cta .in{justify-content:flex-start}
+.tall .s-cover .in,.tall .s-cta .in{justify-content:center}
+.has-photo .in{top:calc(var(--h)*.4);bottom:calc(var(--bot) + var(--u)*2)}
+.tall .in{bottom:calc(var(--bot) + var(--u)*6)}
+/* wide: the title on the left, what it says on the right */
+.wide .s{--pad:calc(var(--u)*9)}
+.wide .split .in{display:grid;grid-template-columns:1fr 1.08fr;gap:calc(var(--u)*8);align-items:center}
+.wide .split .in>.a,.wide .split .in>.b{display:flex;flex-direction:column;gap:calc(var(--u)*4*var(--k));min-width:0}
+.wide h1{font-size:calc(var(--u)*15*var(--k));max-width:88%}
+.wide .top{font-size:calc(var(--u)*3.2)}
+.wide .pic{height:100%;flex:none}
+.a,.b{display:contents}

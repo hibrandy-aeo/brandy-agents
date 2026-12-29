@@ -1,0 +1,269 @@
+{
+  "baseChat.failedToLoadSession": {
+    "defaultMessage": "Impossibile caricare la sessione"
+  },
+  "baseChat.reconnecting": {
+    "defaultMessage": "Connessione persa. Riconnessione…"
+  },
+  "baseChat.retry": {
+    "defaultMessage": "Riprova"
+  },
+  "chat.notification.taskComplete.body": {
+    "defaultMessage": "Fai clic qui per riportare Brandy Agents in primo piano."
+  },
+  "chat.notification.taskComplete.title": {
+    "defaultMessage": "Brandy ha completato l'attività."
+  },
+  "chatInput.dictationError": {
+    "defaultMessage": "Errore di dettatura"
+  },
+  "chatInput.failedToReadImage": {
+    "defaultMessage": "Impossibile leggere il file immagine"
+  },
+  "chatInput.navigationShortcut": {
+    "defaultMessage": "{prefix}↑/{prefix}↓ per navigare tra i messaggi"
+  },
+  "chatInput.processingDroppedFiles": {
+    "defaultMessage": "Elaborazione dei file rilasciati..."
+  },
+  "chatInput.recording": {
+    "defaultMessage": "Registrazione in corso..."
+  },
+  "chatInput.restartingSession": {
+    "defaultMessage": "Riavvio della sessione..."
+  },
+  "chatInput.send": {
+    "defaultMessage": "Invia"
+  },
+  "chatInput.transcribing": {
+    "defaultMessage": "Trascrizione in corso..."
+  },
+  "chatInput.typeMessage": {
+    "defaultMessage": "Scrivi un messaggio da inviare"
+  },
+  "chatInput.waitingForCancellation": {
+    "defaultMessage": "In attesa del completamento dell'annullamento"
+  },
+  "chatInput.waitingForImages": {
+    "defaultMessage": "In attesa del salvataggio delle immagini..."
+  },
+  "creditsExhaustedNotification.addCredits": {
+    "defaultMessage": "Aggiungi crediti"
+  },
+  "creditsExhaustedNotification.insufficientCredits": {
+    "defaultMessage": "Crediti insufficienti"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "Quando sei connesso a un backend esterno puoi allegare solo immagini"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "Il risultato strutturato non è stato raccolto"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "Il risultato strutturato è stato rifiutato"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Risultato strutturato restituito"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Restituzione del risultato strutturato…"
+  },
+  "markdownContent.failedToOpenLink": {
+    "defaultMessage": "Impossibile aprire il link"
+  },
+  "markdownContent.noApplicationFound": {
+    "defaultMessage": "Nessuna applicazione trovata per aprire questo link."
+  },
+  "mcpAppRenderer.appFallbackTitle": {
+    "defaultMessage": "App"
+  },
+  "mcpAppRenderer.close": {
+    "defaultMessage": "Chiudi"
+  },
+  "mcpAppRenderer.exitFullscreen": {
+    "defaultMessage": "Esci dalla modalità a schermo intero"
+  },
+  "mcpAppRenderer.exitFullscreenTitle": {
+    "defaultMessage": "Esci dalla modalità a schermo intero (Esc)"
+  },
+  "mcpAppRenderer.failedToInitSandbox": {
+    "defaultMessage": "Impossibile inizializzare il proxy sandbox"
+  },
+  "mcpAppRenderer.failedToLoadResource": {
+    "defaultMessage": "Impossibile caricare la risorsa"
+  },
+  "mcpAppRenderer.fullscreen": {
+    "defaultMessage": "Schermo intero"
+  },
+  "mcpAppRenderer.invalidUrl": {
+    "defaultMessage": "URL non valido"
+  },
+  "mcpAppRenderer.movePipWindow": {
+    "defaultMessage": "Sposta la finestra Picture-in-Picture"
+  },
+  "mcpAppRenderer.pictureInPicture": {
+    "defaultMessage": "Picture-in-Picture"
+  },
+  "mcpAppRenderer.playingInPip": {
+    "defaultMessage": "In riproduzione in Picture-in-Picture"
+  },
+  "mcpAppRenderer.resizePipWindow": {
+    "defaultMessage": "Ridimensiona la finestra Picture-in-Picture"
+  },
+  "mentionPopover.itemsFound": {
+    "defaultMessage": "{count,plural,one{# elemento trovato} other{# elementi trovati}}"
+  },
+  "mentionPopover.loadingCommands": {
+    "defaultMessage": "Caricamento comandi..."
+  },
+  "mentionPopover.noCommandsFound": {
+    "defaultMessage": "Nessun comando trovato corrispondente a \"{query}\""
+  },
+  "mentionPopover.noItemsFound": {
+    "defaultMessage": "Nessun elemento trovato corrispondente a \"{query}\""
+  },
+  "mentionPopover.scanningFiles": {
+    "defaultMessage": "Scansione dei file..."
+  },
+  "messageCopyLink.copied": {
+    "defaultMessage": "Copiato!"
+  },
+  "messageCopyLink.copy": {
+    "defaultMessage": "Copia"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "{count, plural, one {# messaggio nascosto} other {# messaggi nascosti}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "Modello cambiato: {previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model} (richiesto)"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "Mostra tutto"
+  },
+  "modelAndProviderContext.modelChangedTitle": {
+    "defaultMessage": "Modello cambiato"
+  },
+  "modelAndProviderContext.selectModel": {
+    "defaultMessage": "Seleziona modello"
+  },
+  "modelAndProviderContext.switchModelSuccess": {
+    "defaultMessage": "Modelli cambiati correttamente -- in uso {model} di {provider}"
+  },
+  "modelAndProviderContext.unknownProviderMsg": {
+    "defaultMessage": "Provider sconosciuto nella configurazione -- controlla il tuo config.yaml"
+  },
+  "modelAndProviderContext.unknownProviderTitle": {
+    "defaultMessage": "Ricerca nome provider"
+  },
+  "standaloneAppView.failedToLoad": {
+    "defaultMessage": "Impossibile caricare l'app"
+  },
+  "standaloneAppView.initializing": {
+    "defaultMessage": "Inizializzazione dell'app..."
+  },
+  "standaloneAppView.missingParams": {
+    "defaultMessage": "Parametri richiesti mancanti"
+  },
+  "subagentSessionNotice.loadLatestProgress": {
+    "defaultMessage": "Carica gli ultimi progressi"
+  },
+  "subagentSessionNotice.notice": {
+    "defaultMessage": "I progressi del subagente non vengono mostrati in tempo reale qui."
+  },
+  "toolApprovalButtons.allowOnce": {
+    "defaultMessage": "Consenti una volta"
+  },
+  "toolApprovalButtons.allowedOnce": {
+    "defaultMessage": "Consentito una volta"
+  },
+  "toolApprovalButtons.alwaysAllow": {
+    "defaultMessage": "Consenti sempre"
+  },
+  "toolApprovalButtons.alwaysAllowed": {
+    "defaultMessage": "Sempre consentito"
+  },
+  "toolApprovalButtons.cancelled": {
+    "defaultMessage": "Annullato"
+  },
+  "toolApprovalButtons.denied": {
+    "defaultMessage": "Negato"
+  },
+  "toolApprovalButtons.deniedOnce": {
+    "defaultMessage": "Negato una volta"
+  },
+  "toolApprovalButtons.deny": {
+    "defaultMessage": "Nega"
+  },
+  "toolApprovalButtons.staleApprovalRequest": {
+    "defaultMessage": "Questa richiesta di approvazione non è più attiva."
+  },
+  "toolCallWithResponse.code": {
+    "defaultMessage": "Codice"
+  },
+  "toolCallWithResponse.loadingSpinner": {
+    "defaultMessage": "Indicatore di caricamento"
+  },
+  "toolCallWithResponse.logs": {
+    "defaultMessage": "Log"
+  },
+  "toolCallWithResponse.output": {
+    "defaultMessage": "Output"
+  },
+  "toolCallWithResponse.toolDetails": {
+    "defaultMessage": "Dettagli dello strumento"
+  },
+  "toolCallWithResponse.toolResultAlt": {
+    "defaultMessage": "Risultato dello strumento"
+  },
+  "toolCallWithResponse.viewSubagentSession": {
+    "defaultMessage": "Visualizza la sessione del subagent"
+  },
+  "userMessage.cancel": {
+    "defaultMessage": "Annulla"
+  },
+  "userMessage.cancelAriaLabel": {
+    "defaultMessage": "Annulla modifica"
+  },
+  "userMessage.editAriaLabel": {
+    "defaultMessage": "Modifica il contenuto del messaggio"
+  },
+  "userMessage.editImagesHeading": {
+    "defaultMessage": "Immagini allegate:"
+  },
+  "userMessage.editInPlace": {
+    "defaultMessage": "Modifica sul posto"
+  },
+  "userMessage.editInPlaceAriaLabel": {
+    "defaultMessage": "Modifica il messaggio sul posto"
+  },
+  "userMessage.editInPlaceDescription": {
+    "defaultMessage": "Modifica sul posto aggiorna questa sessione • Biforca sessione crea una nuova sessione"
+  },
+  "userMessage.editInPlaceTitle": {
+    "defaultMessage": "Aggiorna il messaggio in questa sessione"
+  },
+  "userMessage.editMessageAriaLabel": {
+    "defaultMessage": "Modifica messaggio: {preview}"
+  },
+  "userMessage.editPlaceholder": {
+    "defaultMessage": "Modifica il tuo messaggio..."
+  },
+  "userMessage.emptyError": {
+    "defaultMessage": "Il messaggio non può essere vuoto"
+  },
+  "userMessage.forkSession": {
+    "defaultMessage": "Biforca sessione"
+  },
+  "userMessage.forkSessionAriaLabel": {
+    "defaultMessage": "Biforca la sessione con il messaggio modificato"
+  },
+  "userMessage.forkSessionTitle": {
+    "defaultMessage": "Crea una nuova sessione con il messaggio modificato"
+  },
+  "userMessage.removeImageFromEdit": {
+    "defaultMessage": "Rimuovi immagine dal messaggio"
+  }
+}

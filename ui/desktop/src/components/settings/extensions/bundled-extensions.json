@@ -1,0 +1,76 @@
+[
+  {
+    "id": "marketing",
+    "name": "marketing",
+    "display_name": "Marketing Tools",
+    "description": "Free checks for websites, SEO, AI search, ads, posts and campaign links. They run on this computer.",
+    "enabled": true,
+    "type": "stdio",
+    "cmd": "brandy-tools",
+    "args": [],
+    "env_keys": [],
+    "timeout": 300,
+    "bundled": true
+  },
+  {
+    "id": "search",
+    "name": "search",
+    "display_name": "Web Search",
+    "description": "Finds current pages and news on the web, free and without an account",
+    "enabled": true,
+    "type": "stdio",
+    "cmd": "brandy-tools",
+    "args": ["search"],
+    "env_keys": [],
+    "timeout": 300,
+    "bundled": true
+  },
+  {
+    "id": "desktopcontrol",
+    "name": "desktopcontrol",
+    "display_name": "Desktop Control",
+    "description": "Lets agents see and use the apps on this computer. Off until you turn it on.",
+    "enabled": false,
+    "type": "stdio",
+    "cmd": "cua-driver",
+    "args": ["mcp"],
+    "env_keys": [],
+    "timeout": 300,
+    "bundled": true
+  },
+  {
+    "id": "memory",
+    "name": "memory",
+    "display_name": "Memory",
+    "description": "Remembers what you prefer and what is true for your brand",
+    "enabled": true,
+    "type": "stdio",
+    "cmd": "brandy-tools",
+    "args": ["memory"],
+    "env_keys": [],
+    "timeout": 300,
+    "bundled": true
+  },
+  {
+    "id": "autovisualiser",
+    "name": "autovisualiser",
+    "display_name": "Charts",
+    "description": "Turn numbers into charts inside the chat",
+    "enabled": true,
+    "type": "builtin",
+    "env_keys": [],
+    "timeout": 300,
+    "bundled": true
+  },
+  {
+    "id": "computercontroller",
+    "name": "computercontroller",
+    "display_name": "Computer Helper",
+    "description": "Web scraping, scripts and office files",
+    "enabled": false,
+    "type": "builtin",
+    "env_keys": [],
+    "timeout": 300,
+    "bundled": true
+  }
+]

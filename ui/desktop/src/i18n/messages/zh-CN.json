@@ -1,0 +1,269 @@
+{
+  "baseChat.failedToLoadSession": {
+    "defaultMessage": "加载会话失败"
+  },
+  "baseChat.reconnecting": {
+    "defaultMessage": "连接已断开。正在重新连接…"
+  },
+  "baseChat.retry": {
+    "defaultMessage": "重试"
+  },
+  "chat.notification.taskComplete.body": {
+    "defaultMessage": "点击这里让 Brandy Agents 窗口回到前台。"
+  },
+  "chat.notification.taskComplete.title": {
+    "defaultMessage": "Brandy 完成任务了。"
+  },
+  "chatInput.dictationError": {
+    "defaultMessage": "语音输入错误"
+  },
+  "chatInput.failedToReadImage": {
+    "defaultMessage": "读取图片文件失败"
+  },
+  "chatInput.navigationShortcut": {
+    "defaultMessage": "{prefix}↑/{prefix}↓ 浏览消息"
+  },
+  "chatInput.processingDroppedFiles": {
+    "defaultMessage": "正在处理拖入的文件…"
+  },
+  "chatInput.recording": {
+    "defaultMessage": "录音中…"
+  },
+  "chatInput.restartingSession": {
+    "defaultMessage": "正在重启会话…"
+  },
+  "chatInput.send": {
+    "defaultMessage": "发送"
+  },
+  "chatInput.transcribing": {
+    "defaultMessage": "转写中…"
+  },
+  "chatInput.typeMessage": {
+    "defaultMessage": "输入消息以发送"
+  },
+  "chatInput.waitingForCancellation": {
+    "defaultMessage": "正在等待取消完成"
+  },
+  "chatInput.waitingForImages": {
+    "defaultMessage": "正在等待图片保存…"
+  },
+  "creditsExhaustedNotification.addCredits": {
+    "defaultMessage": "充值额度"
+  },
+  "creditsExhaustedNotification.insufficientCredits": {
+    "defaultMessage": "额度不足"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "连接到外部后端时只能附加图片"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "未收集到结构化结果"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "结构化结果被拒绝"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "已返回结构化结果"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "正在返回结构化结果…"
+  },
+  "markdownContent.failedToOpenLink": {
+    "defaultMessage": "打开链接失败"
+  },
+  "markdownContent.noApplicationFound": {
+    "defaultMessage": "未找到可以打开此链接的应用。"
+  },
+  "mcpAppRenderer.appFallbackTitle": {
+    "defaultMessage": "应用"
+  },
+  "mcpAppRenderer.close": {
+    "defaultMessage": "关闭"
+  },
+  "mcpAppRenderer.exitFullscreen": {
+    "defaultMessage": "退出全屏"
+  },
+  "mcpAppRenderer.exitFullscreenTitle": {
+    "defaultMessage": "退出全屏（Esc）"
+  },
+  "mcpAppRenderer.failedToInitSandbox": {
+    "defaultMessage": "初始化沙箱代理失败"
+  },
+  "mcpAppRenderer.failedToLoadResource": {
+    "defaultMessage": "加载资源失败"
+  },
+  "mcpAppRenderer.fullscreen": {
+    "defaultMessage": "全屏"
+  },
+  "mcpAppRenderer.invalidUrl": {
+    "defaultMessage": "URL 无效"
+  },
+  "mcpAppRenderer.movePipWindow": {
+    "defaultMessage": "移动画中画窗口"
+  },
+  "mcpAppRenderer.pictureInPicture": {
+    "defaultMessage": "画中画"
+  },
+  "mcpAppRenderer.playingInPip": {
+    "defaultMessage": "正在以画中画播放"
+  },
+  "mcpAppRenderer.resizePipWindow": {
+    "defaultMessage": "调整画中画窗口大小"
+  },
+  "mentionPopover.itemsFound": {
+    "defaultMessage": "{count,plural,one{找到 # 项} other{找到 # 项}}"
+  },
+  "mentionPopover.loadingCommands": {
+    "defaultMessage": "正在加载命令…"
+  },
+  "mentionPopover.noCommandsFound": {
+    "defaultMessage": "未找到匹配“{query}”的命令"
+  },
+  "mentionPopover.noItemsFound": {
+    "defaultMessage": "未找到匹配“{query}”的项"
+  },
+  "mentionPopover.scanningFiles": {
+    "defaultMessage": "正在扫描文件…"
+  },
+  "messageCopyLink.copied": {
+    "defaultMessage": "已复制！"
+  },
+  "messageCopyLink.copy": {
+    "defaultMessage": "复制"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "已隐藏 {count, plural, other {# 条消息}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "模型已更改：{previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model}（已请求）"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "全部显示"
+  },
+  "modelAndProviderContext.modelChangedTitle": {
+    "defaultMessage": "模型已切换"
+  },
+  "modelAndProviderContext.selectModel": {
+    "defaultMessage": "选择模型"
+  },
+  "modelAndProviderContext.switchModelSuccess": {
+    "defaultMessage": "模型切换成功 —— 正在使用 {provider} 的 {model}"
+  },
+  "modelAndProviderContext.unknownProviderMsg": {
+    "defaultMessage": "配置中存在未知提供商 —— 请检查你的 config.yaml"
+  },
+  "modelAndProviderContext.unknownProviderTitle": {
+    "defaultMessage": "提供商名称查找"
+  },
+  "standaloneAppView.failedToLoad": {
+    "defaultMessage": "加载应用失败"
+  },
+  "standaloneAppView.initializing": {
+    "defaultMessage": "正在初始化应用…"
+  },
+  "standaloneAppView.missingParams": {
+    "defaultMessage": "缺少必需参数"
+  },
+  "subagentSessionNotice.loadLatestProgress": {
+    "defaultMessage": "加载最新进度"
+  },
+  "subagentSessionNotice.notice": {
+    "defaultMessage": "子 agent 的进度不会在此实时显示。"
+  },
+  "toolApprovalButtons.allowOnce": {
+    "defaultMessage": "仅此次允许"
+  },
+  "toolApprovalButtons.allowedOnce": {
+    "defaultMessage": "已单次允许"
+  },
+  "toolApprovalButtons.alwaysAllow": {
+    "defaultMessage": "始终允许"
+  },
+  "toolApprovalButtons.alwaysAllowed": {
+    "defaultMessage": "已设为始终允许"
+  },
+  "toolApprovalButtons.cancelled": {
+    "defaultMessage": "已取消"
+  },
+  "toolApprovalButtons.denied": {
+    "defaultMessage": "已拒绝"
+  },
+  "toolApprovalButtons.deniedOnce": {
+    "defaultMessage": "已单次拒绝"
+  },
+  "toolApprovalButtons.deny": {
+    "defaultMessage": "拒绝"
+  },
+  "toolApprovalButtons.staleApprovalRequest": {
+    "defaultMessage": "此批准请求已失效。"
+  },
+  "toolCallWithResponse.code": {
+    "defaultMessage": "代码"
+  },
+  "toolCallWithResponse.loadingSpinner": {
+    "defaultMessage": "加载转圈"
+  },
+  "toolCallWithResponse.logs": {
+    "defaultMessage": "日志"
+  },
+  "toolCallWithResponse.output": {
+    "defaultMessage": "输出"
+  },
+  "toolCallWithResponse.toolDetails": {
+    "defaultMessage": "工具详情"
+  },
+  "toolCallWithResponse.toolResultAlt": {
+    "defaultMessage": "工具结果"
+  },
+  "toolCallWithResponse.viewSubagentSession": {
+    "defaultMessage": "查看子 agent 会话"
+  },
+  "userMessage.cancel": {
+    "defaultMessage": "取消"
+  },
+  "userMessage.cancelAriaLabel": {
+    "defaultMessage": "取消编辑"
+  },
+  "userMessage.editAriaLabel": {
+    "defaultMessage": "编辑消息内容"
+  },
+  "userMessage.editImagesHeading": {
+    "defaultMessage": "已附加的图片："
+  },
+  "userMessage.editInPlace": {
+    "defaultMessage": "原地编辑"
+  },
+  "userMessage.editInPlaceAriaLabel": {
+    "defaultMessage": "原地编辑消息"
+  },
+  "userMessage.editInPlaceDescription": {
+    "defaultMessage": "原地编辑会更新当前会话 • 分叉会话会创建新会话"
+  },
+  "userMessage.editInPlaceTitle": {
+    "defaultMessage": "更新此会话中的消息"
+  },
+  "userMessage.editMessageAriaLabel": {
+    "defaultMessage": "编辑消息：{preview}"
+  },
+  "userMessage.editPlaceholder": {
+    "defaultMessage": "编辑你的消息…"
+  },
+  "userMessage.emptyError": {
+    "defaultMessage": "消息不能为空"
+  },
+  "userMessage.forkSession": {
+    "defaultMessage": "分叉会话"
+  },
+  "userMessage.forkSessionAriaLabel": {
+    "defaultMessage": "用编辑过的消息分叉会话"
+  },
+  "userMessage.forkSessionTitle": {
+    "defaultMessage": "用编辑过的消息创建新会话"
+  },
+  "userMessage.removeImageFromEdit": {
+    "defaultMessage": "从消息中移除图片"
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "baseChat.failedToLoadSession": {
+    "defaultMessage": "セッションの読み込みに失敗しました"
+  },
+  "baseChat.reconnecting": {
+    "defaultMessage": "接続が失われました。再接続しています…"
+  },
+  "baseChat.retry": {
+    "defaultMessage": "再試行"
+  },
+  "chat.notification.taskComplete.body": {
+    "defaultMessage": "クリックしてBrandy Agentsにフォーカスを戻します。"
+  },
+  "chat.notification.taskComplete.title": {
+    "defaultMessage": "Brandyがタスクを完了しました。"
+  },
+  "chatInput.dictationError": {
+    "defaultMessage": "音声入力エラー"
+  },
+  "chatInput.failedToReadImage": {
+    "defaultMessage": "画像ファイルの読み込みに失敗しました"
+  },
+  "chatInput.navigationShortcut": {
+    "defaultMessage": "{prefix}↑/{prefix}↓でメッセージを移動"
+  },
+  "chatInput.processingDroppedFiles": {
+    "defaultMessage": "ドロップしたファイルを処理中..."
+  },
+  "chatInput.recording": {
+    "defaultMessage": "録音中..."
+  },
+  "chatInput.restartingSession": {
+    "defaultMessage": "セッションを再起動中..."
+  },
+  "chatInput.send": {
+    "defaultMessage": "送信"
+  },
+  "chatInput.transcribing": {
+    "defaultMessage": "文字起こし中..."
+  },
+  "chatInput.typeMessage": {
+    "defaultMessage": "送信するメッセージを入力"
+  },
+  "chatInput.waitingForCancellation": {
+    "defaultMessage": "キャンセルの完了を待機中"
+  },
+  "chatInput.waitingForImages": {
+    "defaultMessage": "画像の保存を待機中..."
+  },
+  "creditsExhaustedNotification.addCredits": {
+    "defaultMessage": "クレジットを追加"
+  },
+  "creditsExhaustedNotification.insufficientCredits": {
+    "defaultMessage": "クレジットが不足しています"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "外部バックエンドに接続している場合、添付できるのは画像のみです"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "構造化された結果は取得されませんでした"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "構造化された結果が拒否されました"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "構造化された結果を返しました"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "構造化された結果を返しています…"
+  },
+  "markdownContent.failedToOpenLink": {
+    "defaultMessage": "リンクを開けませんでした"
+  },
+  "markdownContent.noApplicationFound": {
+    "defaultMessage": "このリンクを開くアプリケーションが見つかりません。"
+  },
+  "mcpAppRenderer.appFallbackTitle": {
+    "defaultMessage": "アプリ"
+  },
+  "mcpAppRenderer.close": {
+    "defaultMessage": "閉じる"
+  },
+  "mcpAppRenderer.exitFullscreen": {
+    "defaultMessage": "フルスクリーンを終了"
+  },
+  "mcpAppRenderer.exitFullscreenTitle": {
+    "defaultMessage": "フルスクリーンを終了（Esc）"
+  },
+  "mcpAppRenderer.failedToInitSandbox": {
+    "defaultMessage": "サンドボックスプロキシの初期化に失敗しました"
+  },
+  "mcpAppRenderer.failedToLoadResource": {
+    "defaultMessage": "リソースの読み込みに失敗しました"
+  },
+  "mcpAppRenderer.fullscreen": {
+    "defaultMessage": "フルスクリーン"
+  },
+  "mcpAppRenderer.invalidUrl": {
+    "defaultMessage": "無効なURL"
+  },
+  "mcpAppRenderer.movePipWindow": {
+    "defaultMessage": "ピクチャ・イン・ピクチャウィンドウを移動"
+  },
+  "mcpAppRenderer.pictureInPicture": {
+    "defaultMessage": "ピクチャ・イン・ピクチャ"
+  },
+  "mcpAppRenderer.playingInPip": {
+    "defaultMessage": "ピクチャ・イン・ピクチャで再生中"
+  },
+  "mcpAppRenderer.resizePipWindow": {
+    "defaultMessage": "ピクチャ・イン・ピクチャウィンドウのサイズを変更"
+  },
+  "mentionPopover.itemsFound": {
+    "defaultMessage": "{count,plural,one{# 件見つかりました} other{# 件見つかりました}}"
+  },
+  "mentionPopover.loadingCommands": {
+    "defaultMessage": "コマンドを読み込み中..."
+  },
+  "mentionPopover.noCommandsFound": {
+    "defaultMessage": "「{query}」に一致するコマンドは見つかりません"
+  },
+  "mentionPopover.noItemsFound": {
+    "defaultMessage": "「{query}」に一致する項目は見つかりません"
+  },
+  "mentionPopover.scanningFiles": {
+    "defaultMessage": "ファイルをスキャン中..."
+  },
+  "messageCopyLink.copied": {
+    "defaultMessage": "コピーしました！"
+  },
+  "messageCopyLink.copy": {
+    "defaultMessage": "コピー"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "{count, plural, other {# 件のメッセージを非表示}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "モデルを変更しました: {previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model}（リクエスト済み）"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "すべて表示"
+  },
+  "modelAndProviderContext.modelChangedTitle": {
+    "defaultMessage": "モデルを変更しました"
+  },
+  "modelAndProviderContext.selectModel": {
+    "defaultMessage": "モデルを選択"
+  },
+  "modelAndProviderContext.switchModelSuccess": {
+    "defaultMessage": "モデルを切り替えました — {provider}の{model}を使用中"
+  },
+  "modelAndProviderContext.unknownProviderMsg": {
+    "defaultMessage": "設定内に不明なプロバイダーがあります -- config.yamlを確認してください"
+  },
+  "modelAndProviderContext.unknownProviderTitle": {
+    "defaultMessage": "プロバイダー名の確認"
+  },
+  "standaloneAppView.failedToLoad": {
+    "defaultMessage": "アプリを読み込めませんでした"
+  },
+  "standaloneAppView.initializing": {
+    "defaultMessage": "アプリを初期化中..."
+  },
+  "standaloneAppView.missingParams": {
+    "defaultMessage": "必須パラメータが不足しています"
+  },
+  "subagentSessionNotice.loadLatestProgress": {
+    "defaultMessage": "最新の進捗を読み込む"
+  },
+  "subagentSessionNotice.notice": {
+    "defaultMessage": "サブエージェントの進捗はここではリアルタイムに表示されません。"
+  },
+  "toolApprovalButtons.allowOnce": {
+    "defaultMessage": "1回のみ許可"
+  },
+  "toolApprovalButtons.allowedOnce": {
+    "defaultMessage": "1回のみ許可済み"
+  },
+  "toolApprovalButtons.alwaysAllow": {
+    "defaultMessage": "常に許可"
+  },
+  "toolApprovalButtons.alwaysAllowed": {
+    "defaultMessage": "常に許可済み"
+  },
+  "toolApprovalButtons.cancelled": {
+    "defaultMessage": "キャンセル済み"
+  },
+  "toolApprovalButtons.denied": {
+    "defaultMessage": "拒否済み"
+  },
+  "toolApprovalButtons.deniedOnce": {
+    "defaultMessage": "1回のみ拒否済み"
+  },
+  "toolApprovalButtons.deny": {
+    "defaultMessage": "拒否"
+  },
+  "toolApprovalButtons.staleApprovalRequest": {
+    "defaultMessage": "This approval request is no longer active."
+  },
+  "toolCallWithResponse.code": {
+    "defaultMessage": "コード"
+  },
+  "toolCallWithResponse.loadingSpinner": {
+    "defaultMessage": "読み込みスピナー"
+  },
+  "toolCallWithResponse.logs": {
+    "defaultMessage": "ログ"
+  },
+  "toolCallWithResponse.output": {
+    "defaultMessage": "出力"
+  },
+  "toolCallWithResponse.toolDetails": {
+    "defaultMessage": "ツールの詳細"
+  },
+  "toolCallWithResponse.toolResultAlt": {
+    "defaultMessage": "ツールの結果"
+  },
+  "toolCallWithResponse.viewSubagentSession": {
+    "defaultMessage": "サブエージェントのセッションを表示"
+  },
+  "userMessage.cancel": {
+    "defaultMessage": "キャンセル"
+  },
+  "userMessage.cancelAriaLabel": {
+    "defaultMessage": "編集をキャンセル"
+  },
+  "userMessage.editAriaLabel": {
+    "defaultMessage": "メッセージ内容を編集"
+  },
+  "userMessage.editImagesHeading": {
+    "defaultMessage": "添付画像:"
+  },
+  "userMessage.editInPlace": {
+    "defaultMessage": "その場で編集"
+  },
+  "userMessage.editInPlaceAriaLabel": {
+    "defaultMessage": "メッセージをその場で編集"
+  },
+  "userMessage.editInPlaceDescription": {
+    "defaultMessage": "その場で編集はこのセッションを更新します • セッションをフォークは新しいセッションを作成します"
+  },
+  "userMessage.editInPlaceTitle": {
+    "defaultMessage": "このセッションのメッセージを更新"
+  },
+  "userMessage.editMessageAriaLabel": {
+    "defaultMessage": "メッセージを編集: {preview}"
+  },
+  "userMessage.editPlaceholder": {
+    "defaultMessage": "メッセージを編集..."
+  },
+  "userMessage.emptyError": {
+    "defaultMessage": "メッセージを空にすることはできません"
+  },
+  "userMessage.forkSession": {
+    "defaultMessage": "セッションをフォーク"
+  },
+  "userMessage.forkSessionAriaLabel": {
+    "defaultMessage": "編集したメッセージでセッションをフォーク"
+  },
+  "userMessage.forkSessionTitle": {
+    "defaultMessage": "編集したメッセージで新しいセッションを作成"
+  },
+  "userMessage.removeImageFromEdit": {
+    "defaultMessage": "メッセージから画像を削除"
+  }
+}

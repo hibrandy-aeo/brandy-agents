@@ -1,0 +1,192 @@
+[
+  {
+    "version": "0.7.2",
+    "date": "2026-12-29",
+    "items": [
+      "Help and feedback, in the sidebar: write to us from anywhere in the app. Your own mail program opens, and you can copy everything if you don't have one.",
+      "Signing in: when the page in your browser does not load, open it again with one click.",
+      "Ads reports with a budget give nothing to a campaign that should stop.",
+      "Emails hold only what the reader will see. Notes for you stay in the chat.",
+      "Two emails or five posts are now one job for one agent, which is faster.",
+      "Charts keep a clean font, also when they ask for one your computer does not have."
+    ]
+  },
+  {
+    "version": "0.7.1",
+    "date": "2026-12-29",
+    "items": [
+      "Fewer questions: agents use your saved logo and write to each other without asking you first. Both stay on this computer.",
+      "Web pages are checked by the app itself: links, forms, contrast, pictures and how the page looks on a phone. No extra programs needed.",
+      "Charts drawn as SVG become sharp pictures in one step.",
+      "Brandy says a job is done only when every thread is done, and names what is still open.",
+      "The orange question bar shows more of a command, and all of it under See details.",
+      "A note under a table stays under the table in documents."
+    ]
+  },
+  {
+    "version": "0.7.0",
+    "date": "2026-12-29",
+    "items": [
+      "A calmer look: neutral greys in light and dark, purple only where it counts, and a sidebar with your recent chats.",
+      "Everything opens faster. Pages show what they had last at once, and long chats start with the newest part.",
+      "Settings, Appearance: pick the theme, contrast, fonts, text size, the size of everything, motion and the colors of code.",
+      "Memory and Personal instructions have their own places in Settings, each easy to find. Memory has an on and off switch.",
+      "Threads show their state: Working, Waiting on you, Ready for review or Idle. Agents can ask each other for help, and Brandy hands work on with what the next agent needs to know.",
+      "Click the ring in the message box to see what a chat used and made. Settings, Usage shows it for every thread.",
+      "Close the window and the app asks: run in the background or quit. In the background your jobs and schedules go on, and a click on the icon beside the clock brings it back.",
+      "You stay signed in to your tools. Settings, Logins and security keeps your passwords, encrypted by Windows, and can lock the app with Windows Hello.",
+      "Agents write code in any language. Files open beside the chat with colors and line numbers, and web pages run in a live preview. Open a step in a chat to see the command that ran, the file that was written or the lines that changed.",
+      "Settings, Notifications: choose what the app may tell you, and whether it makes a sound.",
+      "A shorter model menu in the message box, with number keys for the models you use most.",
+      "Point at a plugin or a skill and press the plus to use it right away."
+    ]
+  },
+  {
+    "version": "0.6.0",
+    "date": "2026-12-29",
+    "items": [
+      "Plugins is one page for everything agents can use: tools, skills and guardrails. Upload one, make your own or add a marketplace. A plugin with risky parts says so before you turn it on.",
+      "Projects live inside a brand. Each one has its own chat, files and instructions, and still knows the brand.",
+      "Library shows every chat, file and schedule in one place, with quick starts for slides, posts, videos and more.",
+      "New chat greets you by name and asks where the work belongs: the brand, a project or a folder.",
+      "Search (Ctrl K) also finds files, plugins and the chats of all your brands.",
+      "Settings open as a window over your work and have their own search. Memory and Guardrails moved in there.",
+      "Next to a chat you can open any file or start something new. Under the last answer you find Read aloud and Try again.",
+      "Ads exports: the app itself cleans the rows and adds up every campaign, so totals are right and a report costs far less of your plan.",
+      "New skill for landing pages: facts and look come from your real site, and the agent looks at its page before it answers.",
+      "Documents come out right: one page when you ask for one, whole tables, exact charts, and your brand's own colors, logo and font.",
+      "When a model on this computer stops, the thread says so and how to go on."
+    ]
+  },
+  {
+    "version": "0.5.6",
+    "date": "2026-12-29",
+    "items": [
+      "Excel and Word files open inside the app, and a link to a file in an answer opens that file.",
+      "Agents make real Excel files, with dates and numbers that Excel can sort and count.",
+      "Agents read your PDF, Word, Excel, PowerPoint and CSV files without running a command.",
+      "You closed the app in the middle of a job? The thread offers \"Go on\" and starts from where it was.",
+      "Give a picture and say \"make it like this\": the agent builds a new design in that look and checks it before it answers.",
+      "Posts, captions and emails come into the chat, ready to copy.",
+      "Agents no longer claim things about your product that they did not read or hear from you.",
+      "A new brand picks up its colors and logo from its website by itself, so the first images look right.",
+      "The first job after \"Fill in from my website\" was not sent. Now it is.",
+      "Threads from before your first brand stay in the list."
+    ]
+  },
+  {
+    "version": "0.5.5",
+    "date": "2026-12-29",
+    "items": [
+      "Models on this computer can search the web now, and so can models with your own key. It is free and needs no account: press \"Turn on\" the first time a job needs it.",
+      "An answer is wrong or harmful? \"Report this answer\" in its \"...\" menu opens an email to us. You see what is in it, and nothing goes out until you send it.",
+      "Agents read many websites with fewer tokens, some with half, because website code no longer counts as text.",
+      "Short answers and small tables stay in the chat instead of becoming a document.",
+      "New versions come from the public page of Brandy Agents on GitHub. Settings, Updates shows the address, and you can turn the look for updates off.",
+      "When you press Stop, the questions of that chat leave the screen too.",
+      "A line under the message box reminds you that AI can make mistakes."
+    ]
+  },
+  {
+    "version": "0.5.4",
+    "date": "2026-12-29",
+    "items": [
+      "New chats with a model on this computer begin to answer in seconds. The model reads the instructions once and keeps what it made of them on this computer.",
+      "A large model leaves more memory free for your other programs.",
+      "An answer no longer lands inside an older one, and a new schedule keeps its name.",
+      "A scheduled job that could not start says so in Scheduled, with what to do.",
+      "The privacy note says what stays on this computer, what leaves it, and who gets it. You find it in Settings, General, next to the licenses of everything inside the app.",
+      "With your own key or a model on this computer, agents offer you a free web search that you connect with one click. ChatGPT and Claude plans keep using their own search.",
+      "The small part from Anthropic that agents need for a Claude plan now comes straight from its maker when you connect Claude.",
+      "When Claude can’t start, the chat says what to check."
+    ]
+  },
+  {
+    "version": "0.5.3",
+    "date": "2026-12-29",
+    "items": [
+      "Online models use much less of your plan or credit again. The app sends shorter instructions, and a tool goes along only when a task needs it.",
+      "Connected tools no longer add to every message. An agent brings them in when your task needs them.",
+      "Chats need less memory. They share one helper program, where each chat started its own before.",
+      "With ChatGPT, a step that searches the web and then uses a tool no longer fails and starts again.",
+      "When several threads finish at the same time, Brandy answers once for all of them.",
+      "Agents take each step a little faster, because the check of your guardrails is quicker.",
+      "The message that a chat has finished says which one.",
+      "Your OK for a website in Chrome counts at once for every agent that waits for it.",
+      "Press Enter in the search for a model to choose the first one.",
+      "\"Room in this chat\" has a \"Close\" button.",
+      "The setup file of an update deletes itself once the update is in place."
+    ]
+  },
+  {
+    "version": "0.5.2",
+    "date": "2026-12-29",
+    "items": [
+      "Online models should use much less of your plan or credit: what was said before, and what all agents share, is reused instead of being counted again in full.",
+      "Going back to an earlier chat with a model on this computer takes seconds, not minutes.",
+      "The ring under the message box shows how much of your ChatGPT or Claude limit is used and when it starts again. When a limit is reached, the chat says so and offers another model.",
+      "A model on this computer no longer starts when it would fill up the memory. The app says so and offers a smaller one.",
+      "The app needs far less memory: quiet chats and models close by themselves and wake up when you type. Settings shows what it uses, with \"Free memory now\" and \"Save memory\".",
+      "When an agent needs your OK, the question stays right above the message box and says in plain words what it wants to do.",
+      "Agents now ask before every delete, however they do it, and before they change this computer or use files outside your folder. You can set this under Guardrails.",
+      "With \"Asks every time\", agents on the Claude plan now ask before every command. Choose \"Always allow\" for the ones you trust.",
+      "The files with your rules, keys and sign-ins are closed for agents.",
+      "On the Claude plan, agents use only the tools you connected in this app, not those of your Claude account. Skills from added plugins work there too.",
+      "On the Claude plan, \"Sum it up now\" works, and the models have clear names with the newest ones first.",
+      "Agents no longer ask before they look at pictures in the folder of your brand, or use a file you attached.",
+      "Ask for a video of 10 seconds and you get exactly 10. A picture without words fills the whole screen.",
+      "Brands without a look of their own get fitting colors instead of ours.",
+      "Ask Brandy to move, change, pause or delete something on the schedule. It asks you before it deletes anything.",
+      "A thread that you stop stays stopped until you go on with it.",
+      "Added plugins show what they can connect to, with a button for each.",
+      "Chrome: yes to a site also counts for its phone and language versions, and the question shows the button and the text."
+    ]
+  },
+  {
+    "version": "0.5.1",
+    "date": "2026-12-28",
+    "items": [
+      "A schedule that could not finish says so in your threads, with the reason and what to do.",
+      "Tools no longer get stuck on “Connecting” in rare cases after the first start."
+    ]
+  },
+  {
+    "version": "0.5.0",
+    "date": "2026-12-28",
+    "items": [
+      "One main chat for each brand, with its threads, files and schedule beside it.",
+      "Brandy leads the team. It starts several agents side by side and tells you when their work is ready.",
+      "Agents make real files: PDF, Word, carousels, posts in every size, and short videos. They open right in the app.",
+      "Agents search the web. With a ChatGPT or Claude plan they use its own search, and models on this computer get a free one.",
+      "Connect your ChatGPT or Claude plan with one button. Press “Continue with ChatGPT” once if you used it before.",
+      "Pick the model and how hard it thinks in the message box, and see how much room is left.",
+      "A live checklist shows what an agent does right now and how long it has worked.",
+      "Agents can work in your Chrome, in tabs of their own, while you keep yours. They ask before they post, send, buy or delete anything.",
+      "Files in the folder of your brand no longer need your OK, and you get a notification when an agent needs you."
+    ]
+  },
+  {
+    "version": "0.4.2",
+    "date": "2026-12-26",
+    "items": [
+      "Jobs start again when you also use other AI tools. Their skills no longer fill up the model.",
+      "Skills from your other AI tools have a section of their own on the Skills page. Turn on the ones that agents should use.",
+      "When a model can’t answer, the app says what happened and what to do next.",
+      "The app tells you when another model would be much faster on your computer."
+    ]
+  },
+  {
+    "version": "0.4.0",
+    "date": "2026-12-25",
+    "items": [
+      "Updates come through the app. It tells you in the sidebar when there is a new version.",
+      "Tools connect again. Most of them only ask you to sign in.",
+      "Models on this computer use the graphics card and answer faster.",
+      "Five new models, and the app picks the best one for your computer.",
+      "Memory: agents remember what you tell them. It stays on this computer.",
+      "Skills have a page of their own. Add yours from a file, or have one made.",
+      "Add files, folders and screenshots to a message, or speak it.",
+      "Delete your data or uninstall the app in Settings, My data."
+    ]
+  }
+]

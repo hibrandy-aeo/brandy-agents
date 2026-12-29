@@ -1,0 +1,49 @@
+name: Share a skill
+description: Give other people a guide for a marketing job
+labels: [skill]
+body:
+  - type: markdown
+    attributes:
+      value: A skill is a short guide that an agent follows. We read and try every skill before we add it. Everyone can read this page, so leave out private data, client names and keys.
+  - type: input
+    id: name
+    attributes:
+      label: Name of the skill
+      placeholder: Subject line check
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When should an agent use it?
+      placeholder: When I want to choose the subject line of a newsletter
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: The steps
+      description: 4 to 9 short steps, in order. Say in one of them what the finished result looks like.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: How did you try it?
+      description: The job you gave it, the AI you used and what came out
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Name to show as the author
+      description: Leave it empty to use your GitHub name
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Before you send it
+      options:
+        - label: It is my own work, and others may use it under the Apache-2.0 license.
+          required: true
+        - label: It never sends, publishes, buys or deletes without asking, and it brings no programs.
+          required: true

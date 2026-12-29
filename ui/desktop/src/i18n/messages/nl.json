@@ -1,0 +1,269 @@
+{
+  "baseChat.failedToLoadSession": {
+    "defaultMessage": "Sessie laden mislukt"
+  },
+  "baseChat.reconnecting": {
+    "defaultMessage": "Verbinding verbroken. Opnieuw verbinden…"
+  },
+  "baseChat.retry": {
+    "defaultMessage": "Opnieuw proberen"
+  },
+  "chat.notification.taskComplete.body": {
+    "defaultMessage": "Klik hier om Brandy Agents weer naar voren te halen."
+  },
+  "chat.notification.taskComplete.title": {
+    "defaultMessage": "Brandy is klaar met de taak."
+  },
+  "chatInput.dictationError": {
+    "defaultMessage": "Fout bij dicteren"
+  },
+  "chatInput.failedToReadImage": {
+    "defaultMessage": "Afbeelding lezen mislukt"
+  },
+  "chatInput.navigationShortcut": {
+    "defaultMessage": "{prefix}↑/{prefix}↓ om door berichten te lopen"
+  },
+  "chatInput.processingDroppedFiles": {
+    "defaultMessage": "Bezig met de gesleepte bestanden..."
+  },
+  "chatInput.recording": {
+    "defaultMessage": "Bezig met opnemen..."
+  },
+  "chatInput.restartingSession": {
+    "defaultMessage": "Sessie wordt opnieuw gestart..."
+  },
+  "chatInput.send": {
+    "defaultMessage": "Verstuur"
+  },
+  "chatInput.transcribing": {
+    "defaultMessage": "Bezig met uitschrijven..."
+  },
+  "chatInput.typeMessage": {
+    "defaultMessage": "Typ een bericht om te versturen"
+  },
+  "chatInput.waitingForCancellation": {
+    "defaultMessage": "Wachten tot het afbreken klaar is"
+  },
+  "chatInput.waitingForImages": {
+    "defaultMessage": "Wachten tot de afbeeldingen zijn opgeslagen..."
+  },
+  "creditsExhaustedNotification.addCredits": {
+    "defaultMessage": "Credits toevoegen"
+  },
+  "creditsExhaustedNotification.insufficientCredits": {
+    "defaultMessage": "Niet genoeg credits"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "Bij een verbinding met een externe backend kunnen alleen afbeeldingen worden bijgevoegd"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "Gestructureerd resultaat is niet opgehaald"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "Gestructureerd resultaat is afgewezen"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Gestructureerd resultaat teruggegeven"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Gestructureerd resultaat teruggeven…"
+  },
+  "markdownContent.failedToOpenLink": {
+    "defaultMessage": "Link openen mislukt"
+  },
+  "markdownContent.noApplicationFound": {
+    "defaultMessage": "Er is geen app om deze link mee te openen."
+  },
+  "mcpAppRenderer.appFallbackTitle": {
+    "defaultMessage": "App"
+  },
+  "mcpAppRenderer.close": {
+    "defaultMessage": "Sluiten"
+  },
+  "mcpAppRenderer.exitFullscreen": {
+    "defaultMessage": "Volledig scherm verlaten"
+  },
+  "mcpAppRenderer.exitFullscreenTitle": {
+    "defaultMessage": "Volledig scherm verlaten (Esc)"
+  },
+  "mcpAppRenderer.failedToInitSandbox": {
+    "defaultMessage": "Sandbox-proxy starten mislukt"
+  },
+  "mcpAppRenderer.failedToLoadResource": {
+    "defaultMessage": "Bron laden mislukt"
+  },
+  "mcpAppRenderer.fullscreen": {
+    "defaultMessage": "Volledig scherm"
+  },
+  "mcpAppRenderer.invalidUrl": {
+    "defaultMessage": "Ongeldige URL"
+  },
+  "mcpAppRenderer.movePipWindow": {
+    "defaultMessage": "Beeld-in-beeldvenster verplaatsen"
+  },
+  "mcpAppRenderer.pictureInPicture": {
+    "defaultMessage": "Beeld in beeld"
+  },
+  "mcpAppRenderer.playingInPip": {
+    "defaultMessage": "Speelt in beeld-in-beeld"
+  },
+  "mcpAppRenderer.resizePipWindow": {
+    "defaultMessage": "Grootte van beeld-in-beeldvenster aanpassen"
+  },
+  "mentionPopover.itemsFound": {
+    "defaultMessage": "{count,plural,one{# resultaat gevonden} other{# resultaten gevonden}}"
+  },
+  "mentionPopover.loadingCommands": {
+    "defaultMessage": "Bezig met laden van commando's..."
+  },
+  "mentionPopover.noCommandsFound": {
+    "defaultMessage": "Geen commando's gevonden voor \"{query}\""
+  },
+  "mentionPopover.noItemsFound": {
+    "defaultMessage": "Niets gevonden voor \"{query}\""
+  },
+  "mentionPopover.scanningFiles": {
+    "defaultMessage": "Bezig met doorzoeken van bestanden..."
+  },
+  "messageCopyLink.copied": {
+    "defaultMessage": "Gekopieerd!"
+  },
+  "messageCopyLink.copy": {
+    "defaultMessage": "Kopiëren"
+  },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "{count,plural,one{# bericht verborgen} other{# berichten verborgen}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "Model gewijzigd: {previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model} (gevraagd)"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "Alles tonen"
+  },
+  "modelAndProviderContext.modelChangedTitle": {
+    "defaultMessage": "Model gewijzigd"
+  },
+  "modelAndProviderContext.selectModel": {
+    "defaultMessage": "Kies een model"
+  },
+  "modelAndProviderContext.switchModelSuccess": {
+    "defaultMessage": "Model gewijzigd -- je gebruikt nu {model} van {provider}"
+  },
+  "modelAndProviderContext.unknownProviderMsg": {
+    "defaultMessage": "Onbekende provider in de configuratie -- kijk je config.yaml na"
+  },
+  "modelAndProviderContext.unknownProviderTitle": {
+    "defaultMessage": "Provider opzoeken"
+  },
+  "standaloneAppView.failedToLoad": {
+    "defaultMessage": "App laden mislukt"
+  },
+  "standaloneAppView.initializing": {
+    "defaultMessage": "App wordt gestart..."
+  },
+  "standaloneAppView.missingParams": {
+    "defaultMessage": "Er ontbreken verplichte parameters"
+  },
+  "subagentSessionNotice.loadLatestProgress": {
+    "defaultMessage": "Laatste stand laden"
+  },
+  "subagentSessionNotice.notice": {
+    "defaultMessage": "Je ziet hier niet live wat de subagent doet."
+  },
+  "toolApprovalButtons.allowOnce": {
+    "defaultMessage": "Eenmalig toestaan"
+  },
+  "toolApprovalButtons.allowedOnce": {
+    "defaultMessage": "Eenmalig toegestaan"
+  },
+  "toolApprovalButtons.alwaysAllow": {
+    "defaultMessage": "Altijd toestaan"
+  },
+  "toolApprovalButtons.alwaysAllowed": {
+    "defaultMessage": "Altijd toegestaan"
+  },
+  "toolApprovalButtons.cancelled": {
+    "defaultMessage": "Afgebroken"
+  },
+  "toolApprovalButtons.denied": {
+    "defaultMessage": "Geweigerd"
+  },
+  "toolApprovalButtons.deniedOnce": {
+    "defaultMessage": "Eenmalig geweigerd"
+  },
+  "toolApprovalButtons.deny": {
+    "defaultMessage": "Weigeren"
+  },
+  "toolApprovalButtons.staleApprovalRequest": {
+    "defaultMessage": "Deze vraag om goedkeuring is niet meer actief."
+  },
+  "toolCallWithResponse.code": {
+    "defaultMessage": "Code"
+  },
+  "toolCallWithResponse.loadingSpinner": {
+    "defaultMessage": "Laad-animatie"
+  },
+  "toolCallWithResponse.logs": {
+    "defaultMessage": "Logboek"
+  },
+  "toolCallWithResponse.output": {
+    "defaultMessage": "Uitvoer"
+  },
+  "toolCallWithResponse.toolDetails": {
+    "defaultMessage": "Details van de tool"
+  },
+  "toolCallWithResponse.toolResultAlt": {
+    "defaultMessage": "Resultaat van de tool"
+  },
+  "toolCallWithResponse.viewSubagentSession": {
+    "defaultMessage": "Sessie van de subagent bekijken"
+  },
+  "userMessage.cancel": {
+    "defaultMessage": "Annuleren"
+  },
+  "userMessage.cancelAriaLabel": {
+    "defaultMessage": "Bewerken annuleren"
+  },
+  "userMessage.editAriaLabel": {
+    "defaultMessage": "Inhoud van het bericht bewerken"
+  },
+  "userMessage.editImagesHeading": {
+    "defaultMessage": "Bijgevoegde afbeeldingen:"
+  },
+  "userMessage.editInPlace": {
+    "defaultMessage": "Hier aanpassen"
+  },
+  "userMessage.editInPlaceAriaLabel": {
+    "defaultMessage": "Bericht hier aanpassen"
+  },
+  "userMessage.editInPlaceDescription": {
+    "defaultMessage": "Hier aanpassen werkt deze sessie bij • Sessie afsplitsen maakt een nieuwe sessie"
+  },
+  "userMessage.editInPlaceTitle": {
+    "defaultMessage": "Het bericht in deze sessie bijwerken"
+  },
+  "userMessage.editMessageAriaLabel": {
+    "defaultMessage": "Bericht bewerken: {preview}"
+  },
+  "userMessage.editPlaceholder": {
+    "defaultMessage": "Pas je bericht aan..."
+  },
+  "userMessage.emptyError": {
+    "defaultMessage": "Een bericht mag niet leeg zijn"
+  },
+  "userMessage.forkSession": {
+    "defaultMessage": "Sessie afsplitsen"
+  },
+  "userMessage.forkSessionAriaLabel": {
+    "defaultMessage": "Sessie afsplitsen met het aangepaste bericht"
+  },
+  "userMessage.forkSessionTitle": {
+    "defaultMessage": "Een nieuwe sessie maken met het aangepaste bericht"
+  },
+  "userMessage.removeImageFromEdit": {
+    "defaultMessage": "Afbeelding uit het bericht halen"
+  }
+}

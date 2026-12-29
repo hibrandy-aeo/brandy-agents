@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "workspaces": [
+    "goose-acp-client",
+    "goose-acp",
+    "desktop",
+    "goose-binary/*"
+  ],
+  "devDependencies": {
+    "@changesets/cli": "^3.0.3"
+  }
+}

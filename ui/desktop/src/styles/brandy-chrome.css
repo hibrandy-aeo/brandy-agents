@@ -1,0 +1,53 @@
+.b-cr-facts {
+  display: grid;
+  gap: 12px;
+}
+.b-cr-facts li {
+  display: flex;
+  gap: 12px;
+  line-height: 1.45;
+}
+.b-cr-facts .b-ic {
+  flex: none;
+  margin-top: 2px;
+  color: var(--b-tlink);
+}
+.b-cr-steps {
+  counter-reset: step;
+}
+.b-cr-steps > li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--b-line);
+  line-height: 1.45;
+  counter-increment: step;
+}
+.b-cr-steps > li::before {
+  content: counter(step);
+  flex: none;
+  width: 14px;
+  color: var(--b-tlink);
+  font: 400 24px/1 var(--font-serif);
+}
+.b-cr-steps > li > div {
+  flex: 1;
+  min-width: 0;
+}
+.b-cr-steps b {
+  font-weight: 600;
+}
+.b-cr-wait {
+  margin-top: 18px;
+  color: var(--b-dim);
+  font-size: 14px;
+}
+.b-cr-wait .b-run-dots {
+  margin: 0 10px 0 0;
+}
+.b-cr-sites {
+  max-height: 180px;
+  overflow: auto;
+}

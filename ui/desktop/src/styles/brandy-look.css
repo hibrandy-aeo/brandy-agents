@@ -1,0 +1,131 @@
+/* The colors, logo and headlines of a brand, with a small post that shows them. */
+@font-face {
+  font-family: Gloock;
+  src: url('../assets/fonts/gloock.woff2') format('woff2');
+  font-display: swap;
+}
+.b-look {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 36px;
+  align-items: start;
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--b-line);
+}
+.b-look-form {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+.b-look-form .b-note {
+  margin-top: 4px;
+}
+.b-look-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.b-color {
+  display: grid;
+  gap: 6px;
+}
+.b-color > span:first-child {
+  font-weight: 600;
+}
+.b-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.b-color input[type='color'] {
+  appearance: none;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--b-strong);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+.b-color input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+.b-color input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+.b-color .b-input {
+  width: 110px;
+  font-variant-numeric: tabular-nums;
+}
+.b-look-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.b-look-logo img {
+  height: 40px;
+  max-width: 150px;
+  padding: 6px 10px;
+  object-fit: contain;
+  border-radius: 8px;
+  /* Half light, half dark: a white logo and a black one both show. */
+  background: #c9c7d1;
+}
+.b-look-post {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  padding: 18px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+}
+.b-look-post svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.b-look-post path {
+  fill: none;
+  stroke-width: 20;
+}
+.b-look-who {
+  position: relative;
+  height: 20px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.b-look-who img {
+  height: 24px;
+  max-width: 110px;
+  object-fit: contain;
+}
+.b-look-post strong {
+  position: relative;
+  margin-top: 44px;
+  font:
+    400 27px/1.04 Gloock,
+    Georgia,
+    serif;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.b-look-post strong.b-sans {
+  font:
+    800 25px/1.02 Figtree,
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+@media (max-width: 860px) {
+  .b-look {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .b-look-post {
+    width: 220px;
+  }
+}

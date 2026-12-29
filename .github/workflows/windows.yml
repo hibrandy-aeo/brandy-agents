@@ -1,0 +1,158 @@
+# Builds the Windows app from this code, tests it, and tries the setup and the Microsoft Store
+# package on a clean Windows. It never publishes anything: the results are under Artifacts.
+# With the tag of a release it takes the files of that release instead of building, and the scripts
+# of the branch or tag it runs on.
+name: Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    # A skill is only text and has its own check.
+    paths-ignore: ['skills/**', '.github/ISSUE_TEMPLATE/**', '*.md']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Tag of a release to pack and try, for example v0.5.5. Empty builds this code.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}-${{ inputs.release }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: ${{ !inputs.release }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Tools
+        run: |
+          npm install --global pnpm@10.30.0 bun@1.5.0
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends gcc-mingw-w64-x86-64
+      - name: Packages
+        run: |
+          (cd ui && pnpm install --frozen-lockfile)
+          (cd brandy/claude-agent && bun install --frozen-lockfile)
+
+      - name: Test the marketing tools
+        working-directory: brandy/marketing-tools
+        run: npm test
+      - name: Test the connection to Claude Code
+        working-directory: brandy/claude-agent
+        run: npm test
+      - name: Test the Gemini and Grok guard
+        run: node --test brandy/plan-agent/test/*.test.js
+      - name: Test the app
+        working-directory: ui/desktop
+        run: |
+          pnpm run build-goose-acp-client
+          pnpm run lint:check
+          pnpm run test:run
+
+      - name: Build
+        run: |
+          node brandy/scripts/get-helpers.mjs "$RUNNER_TEMP/helpers"
+          HELPERS="$RUNNER_TEMP/helpers" bash brandy/scripts/build.sh win32-x64
+          version=$(node -p 'require("./ui/desktop/package.json").version')
+          cd ui/desktop/out
+          zip -qr "$RUNNER_TEMP/Brandy-Agents-$version-windows-x64.zip" "Brandy Agents-win32-x64"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app
+          path: ${{ runner.temp }}/Brandy-Agents-*-windows-x64.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  try:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result != 'failure' && github.event_name != 'pull_request' }}
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      RELEASE: ${{ inputs.release }}
+      # From Partner Center, Product identity. Without them the package is only good for this test.
+      STORE_NAME: ${{ vars.STORE_NAME || 'BrandyAgents.Test' }}
+      STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER || 'CN=Brandy Agents test' }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ !inputs.release }}
+        with:
+          name: app
+          path: files
+      - name: Get the files of the release
+        if: ${{ inputs.release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download $env:RELEASE --dir files --pattern '*-windows-x64.zip' --pattern '*-windows-setup.exe'
+      - name: Unpack
+        run: |
+          New-Item -ItemType Directory app, results | Out-Null
+          tar -xf (Get-Item files/*-windows-x64.zip).FullName -C app
+
+      - name: Make the setup
+        if: ${{ !inputs.release }}
+        run: |
+          npm install --global pnpm@10.30.0
+          pnpm --dir ui install --frozen-lockfile
+          pnpm --dir ui/desktop run make:win32-installer "$PWD/app/Brandy Agents-win32-x64"
+          $version = (Get-Content ui/desktop/package.json | ConvertFrom-Json).version
+          Move-Item ui/desktop/out/make/nsis/win32/x64/*-setup.exe "files/Brandy-Agents-$version-windows-setup.exe"
+      - name: Try the setup
+        run: ./brandy/scripts/try-windows.ps1 setup (Get-Item files/*-windows-setup.exe).FullName results
+
+      - name: Pack for the Microsoft Store
+        if: ${{ !cancelled() }}
+        run: |
+          $sdk = Get-Item "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" |
+            Sort-Object { [version] $_.Directory.Parent.Name } | Select-Object -Last 1 -ExpandProperty Directory
+          $env:MAKEAPPX = "$sdk\makeappx.exe"
+          $env:MAKEPRI = "$sdk\makepri.exe"
+          node brandy/scripts/make-msix.mjs "app/Brandy Agents-win32-x64" files/Brandy-Agents-store.msix
+          "SIGNTOOL=$sdk\signtool.exe" >> $env:GITHUB_ENV
+      - name: Try the Store package
+        if: ${{ !cancelled() }}
+        run: ./brandy/scripts/try-windows.ps1 store (Get-Item files/Brandy-Agents-store.msix).FullName results
+      - name: Microsoft's own check of the package
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          & "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe" test `
+            -appxpackagepath "$PWD\results\test.msix" -reportoutputpath "$PWD\results\certification.xml"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: results
+          path: |
+            results
+            !results/test.msix
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup and Store package
+          path: |
+            files/*-store.msix
+            ${{ !inputs.release && 'files/*-windows-setup.exe' || '' }}
+          compression-level: 0
+          retention-days: 7

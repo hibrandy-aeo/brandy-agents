@@ -1,0 +1,29 @@
+[
+  {
+    "id": "memory",
+    "name": "Memory",
+    "description": "Remembers your brand, preferences and what worked",
+    "enabled": true,
+    "type": "builtin",
+    "env_keys": [],
+    "timeout": 300
+  },
+  {
+    "id": "autovisualiser",
+    "name": "Charts",
+    "description": "Turn numbers into charts inside the chat",
+    "enabled": true,
+    "type": "builtin",
+    "env_keys": [],
+    "timeout": 300
+  },
+  {
+    "id": "computercontroller",
+    "name": "Computer Helper",
+    "description": "Web scraping, scripts and office files",
+    "enabled": false,
+    "type": "builtin",
+    "env_keys": [],
+    "timeout": 300
+  }
+]
