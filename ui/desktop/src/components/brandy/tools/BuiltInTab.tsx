@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { toastError } from '../../../toasts';
 import { errorMessage } from '../../../utils/conversionUtils';
 import { useConfig } from '../../ConfigContext';
@@ -9,6 +9,20 @@ import { CHROME, useChrome } from './chrome';
 import { ChromeSheet } from './ChromeSheet';
 import { DESKTOP, PARTS, SEARCH } from './parts';
 import { WEB_SEARCH_ALLOWED } from './webSearch';
+
+function OwnChrome({ on, onOpen }: { on: boolean; onOpen: () => void }) {
+  const chrome = useChrome();
+  return (
+    <li>
+      <div>
+        <b>Your Chrome</b>
+        <p>Lets agents work on the sites where you are signed in there already.</p>
+      </div>
+      {on && <small>{chrome?.browsers.length ? 'Connected' : 'Waiting for Chrome'}</small>}
+      <Btn onClick={onOpen}>{on ? 'Manage' : 'Connect'}</Btn>
+    </li>
+  );
+}
 
 export function BuiltInTab() {
   const { extensionsList, setExtensionEnabled, upsert } = useConfig();
@@ -41,37 +55,27 @@ export function BuiltInTab() {
           const entry = extensionsList.find(
             (extension) => (extension.configKey ?? nameToKey(extension.name)) === key
           );
-          if (key === CHROME) {
-            const on = !!chrome?.on && !!entry?.enabled;
-            return (
-              <li key={key}>
+          if (!entry) return null;
+          return (
+            <Fragment key={key}>
+              <li>
                 <div>
                   <b>{name}</b>
                   <p>{words}</p>
                 </div>
-                {on && (
-                  <small>{chrome.browsers.length > 0 ? 'Connected' : 'Waiting for Chrome'}</small>
-                )}
-                <Btn onClick={() => setChromeOpen(true)}>{on ? 'Manage' : 'Connect'}</Btn>
+                <Toggle
+                  label={name}
+                  on={entry.enabled}
+                  disabled={busy === key}
+                  onChange={(on) =>
+                    key === DESKTOP && on ? setAsking(true) : void set(key, name, on)
+                  }
+                />
               </li>
-            );
-          }
-          if (!entry) return null;
-          return (
-            <li key={key}>
-              <div>
-                <b>{name}</b>
-                <p>{words}</p>
-              </div>
-              <Toggle
-                label={name}
-                on={entry.enabled}
-                disabled={busy === key}
-                onChange={(on) =>
-                  key === DESKTOP && on ? setAsking(true) : void set(key, name, on)
-                }
-              />
-            </li>
+              {key === CHROME && (
+                <OwnChrome on={!!chrome?.on && entry.enabled} onOpen={() => setChromeOpen(true)} />
+              )}
+            </Fragment>
           );
         })}
       </ul>

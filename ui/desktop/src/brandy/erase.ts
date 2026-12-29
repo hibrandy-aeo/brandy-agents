@@ -88,7 +88,13 @@ const RESULT = 'deleted.json';
 const WINDOW_KEEPS = /^(Singleton.*|lockfile|Crashpad|DevToolsActivePort)$/;
 
 /** `Local State` holds what the sealed sign-ins and keys are opened with. */
-const WINDOW_KINDS: Record<string, DataKind> = { logs: 'jobs', 'Local State': 'keys' };
+const WINDOW_KINDS: Record<string, DataKind> = {
+  logs: 'jobs',
+  'Local State': 'keys',
+  // Where the user is signed in on websites, in the browser beside the chat.
+  'Partitions/browser': 'keys',
+};
+const PARTITIONS = 'Partitions';
 
 const kindOf = (relative: string): DataKind | undefined =>
   RULES.find(([start]) => relative.startsWith(start))?.[1];
@@ -115,13 +121,19 @@ export function measureFolder(dir: string): { size: number; count: number } {
 }
 
 function windowFiles({ data, window }: Places): { name: string; kind: DataKind }[] {
-  let names: string[];
-  try {
-    names = fs.readdirSync(window);
-  } catch {
-    return [];
-  }
-  return names
+  const namesIn = (dir: string) => {
+    try {
+      return fs.readdirSync(dir);
+    } catch {
+      return [];
+    }
+  };
+  return namesIn(window)
+    .flatMap((name) =>
+      name === PARTITIONS
+        ? namesIn(path.join(window, name)).map((part) => `${PARTITIONS}/${part}`)
+        : [name]
+    )
     .filter((name) => !WINDOW_KEEPS.test(name) && path.join(window, name) !== data)
     .map((name) => ({ name, kind: WINDOW_KINDS[name] ?? 'settings' }));
 }
@@ -207,6 +219,7 @@ export function carryOut(places: Places, removeModels: () => string[]): Done | n
   for (const { name, kind } of windowFiles(places)) {
     if (picked.has(kind)) remove(path.join(places.window, name));
   }
+  if (picked.size > 0) pruneEmpty(path.join(places.window, PARTITIONS));
 
   fs.rmSync(path.join(places.data, PLAN), { force: true });
   if (!plan.uninstall && picked.size > 0) {

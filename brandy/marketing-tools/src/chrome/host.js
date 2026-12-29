@@ -59,30 +59,27 @@ const same = (a, b) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
-export function runHost(configDir, origin, { input = process.stdin, output = process.stdout, exit = () => process.exit(0) } = {}) {
-  if (!EXTENSION_IDS.includes(/^chrome-extension:\/\/([a-p]{32})\/?$/.exec(origin)?.[1])) throw new Error('This is not our extension.');
-
+/**
+ * Where agents knock to work in one browser. `ask` gets what they want and says how it went.
+ * They find the way through a small file, once `announce` has said which browser this is.
+ */
+export function openDoor(configDir, record, { ask, onQuit, onReady = () => {}, onClose = () => {} }) {
   const token = randomBytes(32).toString('hex');
-  const name = `brandy-agents-${randomBytes(12).toString('hex')}`;
   const folder = process.platform === 'win32' ? null : mkdtempSync(path.join(tmpdir(), 'brandy-'));
-  const place = folder ? path.join(folder, 'chrome') : `\\\\.\\pipe\\${name}`;
-  const record = path.join(linksDir(configDir), `${process.pid}.json`);
-  const waiting = new Map();
+  const place = folder ? path.join(folder, 'browser') : `\\\\.\\pipe\\brandy-agents-${randomBytes(12).toString('hex')}`;
+  const file = path.join(linksDir(configDir), `${record}.json`);
   const people = new Set();
-  let count = 0;
   let about = null;
-
-  const toChrome = (message) => frames(message).forEach((frame) => output.write(frame));
 
   let closed = false;
   const close = () => {
     if (closed) return;
     closed = true;
-    rmSync(record, { force: true });
+    rmSync(file, { force: true });
     if (folder) rmSync(folder, { recursive: true, force: true });
     for (const socket of people) socket.destroy();
     server.close();
-    exit();
+    onClose();
   };
 
   const server = createServer((socket) => {
@@ -90,18 +87,16 @@ export function runHost(configDir, origin, { input = process.stdin, output = pro
     const late = setTimeout(() => socket.destroy(), KNOCK_MS);
     const send = (value) => !socket.destroyed && socket.write(`${JSON.stringify(value)}\n`);
     const hear = (line) => {
-      const message = JSON.parse(line);
+      const { token: shown, id, action, args } = JSON.parse(line);
       if (!known) {
-        if (!same(message.token, token)) return socket.destroy();
+        if (!same(shown, token)) return socket.destroy();
         known = true;
         clearTimeout(late);
         people.add(socket);
         return send({ welcome: about });
       }
-      if (message.action === 'quit') return close();
-      const id = ++count;
-      waiting.set(id, { send, id: message.id, socket });
-      toChrome({ id, action: message.action, args: message.args });
+      if (action === 'quit') return onQuit?.();
+      void ask(action, args).then((answer) => send({ ...answer, id }));
     };
     const guest = lines(hear, 2000);
     const friend = lines(hear);
@@ -117,35 +112,56 @@ export function runHost(configDir, origin, { input = process.stdin, output = pro
     socket.on('close', () => {
       clearTimeout(late);
       people.delete(socket);
-      for (const [id, item] of waiting) if (item.socket === socket) waiting.delete(id);
     });
   });
+  server.on('error', close);
+  server.listen(place, onReady);
+  return {
+    place,
+    close,
+    announce(facts) {
+      about = { ...facts, pid: process.pid };
+      writeJson(file, { ...about, place, token, at: new Date().toISOString() });
+    },
+  };
+}
 
+export function runHost(configDir, origin, { input = process.stdin, output = process.stdout, exit = () => process.exit(0) } = {}) {
+  if (!EXTENSION_IDS.includes(/^chrome-extension:\/\/([a-p]{32})\/?$/.exec(origin)?.[1])) throw new Error('This is not our extension.');
+
+  const waiting = new Map();
+  let count = 0;
+  const toChrome = (message) => frames(message).forEach((frame) => output.write(frame));
+  const door = openDoor(configDir, process.pid, {
+    ask: (action, args) =>
+      new Promise((resolve) => {
+        const id = ++count;
+        waiting.set(id, resolve);
+        toChrome({ id, action, args });
+      }),
+    onQuit: () => door.close(),
+    onClose: exit,
+    onReady() {
+      input.on('data', (chunk) => {
+        try {
+          read(chunk);
+        } catch {
+          door.close();
+        }
+      });
+      input.on('end', door.close);
+      input.on('error', door.close);
+      output.on('error', door.close);
+    },
+  });
   const read = reader((message) => {
     if (message.hello) {
-      about = { ...message.hello, pid: process.pid };
-      writeJson(record, { ...about, place, token, at: new Date().toISOString() });
+      door.announce(message.hello);
       return toChrome({ welcome: true });
     }
-    const item = waiting.get(message.id);
-    if (!item) return;
+    waiting.get(message.id)?.(message);
     waiting.delete(message.id);
-    item.send({ ...message, id: item.id });
   });
-
-  server.on('error', close);
-  server.listen(place, () => {
-    input.on('data', (chunk) => {
-      try {
-        read(chunk);
-      } catch {
-        close();
-      }
-    });
-    input.on('end', close);
-    input.on('error', close);
-    output.on('error', close);
-  });
-  for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(signal, close);
-  return { close, place };
+  for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(signal, door.close);
+  return { close: door.close, place: door.place };
 }

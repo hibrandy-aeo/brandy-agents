@@ -1,6 +1,9 @@
 // Which tabs agents may touch: the ones they opened, and the ones the person handed over.
 // Every other tab stays unknown to them.
-import { PageSession } from './page-session.js';
+import { PageSession, Told } from './page-session.js';
+
+export const NOT_YOURS =
+  'That tab is not yours. Use open for a new one, or ask the user to hand over theirs: Brandy button in Chrome, then "Let Brandy use this tab".';
 
 const GROUP = { title: 'Brandy', color: 'orange' };
 const FOLLOW_MS = 6000;
@@ -10,6 +13,23 @@ const tabs = new Map();
 const pages = new Map();
 /** Tabs that an agent acts in right now, or did a moment ago. */
 const acting = new Map();
+
+let pageCode;
+const lineTo = (tabId) => ({
+  async attach() {
+    try {
+      await chrome.debugger.attach({ tabId }, '1.3');
+    } catch (error) {
+      const text = String(error?.message ?? error);
+      if (/no tab/i.test(text)) throw new Told('That tab is closed.');
+      if (/already attached/i.test(text)) throw new Told('Another program is working in that tab right now.');
+      throw new Told('Chrome does not let extensions work on this page. Its own pages, the Chrome Web Store and some company pages are closed to them.');
+    }
+  },
+  detach: () => chrome.debugger.detach({ tabId }).catch(() => {}),
+  send: (method, params, sessionId) => chrome.debugger.sendCommand({ tabId, ...(sessionId && { sessionId }) }, method, params),
+  code: async () => (pageCode ??= await (await fetch(chrome.runtime.getURL('src/page.js'))).text()),
+});
 
 const loaded = chrome.storage.session.get('tabs').then(({ tabs: kept = [] }) => {
   for (const [id, tab] of kept) if (!tabs.has(id)) tabs.set(id, tab);
@@ -25,7 +45,7 @@ export async function get(id) {
   return tabs.get(id);
 }
 export function page(id) {
-  if (!pages.has(id)) pages.set(id, new PageSession(id));
+  if (!pages.has(id)) pages.set(id, new PageSession(lineTo(id)));
   return pages.get(id);
 }
 export function note(id, facts) {
@@ -71,6 +91,8 @@ export async function openNext(from, url) {
   await add(tab.id, { session: tabs.get(from)?.session ?? '' });
   acting.get(from)?.opened.push(tab.id);
 }
+
+export const close = (id) => chrome.tabs.remove(id);
 
 export async function release(id) {
   const session = pages.get(id);
@@ -140,7 +162,7 @@ export function listen(onTaken) {
     if (change.groupId !== chrome.tabGroups.TAB_GROUP_ID_NONE || !tabs.has(id)) return;
     await release(id);
   });
-  chrome.debugger.onEvent.addListener((source, method, params) => pages.get(source.tabId)?.onEvent(source, method, params));
+  chrome.debugger.onEvent.addListener((source, method, params) => pages.get(source.tabId)?.onEvent(source.sessionId, method, params));
   chrome.debugger.onDetach.addListener((source, reason) => {
     pages.get(source.tabId)?.reset();
     // The person pressed Cancel on the bar that Chrome shows while an agent works.

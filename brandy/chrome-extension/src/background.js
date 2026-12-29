@@ -1,8 +1,9 @@
 // Keeps the line to the Brandy Agents app open and passes on what it asks for.
-import { ACTIONS } from './actions.js';
+import { actionsOn } from './actions.js';
 import { Told } from './page-session.js';
 import * as tabs from './tabs.js';
 
+const ACTIONS = actionsOn(tabs);
 const APP = 'com.hibrandy.agents';
 const WORKING_MS = 20_000;
 

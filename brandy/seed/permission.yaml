@@ -41,6 +41,7 @@ user:
     - chrome__attach
     - chrome__tabs
     - chrome__close
+    - chrome__sign_in
     - load
     - load_skill
     - enable_tools

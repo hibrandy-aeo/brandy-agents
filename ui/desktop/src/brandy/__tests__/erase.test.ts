@@ -40,6 +40,8 @@ const FILES: Record<string, DataKind | null> = {
   'agent/config/brandy/background.json': 'settings',
   'agent/config/permission.yaml': 'settings',
   'agent/data/model_catalog/list.json': 'settings',
+  'window/Partitions/browser/Network/Cookies': 'keys',
+  'window/Partitions/goose/Preferences': 'settings',
   'window/settings.json': 'settings',
   'window/Local Storage/leveldb/1.log': 'settings',
   'agent/data/models/voice.gguf': 'models',

@@ -7,6 +7,8 @@ import { inLibrary, type LibraryItem } from '../brandy/library/items';
 import { useOpenItem } from '../brandy/library/useOpenItem';
 import { askForSchedule } from '../brandy/space/ask';
 import { useHere } from '../brandy/space/here';
+import { toBrowser } from '../brandy/browser/browser';
+import { toTerminal } from '../brandy/terminal/terminals';
 import { useMade, type MadeKind } from '../brandy/space/made';
 import { showTab, type PanelTab } from '../brandy/space/panel';
 import { useEveryThread } from '../brandy/threads/useThreads';
@@ -64,7 +66,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const workflows = useWorkflows();
   const { agents } = useAgents();
-  const { places } = useHere();
+  const { places, placeId } = useHere();
   const made = useMade();
   const { threads } = useEveryThread();
   const [plugins, setPlugins] = useKept<InstalledPlugin[] | null>('plugins', null);
@@ -107,6 +109,28 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           navigate('/');
         },
       })),
+      {
+        id: 'terminal',
+        label: 'Terminal',
+        kind: 'Action',
+        mark: <Icon name="terminal" />,
+        words: 'command line shell powershell console run',
+        go: () => {
+          navigate('/');
+          void toTerminal(placeId);
+        },
+      },
+      {
+        id: 'browser',
+        label: 'Browser',
+        kind: 'Action',
+        mark: <Icon name="globe" />,
+        words: 'web site page internet tab open sign in',
+        go: () => {
+          navigate('/');
+          void toBrowser();
+        },
+      },
       ...[...WORK_PAGES, ...SETUP_PAGES].map((page) => ({
         id: page.path,
         label: page.label,
@@ -215,6 +239,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     library,
     navigate,
     openItem,
+    placeId,
     places,
     plugins,
     resolvedTheme,

@@ -94,6 +94,23 @@ describe('tools that only some jobs need', () => {
     expect(short(input).at(-1)).toEqual(['threads__schedule_task', 'threads__list_schedules']);
   });
 
+  it('of the browser are one name, and come in together', () => {
+    const own = [...OWN, tool('chrome__open'), tool('chrome__click')];
+    const placed = bringLater(own, [instructions(), user('Hi')]);
+    const said = (placed.input[0].content as Json[])[1].text;
+    expect(said).toContain('chrome__open');
+    expect(said).not.toContain('chrome__click');
+    const asked = bringLater(own, [
+      instructions(),
+      user('Hi'),
+      call('1', 'enable_tools', { tool_names: ['chrome__open'] }),
+      result('1', '{"enabled":["chrome__open"]}'),
+    ]);
+    expect(short(asked.input).flat()).toEqual(
+      expect.arrayContaining(['chrome__open', 'chrome__click'])
+    );
+  });
+
   it('of a service come in where they were turned on, not where they were first mentioned', () => {
     const tools = [...OWN, tool('canva__find')];
     const input = [

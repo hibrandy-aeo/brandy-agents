@@ -6,7 +6,7 @@ import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
 import { clickKind, keyKind, questionKind, signsIn } from '../src/chrome/clicks.js';
-import { frames, lines, reader, runHost } from '../src/chrome/host.js';
+import { frames, lines, reader, openDoor, runHost } from '../src/chrome/host.js';
 import { ChromeLink, links, NOT_CONNECTED } from '../src/chrome/link.js';
 import { EXTENSION_IDS, linksDir, usualConfigDir, writeJson } from '../src/chrome/place.js';
 import { Browser, chromeServer, mainSite, newLines, part, siteOf } from '../src/chrome/server.js';
@@ -156,9 +156,50 @@ test('a record that a crashed browser left behind is skipped and removed', async
   const chrome = await host(dir);
   const old = path.join(linksDir(dir), '1.json');
   writeJson(old, { place: path.join(dir, 'gone'), token: 'x', at: '2999-01-01' });
-  assert.equal((await new ChromeLink(dir).ask('tabs', {})).action, 'tabs');
+  assert.equal((await new ChromeLink(dir).ask('read', { tab: 1 })).action, 'read');
   assert.ok(!existsSync(old));
   chrome.close();
+});
+
+test('new tabs open in Chrome, or in the app when Chrome is paused, and each tab stays where it is', async () => {
+  const dir = folder();
+  const got = [];
+  const answer = (where, tab) => async (action, args) => {
+    got.push([where, action, args.tab]);
+    return { result: action === 'tabs' ? [{ tab, url: '', title: '' }] : { tab: args.tab ?? tab, opened: [] } };
+  };
+  const chrome = openDoor(dir, 'chrome', { ask: answer('chrome', 900) });
+  const own = openDoor(dir, 'app', { ask: answer('app', 1) });
+  own.announce({ browser: 'Brandy Agents', own: true });
+  const link = new ChromeLink(dir);
+  assert.equal((await link.ask('open', { session: 's' })).own, true);
+
+  chrome.announce({ browser: 'Google Chrome' });
+  assert.deepEqual(await link.ask('open', { session: 's' }), { tab: 900, opened: [], own: false });
+  assert.equal((await link.ask('read', { session: 's', tab: 1 })).own, true);
+  assert.deepEqual((await link.ask('tabs', { session: 's' })).map((item) => [item.tab, item.own]).sort(), [[1, true], [900, false]]);
+  // Another program does not know the tabs yet, and has to look for them.
+  assert.equal((await new ChromeLink(dir).ask('read', { session: 's', tab: 1 })).own, true);
+
+  chrome.announce({ browser: 'Google Chrome', paused: true });
+  assert.equal((await link.ask('open', { session: 's' })).own, true);
+  chrome.close();
+  own.close();
+});
+
+test('a site that the user signs in to inside the app opens there, also with Chrome connected', async () => {
+  const dir = folder();
+  const chrome = openDoor(dir, 'chrome', { ask: async () => ({ result: { tab: 900, opened: [] } }) });
+  const own = openDoor(dir, 'app', {
+    ask: async (action, { url }) => ({ result: action === 'knows' ? url === 'https://desk.example/' : { tab: 1, opened: [] } }),
+  });
+  chrome.announce({ browser: 'Google Chrome' });
+  own.announce({ browser: 'Brandy Agents', own: true });
+  const link = new ChromeLink(dir);
+  assert.equal((await link.ask('open', { session: 's', url: 'https://desk.example/' })).own, true);
+  assert.equal((await link.ask('open', { session: 's', url: 'https://other.example/' })).own, false);
+  chrome.close();
+  own.close();
 });
 
 const PAGE = { tab: 7, url: 'https://www.example.com/feed', title: 'Feed', text: '[e1 button: Post]\nHello', notes: [], opened: [] };
@@ -325,7 +366,7 @@ test('under Claude Code each thread keeps its own tabs', async () => {
 
 test('every tool has an action and says what it needs', () => {
   const server = chromeServer(folder(), browser().browser);
-  assert.deepEqual(server.tools.map((tool) => tool.name), ['open', 'read', 'click', 'type', 'press', 'scroll', 'look', 'attach', 'tabs', 'close']);
+  assert.deepEqual(server.tools.map((tool) => tool.name), ['open', 'read', 'click', 'type', 'press', 'scroll', 'look', 'attach', 'sign_in', 'tabs', 'close']);
   for (const tool of server.tools) assert.ok(tool.description && tool.inputSchema.type === 'object' && typeof tool.run === 'function');
   const manifest = JSON.parse(readFileSync(new URL('../../chrome-extension/manifest.json', import.meta.url), 'utf8'));
   assert.deepEqual(manifest.permissions, ['activeTab', 'alarms', 'debugger', 'nativeMessaging', 'storage', 'tabGroups']);

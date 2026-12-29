@@ -4,8 +4,7 @@ type ProxySession = Pick<Session, 'setProxy'>;
 type ProxyEnvironment = Record<string, string | undefined>;
 
 export async function configureProxy(
-  defaultSession: ProxySession,
-  rendererSession: ProxySession,
+  sessions: ProxySession[],
   environment: ProxyEnvironment = process.env
 ): Promise<void> {
   const httpsProxy = environment.HTTPS_PROXY || environment.https_proxy;
@@ -22,6 +21,6 @@ export async function configureProxy(
     proxyBypassRules: environment.NO_PROXY || environment.no_proxy || '',
   };
 
-  await Promise.all([defaultSession.setProxy(proxyConfig), rendererSession.setProxy(proxyConfig)]);
+  await Promise.all(sessions.map((session) => session.setProxy(proxyConfig)));
   console.log('[Main] Proxy configured successfully');
 }

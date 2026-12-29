@@ -36,26 +36,26 @@ it('has plain words for a step that the engine could not read', () => {
   expect(toolLine('error').ask).toBe('finish this step');
 });
 
-describe('what an agent does in Chrome', () => {
-  it('reads as a sentence and does not call Chrome a connected tool', () => {
+describe('what an agent does in a browser', () => {
+  it('reads as a sentence and does not call the browser a connected tool', () => {
     expect(toolLine('chrome__open', { url: 'https://www.linkedin.com/feed' })).toEqual({
       icon: 'globe',
-      ask: 'open linkedin.com/feed in Chrome',
-      did: 'Opened linkedin.com/feed in Chrome',
+      ask: 'open linkedin.com/feed in the browser',
+      did: 'Opened linkedin.com/feed in the browser',
     });
     expect(toolLine('chrome__type', { tab: 1, ref: 'e4', text: 'New blend' }).did).toBe(
-      'Typed “New blend” in Chrome'
+      'Typed “New blend” in the browser'
     );
     expect(toolLine('chrome__attach', { file: 'pictures/tea.png' }).did).toBe(
-      'Added tea.png to the page in Chrome'
+      'Added tea.png to the page'
     );
   });
 
   it('is listed with the optional parts of the app', () => {
-    const chrome = { type: 'stdio', name: 'Chrome', cmd: 'brandy-tools', enabled: true };
+    const chrome = { type: 'stdio', name: 'chrome', cmd: 'brandy-tools', enabled: true };
     const [part] = jobTools([chrome as FixedExtensionEntry], [], () => false);
-    expect(part).toMatchObject({ key: 'chrome', name: 'Chrome', on: false });
-    expect(part.words).toContain('own tabs');
+    expect(part).toMatchObject({ key: 'chrome', name: 'Browser', on: false });
+    expect(part.words).toContain('tabs of their own');
   });
 });
 

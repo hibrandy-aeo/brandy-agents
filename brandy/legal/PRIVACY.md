@@ -10,7 +10,8 @@ Text leaves your computer when you use something that is online: an AI service y
 
 - **Chats, threads, schedules, settings, brand notes and memory** are in the app's own data folder. To see it, go to Settings, Advanced, "Open the folder".
 - **Files the agents make** are in the folder "Brandy Agents" in your user folder, unless you pick another one.
-- **Saved logins, the ChatGPT sign-in and the sign-in of your Brandy account** are encrypted with the protection that Windows gives each user, so only your Windows account on this computer can open them. The AI never sees a saved password.
+- **Saved logins, the ChatGPT sign-in and the sign-in of your Brandy account** are encrypted with the protection that Windows gives each user, so only your Windows account on this computer can open them. The AI never sees a saved password. In the browser of the app, a saved login is filled in by the app itself, only on the website you saved it for. An agent has to ask you before it uses one there for the first time.
+- **The browser beside your chat** keeps what websites store there, such as cookies and sign-ins, in the app's own data folder, apart from Chrome and your other browsers. Cookies are encrypted with the protection of Windows too. It keeps no list of the pages you visited. "Clear browser data" in its menu deletes it.
 - **Keys and the sign-ins of your tools** are encrypted the same way when you quit the app. While it runs, and after a crash until the next normal quit, they are in a plain file in the data folder that only your Windows account can open, because the engine reads them from there. So don't share that folder. Programs from Google, xAI and Anthropic keep their own sign-ins in their own way.
 - **The app lock** uses Windows Hello. Windows tells the app only yes or no. Your PIN, face or fingerprint never reaches it.
 - **Logs** of errors stay on your computer. We see them only if you send them to us.
@@ -27,7 +28,8 @@ Text leaves your computer when you use something that is online: an AI service y
 | You connect a Grok plan | You sign in with your own account on xAI's page, through Grok Build, a program from xAI. The app downloads that program from npm. Grok Build keeps the sign-in in the app's data folder, and the app does not read it. The app turns off the program's usage reports | xAI, under its own terms and privacy policy |
 | An agent searches the web | The search words, and if used the period and the website | OpenAI, Anthropic, Google or xAI if you use their plan. With other models: You.com, only after you turned web search on, or a search tool you connected. For You.com its [terms](https://you.com/terms) and [rules of use](https://you.com/aup) count |
 | An agent opens a website | What every visit sends: the address of the page and your IP address | That website |
-| An agent works in your Chrome | What it reads there becomes part of the chat, see the first line. The extension itself talks only to the app on this computer | The websites, and your AI service |
+| You open a website in the browser beside your chat | What every visit sends: the address of the page and your IP address. What you type in the address bar that is not an address goes to Google as a search | That website, or Google |
+| An agent works in that browser, or in your Chrome | What it reads there becomes part of the chat, see the first line. It works in tabs of its own and sees one of yours only when you share it. It asks before it works on a new site. The Chrome extension itself talks only to the app on this computer | The websites, and your AI service |
 | You let agents control the desktop | Screenshots become part of the chat, see the first line | Your AI service |
 | You connect a tool | What the agent reads and writes there | That tool |
 | You speak instead of type | Your recording | The speech service you chose, or nobody with a speech model on this computer |

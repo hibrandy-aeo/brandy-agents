@@ -70,7 +70,9 @@ export class CloudRelay {
   private async chat(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const signal = whileListening(res);
     const session = String(req.headers['agent-session-id'] ?? '');
-    const body = leaner(await this.otherSkills.leaveOut((await read(req)).toString('utf8')));
+    const body = leaner(await this.otherSkills.leaveOut((await read(req)).toString('utf8')), {
+      browserLater: true,
+    });
     const send = () =>
       this.account.send('/v1/chat/completions', {
         method: 'POST',

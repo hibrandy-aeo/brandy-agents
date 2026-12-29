@@ -1,4 +1,4 @@
-// The agents' end of the line to Chrome.
+// The agents' end of the line to the browsers: the user's Chrome, and the one inside the app.
 import { spawn } from 'node:child_process';
 import { readdirSync, rmSync } from 'node:fs';
 import { connect } from 'node:net';
@@ -9,9 +9,11 @@ import { chromeDir, linksDir, readJson, writeJson } from './place.js';
 const ANSWER_MS = 75_000;
 const KNOCK_MS = 3000;
 const START_MS = 15_000;
+/** The user may be asked first. */
+const SIGN_IN_MS = 17 * 60_000;
 
 export const NOT_CONNECTED =
-  'Chrome is not connected. Ask the user to open Chrome. If that does not help, they can press Connect next to Chrome in Brandy Agents: Tools, then On this computer.';
+  'No browser is there to work in. Ask the user to close Brandy Agents and open it again.';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -43,7 +45,7 @@ function knock({ place, token }) {
           const id = ++count;
           const timer = setTimeout(() => {
             waiting.delete(id);
-            fail(new Error('Chrome did not answer in time. Read the page again to see where it is.'));
+            fail(new Error('The browser did not answer in time. Read the page again to see where it is.'));
           }, wait);
           waiting.set(id, { done, fail, timer });
           socket.write(`${JSON.stringify({ id, action, args })}\n`);
@@ -76,7 +78,7 @@ function knock({ place, token }) {
       reject(new Error('Closed.'));
       for (const { fail, timer } of waiting.values()) {
         clearTimeout(timer);
-        fail(new Error('The connection to Chrome closed.'));
+        fail(new Error('The connection to the browser closed.'));
       }
     });
   });
@@ -89,50 +91,89 @@ const START = {
 
 export class ChromeLink {
   #configDir;
-  #line = null;
+  /** The open lines, by the file that led there. */
+  #lines = new Map();
+  /** Which line a tab is on. */
+  #tabs = new Map();
   #started = false;
 
   constructor(configDir) {
     this.#configDir = configDir;
   }
 
-  async #find() {
-    if (this.#line?.open) return this.#line;
+  async #all() {
+    const found = [];
     for (const link of links(this.#configDir)) {
       try {
-        this.#line = await knock(link);
-        writeJson(path.join(chromeDir(this.#configDir), 'last.json'), { browser: link.browser });
-        return this.#line;
+        if (!this.#lines.get(link.file)?.open) {
+          this.#lines.set(link.file, await knock(link));
+          if (!link.own) writeJson(path.join(chromeDir(this.#configDir), 'last.json'), { browser: link.browser });
+        }
+        found.push(Object.assign(this.#lines.get(link.file), { own: !!link.own, paused: !!link.paused }));
       } catch {
         // Left behind by a browser that crashed.
         rmSync(link.file, { force: true });
       }
     }
-    return null;
+    return found;
   }
 
   /** Chrome was connected before and is closed now, so opening it is enough. */
   async #start() {
     const [program, args] = START[process.platform] ?? [];
     const last = readJson(path.join(chromeDir(this.#configDir), 'last.json'));
-    if (this.#started || !program || last?.browser !== 'Google Chrome') return null;
+    const isOn = readJson(path.join(chromeDir(this.#configDir), 'state.json'))?.on;
+    if (this.#started || !program || !isOn || last?.browser !== 'Google Chrome') return null;
     this.#started = true;
     spawn(program, args, { detached: true, stdio: 'ignore', windowsHide: true }).on('error', () => {}).unref();
     for (const until = Date.now() + START_MS; Date.now() < until; ) {
       await sleep(400);
-      const line = await this.#find();
+      const line = (await this.#all()).find(({ own }) => !own);
       if (line) return line;
     }
     return null;
   }
 
+  /**
+   * A new tab opens in Chrome, where the user is signed in, unless they paused it there. Sites that
+   * they sign in to inside the app open there.
+   */
+  async #forNew(lines, url) {
+    const inside = lines.find((line) => line.own);
+    if (url && (await inside?.ask('knows', { url }).catch(() => false)) === true) return inside;
+    const chrome = lines.find(({ own }) => !own) ?? (await this.#start());
+    return chrome?.paused ? (inside ?? chrome) : (chrome ?? inside);
+  }
+
+  async #withTab(lines, tab, session) {
+    const known = this.#tabs.get(tab);
+    if (known?.open) return known;
+    if (lines.length < 2) return lines[0];
+    for (const line of lines) {
+      if ((await line.ask('tabs', { session }).catch(() => [])).some((item) => item.tab === tab)) return line;
+    }
+    return lines[0];
+  }
+
   async ask(action, args) {
-    const line = (await this.#find()) ?? (action === 'open' ? await this.#start() : null);
+    const lines = await this.#all();
+    if (action === 'tabs') {
+      const lists = await Promise.all(lines.map(async (line) => (await line.ask(action, args)).map((item) => this.#note(line, item))));
+      return lists.flat();
+    }
+    const line = args.tab === undefined ? await this.#forNew(lines, args.url) : await this.#withTab(lines, args.tab, args.session);
     if (!line) throw new Error(NOT_CONNECTED);
-    return line.ask(action, args);
+    if (action !== 'sign_in') return this.#note(line, await line.ask(action, args));
+    if (!line.own) throw new Error('Saved logins work only in the Browser tab of the side panel. In Chrome the user signs in: ask them to do it in that tab.');
+    return this.#note(line, await line.ask(action, args, SIGN_IN_MS));
+  }
+
+  #note(line, result) {
+    for (const tab of [result?.tab, ...(result?.opened ?? [])]) if (tab !== undefined) this.#tabs.set(tab, line);
+    return result?.tab === undefined ? result : { ...result, own: line.own };
   }
 
   close() {
-    this.#line?.close();
+    for (const line of this.#lines.values()) line.close();
   }
 }

@@ -19,6 +19,9 @@ function turnedOnBy({ type, output }: Json): string[] {
   return (JSON.parse(String(output)) as { enabled: string[] }).enabled;
 }
 
+/** One name brings all of the browser, so the others need no room in every chat. */
+const worthNaming = (tool: string) => !tool.startsWith('chrome__') || tool === 'chrome__open';
+
 /** What the instructions of all agents say about a tool in passing doesn't count. */
 const namesOneOf = (item: Json, text: string, tools: string[]) =>
   tools.some((tool) => text.includes(isInstructions(item) ? `\`${tool}\`` : tool));
@@ -75,7 +78,7 @@ export function bringLater(tools: Json[], input: Json[]): Placed {
       later.add(name);
       arrived.push(name);
     }
-    const said = withNames(item, rare);
+    const said = withNames(item, rare.filter(worthNaming));
     if (arrived.length === 0 || isBetweenSteps(item, input[at + 1])) return [said];
     const now = arrived.splice(0).map((name) => byName.get(name)!);
     return [said, { type: 'additional_tools', role: 'developer', tools: now }];

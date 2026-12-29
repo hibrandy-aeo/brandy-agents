@@ -17,7 +17,7 @@ export const OWN_TOOLS = [
   ),
   ...named('search', 'search_web search_news'),
   ...named('memory', 'remember forget recall'),
-  ...named('chrome', 'open read click type press scroll look attach tabs close'),
+  ...named('chrome', 'open read click type press scroll look attach tabs close sign_in'),
 ];
 
 /** Of these, only some jobs need one. What stands together is used together. */
@@ -27,5 +27,5 @@ export const RARE_TOOLS: string[][] = [
     'page_seo_check site_crawl ai_readiness_check ghost_url_check search_console_opportunities ads_waste_check find_public_contacts check_post campaign_links save_skill save_agent make_post_images make_video make_design brand_look write_to_thread'
   ).map((tool) => [tool]),
   named('threads', 'schedule_task list_schedules change_schedule delete_schedule'),
-  named('chrome', 'open read click type press scroll look attach tabs close'),
+  named('chrome', 'open read click type press scroll look attach tabs close sign_in'),
 ];

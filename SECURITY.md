@@ -13,6 +13,7 @@ Only the newest version gets fixes.
 - A way around the guardrails: something is sent, published, bought, deleted or run without the OK it needs.
 - A page, file or message that makes an agent do something the user did not ask for.
 - An agent that can read keys or sign-ins, or change its own rules.
+- A saved login that an agent can read, or that is filled in on a site it was not saved for.
 - One brand or chat that can see the browser tabs of another.
 - An update or add-on that is installed without its check.
 

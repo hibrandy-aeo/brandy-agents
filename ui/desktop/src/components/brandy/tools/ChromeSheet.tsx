@@ -4,8 +4,9 @@ import { toastError } from '../../../toasts';
 import { errorMessage } from '../../../utils/conversionUtils';
 import { useConfig } from '../../ConfigContext';
 import { nameToKey } from '../../settings/extensions/utils';
-import { Btn, Confirm, Icon, Sheet, Toggle } from '../ui';
-import { changeChrome, CHROME, CHROME_TOOLS, useChrome } from './chrome';
+import { Btn, Confirm, Icon, Sheet } from '../ui';
+import { AgentSites } from './AgentSites';
+import { changeChrome, CHROME, useChrome } from './chrome';
 
 const EXTENSIONS_PAGE = 'chrome://extensions';
 
@@ -144,10 +145,6 @@ function Connected({
   onStop: () => void;
   onClose: () => void;
 }) {
-  const change = (what: () => Promise<void>) =>
-    void changeChrome(what).catch((e) =>
-      toastError({ title: 'Could not change this', msg: errorMessage(e, 'Try again.') })
-    );
   const paused = state.browsers.every((browser) => browser.paused);
   const names = [...new Set(state.browsers.map((browser) => browser.name))].join(' and ');
   return (
@@ -157,39 +154,7 @@ function Connected({
           ? 'To let agents work there again, press the Brandy button under the puzzle icon, then “Go on”.'
           : `Agents can work in ${names} from the next chat on. It shows a bar at the top while they do. To stop them, or to hand over one of your tabs, press the Brandy button under the puzzle icon there.`}
       </Heading>
-      <ul className="b-setrows">
-        <li>
-          <div>
-            <b>Ask before a new site</b>
-            <p>Sending, publishing, buying and deleting follow your guardrails either way.</p>
-          </div>
-          <Toggle
-            label="Ask before a new site"
-            on={state.askFirst}
-            onChange={(on) => change(() => api().askFirst(on))}
-          />
-        </li>
-      </ul>
-      {state.askFirst && state.sites.length > 0 && (
-        <>
-          <h3 className="b-h3">Sites you allowed</h3>
-          <ul className="b-words b-cr-sites">
-            {state.sites.map((site) => (
-              <li key={site}>
-                {site}
-                <button
-                  type="button"
-                  aria-label={`Ask again for ${site}`}
-                  title="Ask again"
-                  onClick={() => change(() => api().forgetSite(site))}
-                >
-                  <Icon name="x" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <AgentSites />
       <div className="b-act b-end">
         <Btn onClick={onStop}>Disconnect</Btn>
         <Btn look="ink" data-first onClick={onClose}>
@@ -203,7 +168,7 @@ function Connected({
 /** Lets agents work in the user's Chrome. It shows by itself when the extension answers. */
 export function ChromeSheet({ onClose }: { onClose: () => void }) {
   const state = useChrome();
-  const { extensionsList, addExtension, removeExtension } = useConfig();
+  const { extensionsList, setExtensionEnabled } = useConfig();
   const [busy, setBusy] = useState(false);
   const [stopping, setStopping] = useState(false);
   const tools = extensionsList.find((entry) => nameToKey(entry.name) === CHROME);
@@ -212,7 +177,7 @@ export function ChromeSheet({ onClose }: { onClose: () => void }) {
     setBusy(true);
     try {
       await changeChrome(() => api().connect());
-      await addExtension(CHROME_TOOLS.name, CHROME_TOOLS, true);
+      if (!tools?.enabled) await setExtensionEnabled(CHROME, true);
     } catch (e) {
       toastError({ title: 'Could not connect Chrome', msg: errorMessage(e, 'Try again.') });
     } finally {
@@ -222,7 +187,6 @@ export function ChromeSheet({ onClose }: { onClose: () => void }) {
 
   const disconnect = async () => {
     try {
-      if (tools) await removeExtension(tools.name);
       await changeChrome(() => api().disconnect());
       onClose();
     } catch (e) {
@@ -235,7 +199,7 @@ export function ChromeSheet({ onClose }: { onClose: () => void }) {
     return (
       <Confirm
         title="Disconnect Chrome?"
-        text="Agents can no longer work in it, and the list of sites you allowed is deleted. You can remove the Brandy button on Chrome’s Extensions page."
+        text="Agents then use the Browser tab beside your chat. You can remove the Brandy button on Chrome’s Extensions page."
         action="Disconnect"
         dismiss="Keep it"
         onConfirm={() => void disconnect()}

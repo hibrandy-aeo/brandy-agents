@@ -14,8 +14,9 @@ export const PARTS: { key: string; name: string; words: string }[] = [
   },
   {
     key: CHROME,
-    name: 'Chrome',
-    words: 'Agents work in your Chrome in their own tabs, on the sites where you are signed in.',
+    name: 'Browser',
+    words:
+      'Agents open and use websites in tabs of their own: in the Browser tab beside your chat, or in your Chrome when it is connected.',
   },
   {
     key: DESKTOP,

@@ -103,6 +103,43 @@ describe('connected services', () => {
   });
 });
 
+describe('the browser', () => {
+  const tool = (name: string) => ({ type: 'function', function: { name, parameters: {} } });
+  const request = (known: string, ...messages: object[]) =>
+    JSON.stringify({
+      messages: [
+        {
+          role: 'system',
+          content: `MCP tools available to enable: ${known}. Call enable_tools with exact tool_names.`,
+        },
+        { role: 'user', content: 'Write a post' },
+        ...messages,
+      ],
+      tools: ['chrome__open', 'chrome__click', 'enable_tools', 'write'].map(tool),
+    });
+  const sent = (text: string, browserLater = true) => {
+    const { messages, tools: all } = JSON.parse(leaner(text, { browserLater }));
+    const names = all.map((one: { function: { name: string } }) => one.function.name);
+    return { names, told: messages[0].content as string };
+  };
+
+  it('is one name until a job turns it on', () => {
+    const { names, told } = sent(request(''));
+    expect(names).toEqual(['enable_tools', 'write']);
+    expect(told).toContain('to enable: chrome__open. Call enable_tools');
+  });
+
+  it('comes with all its tools then, and what was said before stays the same', () => {
+    const used = request('', { role: 'tool', content: '{"enabled":["chrome__open"]}' });
+    expect(sent(used).names).toEqual(['chrome__open', 'chrome__click', 'enable_tools', 'write']);
+    expect(sent(used).told).toBe(sent(request('')).told);
+  });
+
+  it('is left alone where the tools are put in place later', () => {
+    expect(sent(request(''), false).names).toContain('chrome__click');
+  });
+});
+
 describe('the tools', () => {
   it('take half the room', () => {
     const size = JSON.stringify(Object.values(tools)).length;

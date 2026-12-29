@@ -86,7 +86,7 @@ export const SETTINGS_GROUPS: SettingsSection[][] = [
       label: 'Capabilities',
       icon: 'tools',
       words:
-        'web search chrome browser desktop control files teamwork charts small apps tools commands turn on off',
+        'web search chrome browser websites desktop control files teamwork charts small apps tools commands turn on off',
     },
     {
       id: 'guardrails',

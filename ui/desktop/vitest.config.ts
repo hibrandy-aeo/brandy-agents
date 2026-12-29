@@ -10,6 +10,7 @@ const cfg = {
       '@': resolve(__dirname, './src'),
     },
   },
+  server: { fs: { allow: [resolve(__dirname, '../..')] } },
   test: {
     globals: true,
     environment: 'jsdom',

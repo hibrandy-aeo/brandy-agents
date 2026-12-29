@@ -45,7 +45,10 @@ The app itself is free, and you can start without an account. Steps that need ex
 - **Attach anything.** Files, whole folders, screenshots or your voice. Give a picture and say "make it like this".
 - **Memory.** Agents remember what you tell them. It stays on your computer, and you can read, change or turn it off.
 - **Schedules.** Let a report or a check run every week. The app has to run for that, and it can do so in the background.
-- **Work in Chrome.** Agents use tabs of their own while you keep yours. The extension is not in the Chrome Web Store yet, so you add it by hand. The app shows you how.
+- **A browser beside your chat.** Open websites in the side panel and stay signed in there. Agents can work in it too, in tabs of their own while you watch, and they ask before each new site.
+- **Saved logins.** Save a login once and the app fills it in, only on the site it was saved for. An agent asks before it signs in with one, and the AI never sees the password.
+- **A terminal beside your chat.** It opens in the folder of your brand or project. Agents don't see it unless you press "Ask about this".
+- **Work in Chrome.** Agents can also work in your own Chrome. They use tabs of their own while you keep yours. The extension is not in the Chrome Web Store yet, so you add it by hand. The app shows you how.
 - **More than 200 tools to connect,** plus any MCP server.
 - **App lock.** Lock the app with Windows Hello, and keep logins encrypted by Windows.
 - **Free marketing checks.** Page and site checks, AI readiness, dead links that AI assistants invent, wasted ad spend and more. They run on your computer.

@@ -154,7 +154,7 @@
     const name = cut(nameOf(el), role === 'link' || role === 'button' ? 160 : 100);
     const head = `e${numberOf(el)} ${role}`;
     if (role === 'text box') {
-      if (isSecret(el)) return `[${head}: ${name} (private, the user fills this in)]`;
+      if (isSecret(el)) return `[${head}: ${name} (private: use sign_in, or the user fills this in)]`;
       const value = valueOf(el);
       return `[${head}: ${name || 'no name'}${value ? ` = "${value}"` : ''}${stateOf(el, role)}]`;
     }

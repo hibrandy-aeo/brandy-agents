@@ -87,7 +87,9 @@ export class OnlineServices {
     const signal = whileListening(res);
     const sent = await read(req);
     const isJson = req.headers['content-type']?.includes('json');
-    const body = isJson ? leaner(await this.otherSkills.leaveOut(sent.toString('utf8'))) : sent;
+    const body = isJson
+      ? leaner(await this.otherSkills.leaveOut(sent.toString('utf8')), { browserLater: true })
+      : sent;
     const send = (what: typeof body) =>
       this.fetchUrl(this.addressOf(SERVICES[name]).replace(/\/+$/, '') + rest, {
         method: req.method,

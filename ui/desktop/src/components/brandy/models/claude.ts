@@ -4,7 +4,7 @@ import { worksByItself } from '../../../acp/notes';
 import type { ProviderDetails } from '../../../types/providers';
 import { live } from '../live';
 import { CLAUDE_CODE } from './claudeCode';
-import { rememberLabels } from './labels';
+import { rememberLabels } from './labelStore';
 import type { Pick } from './modelList';
 import { useKept } from '../kept';
 

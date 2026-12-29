@@ -13,6 +13,7 @@ import { cn } from '../utils';
 import { CodeView } from './brandy/code/CodeView';
 import { FileLink } from './brandy/space/FileLink';
 import { linkedPath } from './brandy/space/fileLinks';
+import { oneCommand, RunInTerminal } from './brandy/terminal/RunInTerminal';
 
 const i18n = defineMessages({
   failedToOpenLink: {
@@ -141,8 +142,14 @@ const MarkdownCode = memo(
     // a trailing newline, which inline code spans can never contain.
     const isBlockLevelCode = !inline && codeContent.endsWith('\n');
 
+    const command = isBlockLevelCode && match && oneCommand(codeContent, match[1]);
+
     return isBlockLevelCode ? (
-      <CodeView code={codeContent.replace(/\n$/, '')} language={match ? match[1] : 'text'} />
+      <CodeView
+        code={codeContent.replace(/\n$/, '')}
+        language={match ? match[1] : 'text'}
+        actions={command && <RunInTerminal command={command} />}
+      />
     ) : (
       <code
         ref={ref}

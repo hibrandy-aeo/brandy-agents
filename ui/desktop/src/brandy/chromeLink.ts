@@ -38,6 +38,8 @@ interface Link {
   pid: number;
   place: string;
   token: string;
+  /** The browser of the app itself, which agents reach in the same way. */
+  own?: boolean;
 }
 interface Sites {
   askFirst?: boolean;
@@ -145,7 +147,7 @@ export class ChromeLink {
       .readdirSync(dir)
       .filter((name) => name.endsWith('.json'))
       .map((name) => readJson<Link>(path.join(dir, name)))
-      .filter((link): link is Link => !!link?.place && runs(link.pid));
+      .filter((link): link is Link => !!link?.place && !link.own && runs(link.pid));
     // After a power cut the files are still there, and other programs can have the same numbers.
     for (const link of links) {
       if (!this.answered.has(link.place) && (await talk(link))) this.answered.add(link.place);
@@ -244,10 +246,13 @@ export class ChromeLink {
     await Promise.all(links.map((link) => talk(link, 'quit')));
   }
 
-  /** The folder stays, because Chrome complains at each start when its extension is gone. */
+  /**
+   * The folder stays, because Chrome complains at each start when its extension is gone. The list of
+   * sites stays too, because it also counts for the browser of the app.
+   */
   async disconnect(): Promise<void> {
     await this.release();
-    fs.rmSync(this.dir, { recursive: true, force: true });
+    for (const name of ['state', 'last', 'host']) fs.rmSync(this.file(name), { force: true });
   }
 
   askFirst(on: boolean): void {

@@ -1,8 +1,11 @@
 import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import type { Ask, GuardLogEntry } from './api';
 
 const LOG_LINES = 200;
+const ASK_MS = 15 * 60_000;
 const LOG_LIMIT = 2 * 1024 * 1024;
 
 /** Actions held by the guard: it leaves a file per question and waits for an answer file. */
@@ -46,13 +49,44 @@ export class Asks {
     const asks = this.list();
     const asked = asks.find((ask) => ask.id === id);
     if (!asked) return;
-    // A yes to a site counts for every agent, so agents that ask about the same one get the same answer.
+    // A yes to a site or a login counts for every agent, so agents that ask about the same one get the same answer.
     const answered = asks.filter(
       (ask) =>
         ask === asked ||
-        (asked.kind === 'site' && ask.kind === 'site' && ask.input.site === asked.input.site)
+        (asked.kind === 'site' && ask.kind === 'site' && ask.input.site === asked.input.site) ||
+        (asked.kind === 'login' &&
+          ask.kind === 'login' &&
+          ask.input.site === asked.input.site &&
+          ask.input.login === asked.input.login)
     );
     this.settle(answered, allow);
+  }
+
+  /** Asks for the app itself, the same way as the guard does. No answer counts as no. */
+  async ask(ask: Omit<Ask, 'id' | 'at' | 'until'>, wait = ASK_MS): Promise<'yes' | 'no' | 'late'> {
+    const id = randomUUID();
+    const until = Date.now() + wait;
+    const file = path.join(this.dir, `${id}.json`);
+    const answer = path.join(this.dir, `${id}.answer`);
+    fs.mkdirSync(this.dir, { recursive: true });
+    fs.writeFileSync(
+      `${file}.tmp`,
+      JSON.stringify({ ...ask, id, at: new Date().toISOString(), until })
+    );
+    fs.renameSync(`${file}.tmp`, file);
+    try {
+      while (Date.now() < until) {
+        await sleep(250);
+        if (fs.existsSync(answer)) {
+          const said = fs.readFileSync(answer, 'utf8').trim();
+          if (said) return said === 'allow' ? 'yes' : 'no';
+        }
+      }
+      return 'late';
+    } finally {
+      fs.rmSync(file, { force: true });
+      fs.rmSync(answer, { force: true });
+    }
   }
 
   /** The user stopped this chat, so none of its questions needs an answer. */

@@ -7,13 +7,15 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { Outlet, useLocation, useNavigate } from 'react-router';
 import type { LiveVoiceController } from '../../liveVoice/useLiveVoice';
 import { cn } from '../../utils';
 import { AskHost } from '../brandy/AskHost';
 import { ReadyHost } from '../brandy/ReadyHost';
+import { useHere } from '../brandy/space/here';
 import type { OpenChat } from '../brandy/space/openChats';
 import { Workspace } from '../brandy/space/Workspace';
+import { toTerminal } from '../brandy/terminal/terminals';
 import { closeSheets } from '../brandy/ui';
 import { CommandPalette } from './CommandPalette';
 import { NavigationProvider, useNavigationContext } from './NavigationContext';
@@ -44,6 +46,21 @@ function useFind() {
   return { finding, setFinding };
 }
 
+function useTerminalKey() {
+  const navigate = useNavigate();
+  const { placeId } = useHere();
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '`' || !event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigate('/');
+      void toTerminal(placeId);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [navigate, placeId]);
+}
+
 function AppLayoutContent({ settings, ...props }: AppLayoutProps) {
   const { pathname, search } = useLocation();
   // Before the effects of the new page run, so that a sheet it opens right away stays.
@@ -51,6 +68,7 @@ function AppLayoutContent({ settings, ...props }: AppLayoutProps) {
   const atWork = pathname === '/' || pathname === '/pair';
   const { isNavExpanded, setIsNavExpanded, navWidth, setNavWidth } = useNavigationContext();
   const { finding, setFinding } = useFind();
+  useTerminalKey();
   const drag = useRef<{ x: number; width: number } | null>(null);
 
   const onGripMove = useCallback(

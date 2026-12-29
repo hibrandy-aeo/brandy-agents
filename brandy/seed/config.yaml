@@ -29,6 +29,17 @@ extensions:
     env_keys: []
     timeout: 300
     bundled: true
+  chrome:
+    enabled: true
+    type: stdio
+    name: chrome
+    description: Opens and uses websites in the browser of the app, or in the user’s Chrome when it is connected
+    cmd: brandy-tools
+    args: [chrome]
+    envs: {}
+    env_keys: []
+    timeout: 1200
+    bundled: true
   developer:
     enabled: true
     type: platform

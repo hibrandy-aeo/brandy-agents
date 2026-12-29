@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.8.0",
+    "date": "2026-12-30",
+    "items": [
+      "A browser beside your chat. Open websites in the side panel, sign in once, and stay signed in until you clear the browser data.",
+      "Agents use that browser too, in tabs of their own. You can watch, and they ask before they work on a new site.",
+      "Saved logins fill themselves in, only on the site you saved them for. An agent asks before it signs in with one, and the AI never sees the password.",
+      "Hand a page to an agent with \"Ask about this page\", and take it back at any time.",
+      "A terminal in the side panel, in the folder of your chat.",
+      "Settings, Logins and security, shows the sites that agents may use. You can take each one back."
+    ]
+  },
+  {
     "version": "0.7.4",
     "date": "2026-12-29",
     "items": [

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { getSessionDisplayName } from '../../../sessions';
 import type { Message } from '../../../types/message';
 import type { Session } from '../../../types/session';
+import { showAgentsTab, useBrowser } from '../browser/browser';
 import { conversationText } from '../job/documents';
 import { ReportSheet } from '../job/ReportSheet';
 import { TechnicalDetails } from '../job/TechnicalDetails';
@@ -25,6 +26,23 @@ function WorkState({ id }: { id: string }) {
       <StateMark state={state} />
       <span>{STATES[state]}</span>
     </span>
+  );
+}
+
+/** The website that this thread works on, in the Browser tab. */
+function ItsWebsite({ id }: { id: string }) {
+  const navigate = useNavigate();
+  const tab = useBrowser().tabs.findLast(({ session }) => session === id);
+  if (!tab) return null;
+  return (
+    <IconBtn
+      icon="globe"
+      label={`See its website: ${tab.title || tab.url}`}
+      onClick={() => {
+        navigate('/');
+        void showAgentsTab(tab.id);
+      }}
+    />
   );
 }
 
@@ -116,6 +134,7 @@ export function ThreadHead({
         />
       )}
       <span className="b-grow" />
+      {session && <ItsWebsite id={session.id} />}
       <WidenButton />
       {session && (
         <IconBtn

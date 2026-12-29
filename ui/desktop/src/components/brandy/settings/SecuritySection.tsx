@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
 import type { LockState, SavedLogin } from '../../../brandy/api';
 import { toastError, toastSuccess } from '../../../toasts';
 import { errorMessage } from '../../../utils/conversionUtils';
 import { useConfig } from '../../ConfigContext';
-import { needAccount } from '../account/account';
 import { connectionLogo, ToolLogo } from '../ToolLogo';
+import { AgentSites } from '../tools/AgentSites';
 import { ConnectionSheet } from '../tools/ConnectionSheet';
 import { isConnection } from '../tools/connect';
 import { Reconnect, useSignedOut } from '../tools/signedOut';
+import { openInBrowser } from '../browser/browser';
+import { hostOf, LoginSheet } from '../logins/LoginSheet';
 import { MoreMenu } from '../menu';
-import { Btn, Confirm, Field, Problem, Sheet, Toggle } from '../ui';
+import { Btn, Confirm, Toggle } from '../ui';
 import { Row, Rows } from './rows';
 import { useKept } from '../kept';
 
@@ -93,98 +96,8 @@ function Lock() {
   );
 }
 
-const hostOf = (site: string) => site.replace(/^\w+:\/\/(www\.)?/, '');
-
-function LoginSheet({
-  login,
-  onSaved,
-  onClose,
-}: {
-  login: SavedLogin | null;
-  onSaved: (list: SavedLogin[]) => void;
-  onClose: () => void;
-}) {
-  const [site, setSite] = useState(login?.site ?? '');
-  const [name, setName] = useState(login?.name ?? '');
-  const [password, setPassword] = useState('');
-  const [problem, setProblem] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  const save = async () => {
-    setProblem('');
-    setBusy(true);
-    try {
-      if (!(await needAccount('Saved logins are private.'))) return;
-      onSaved(await logins.save({ id: login?.id, site, name, password }));
-      onClose();
-    } catch (e) {
-      setProblem(errorMessage(e, 'This login was not saved. Try again.'));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const label = login ? 'Change login' : 'Add login';
-  return (
-    <Sheet label={label} onClose={onClose}>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save();
-        }}
-      >
-        <h2 className="b-h2">{label}</h2>
-        <div className="b-form">
-          <Field label="Website">
-            <input
-              className="b-input"
-              data-first
-              spellCheck={false}
-              value={site}
-              placeholder="example.com"
-              onChange={(e) => setSite(e.target.value)}
-            />
-          </Field>
-          <Field label="User name or email">
-            <input
-              className="b-input"
-              autoComplete="off"
-              spellCheck={false}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </Field>
-          <Field
-            label="Password"
-            help={login ? 'Leave it empty to keep the one you have.' : undefined}
-          >
-            <input
-              className="b-input"
-              type="password"
-              autoComplete="off"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </Field>
-        </div>
-        {problem && <Problem>{problem}</Problem>}
-        <p className="b-note">Encrypted for your Windows account. Agents never see it.</p>
-        <div className="b-act b-end">
-          <Btn onClick={onClose}>Cancel</Btn>
-          <Btn
-            look="primary"
-            type="submit"
-            disabled={busy || !site.trim() || !name.trim() || !(login || password)}
-          >
-            Save login
-          </Btn>
-        </div>
-      </form>
-    </Sheet>
-  );
-}
-
 function Logins() {
+  const navigate = useNavigate();
   const [list, setList] = useKept<SavedLogin[] | null>('logins', null);
   const [canSave, setCanSave] = useKept('logins can be saved', true);
   const [writing, setWriting] = useState<SavedLogin | 'new' | null>(null);
@@ -219,7 +132,7 @@ function Logins() {
             <ToolLogo name={hostOf(login.site)} />
             <div>
               <b>{hostOf(login.site)}</b>
-              <p>{login.name}</p>
+              <p>{login.forAgents ? `${login.name}. Agents may sign in with it.` : login.name}</p>
             </div>
             <Btn icon="copy" onClick={() => void copy(login)}>
               Copy password
@@ -230,9 +143,23 @@ function Logins() {
                 {
                   icon: 'globe',
                   label: 'Open the website',
-                  onSelect: () => void logins.open(login.id),
+                  onSelect: () => {
+                    navigate('/');
+                    void openInBrowser(login.site);
+                  },
                 },
                 { icon: 'edit', label: 'Change', onSelect: () => setWriting(login) },
+                login.forAgents
+                  ? {
+                      icon: 'shield',
+                      label: 'Ask before agents use it',
+                      onSelect: () => void logins.letAgents(login.id, false).then(setList),
+                    }
+                  : {
+                      icon: 'agents',
+                      label: 'Let agents sign in with it',
+                      onSelect: () => void logins.letAgents(login.id, true).then(setList),
+                    },
                 { icon: 'bin', label: 'Remove', onSelect: () => setRemoving(login) },
               ]}
             />
@@ -241,7 +168,7 @@ function Logins() {
       </ul>
       <p className="b-note">
         {canSave
-          ? 'Encrypted for your Windows account and only on this computer. Agents never see a password. The app fills them in for you once it has its own browser, in the next version.'
+          ? 'Encrypted for your Windows account and only on this computer. The app fills them in on their own site in the Browser tab. Agents never see a password.'
           : 'This computer has no safe place for passwords, so the app can’t keep them here.'}
       </p>
       {writing && (
@@ -310,6 +237,10 @@ export function SecuritySection() {
     <>
       <Lock />
       <Logins />
+      <section className="b-setgroup">
+        <h2 className="b-h2">Agents on websites</h2>
+        <AgentSites />
+      </section>
       <SignedIn />
     </>
   );

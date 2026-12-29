@@ -5,8 +5,8 @@ export type { Drive, ModelStorage, MoveProgress };
 
 export type RuleChoice = 'allow' | 'ask' | 'never';
 export type RuleKind = 'send' | 'publish' | 'spend' | 'delete' | 'system' | 'outside' | 'command';
-/** Also the first visit to a site in the user's Chrome, which is always asked. */
-export type AskKind = RuleKind | 'site';
+/** Also the first visit to a site, and the first use of a saved login. Both are always asked. */
+export type AskKind = RuleKind | 'site' | 'login';
 
 export interface Guardrails {
   on: boolean;
@@ -45,6 +45,64 @@ export interface SavedLogin {
   /** The user name or email address. */
   name: string;
   at: number;
+  /** Agents may sign in with it, without ever seeing the password. */
+  forAgents: boolean;
+}
+
+/** A tab of the browser in the side panel. */
+export interface BrowserTab {
+  id: number;
+  /** Empty for a new tab. */
+  url: string;
+  title: string;
+  /** A small picture as a data address, or empty. */
+  icon: string;
+  loading: boolean;
+  back: boolean;
+  forward: boolean;
+  /** The chat of the agent that opened it, or empty. */
+  session: string;
+  /** The user lets agents work in this tab of theirs. */
+  shared: boolean;
+  /** An agent does something in it right now. */
+  working: boolean;
+  problem: BrowserProblem | null;
+}
+export type BrowserProblem = 'offline' | 'address' | 'unsafe' | 'crashed' | 'other';
+
+export interface BrowserState {
+  tabs: BrowserTab[];
+  /** The tab that the panel shows. */
+  front: number | null;
+}
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export type BrowserMove = 'back' | 'forward' | 'reload' | 'stop' | 'front' | 'close';
+/** What a saved login found on the page to fill in. */
+export type LoginFill = 'password' | 'name' | 'moved' | 'none' | 'unclear';
+/** What a key press or the menu inside a page asks of the panel. */
+export type BrowserWish = { type: 'address' } | { type: 'ask'; id: number; text: string };
+
+/** A terminal in the side panel, in the folder of the brand or project it was opened in. */
+export interface Terminal {
+  id: string;
+  placeId: string;
+  folder: string;
+  title: string;
+  /** Its shell could not start, or ended right away. */
+  ended: boolean;
+}
+
+/** Something a terminal printed. */
+export interface TerminalPart {
+  id: string;
+  data: string;
+  /** How many characters there are with this part. */
+  upTo: number;
 }
 
 export interface NewLogin {
@@ -883,9 +941,41 @@ export interface BrandyApi {
     list: () => Promise<SavedLogin[]>;
     save: (login: NewLogin) => Promise<SavedLogin[]>;
     remove: (id: string) => Promise<SavedLogin[]>;
+    letAgents: (id: string, may: boolean) => Promise<SavedLogin[]>;
     /** False when the user did not confirm it. It leaves the clipboard again by itself. */
     copyPassword: (id: string) => Promise<boolean>;
-    open: (id: string) => Promise<void>;
+  };
+  browser: {
+    state: () => Promise<BrowserState>;
+    onChange: (listener: (state: BrowserState) => void) => () => void;
+    onWish: (listener: (wish: BrowserWish) => void) => () => void;
+    /** A new tab at the front. Gives its number. */
+    open: (address?: string) => Promise<number>;
+    /** Goes to an address, or searches for what is not one. */
+    go: (id: number, typed: string) => Promise<void>;
+    move: (id: number, move: BrowserMove) => Promise<void>;
+    share: (id: number, shared: boolean) => Promise<void>;
+    /** Where the panel has room for the page, or null while something lies on top of it. */
+    place: (box: Box | null) => Promise<void>;
+    picture: (id: number) => Promise<string>;
+    /** Signs out of every site and forgets what they kept. */
+    clear: () => Promise<void>;
+    /** The saved logins for the site in this tab. */
+    logins: (id: number) => Promise<SavedLogin[]>;
+    fillIn: (id: number, login: string) => Promise<LoginFill>;
+  };
+  terminals: {
+    list: () => Promise<Terminal[]>;
+    onChange: (listener: (terminals: Terminal[]) => void) => () => void;
+    open: (placeId: string) => Promise<Terminal>;
+    /** Everything it printed that is still known. From then on `onPart` tells the rest. */
+    look: (id: string) => Promise<TerminalPart>;
+    onPart: (listener: (part: TerminalPart) => void) => () => void;
+    write: (id: string, data: string) => Promise<void>;
+    resize: (id: string, cols: number, rows: number) => Promise<void>;
+    /** Says how much of it is on screen. A program that prints a lot waits for that. */
+    drew: (id: string, upTo: number) => Promise<void>;
+    close: (id: string) => Promise<void>;
   };
   lock: {
     /** Known before anything is drawn, so nothing shows for a moment. */

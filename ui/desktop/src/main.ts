@@ -35,6 +35,7 @@ import os from 'node:os';
 import { execFileSync, spawn } from 'child_process';
 import { connectRemoteBackend } from './remoteBackends';
 import { installBackendCertificateVerifiers } from './backendCertificateVerifier';
+import { browserSession } from './brandy/browser/browser';
 import { configureProxy } from './proxy';
 import { startGooseServe } from './gooseServe';
 import { getLoginShellPath } from './loginShellPath';
@@ -2082,7 +2083,7 @@ async function appMain() {
   });
 
   const rendererSession = session.fromPartition('persist:goose');
-  await configureProxy(session.defaultSession, rendererSession);
+  await configureProxy([session.defaultSession, rendererSession, browserSession()]);
   serveBrandFiles(rendererSession);
 
   // Ensure Windows shims are available before any MCP processes are spawned

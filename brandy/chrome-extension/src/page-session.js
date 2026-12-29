@@ -1,5 +1,6 @@
-// One tab that an agent works in, driven through chrome.debugger. The mouse and keyboard of the
-// person are never used: Chrome gives the clicks and keys straight to that tab.
+// One tab that an agent works in, in Chrome or in the browser of the app. It is driven through a
+// debugger "line": { attach, detach, send, code }. The mouse and keyboard of the person are never
+// used: the browser gives the clicks and keys straight to that tab.
 const WORLD = 'brandy';
 const MAX_FRAMES = 12;
 const IDLE_MS = 90_000;
@@ -14,8 +15,6 @@ export class DialogOpen extends Error {
 export class Told extends Error {}
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-let pageCode;
-const getPageCode = async () => (pageCode ??= await (await fetch(chrome.runtime.getURL('src/page.js'))).text());
 
 const KEYS = {
   Enter: { code: 'Enter', keyCode: 13, text: '\r' },
@@ -32,8 +31,8 @@ const KEYS = {
 export const KEY_NAMES = Object.keys(KEYS);
 
 export class PageSession {
-  constructor(tabId) {
-    this.tabId = tabId;
+  constructor(line) {
+    this.line = line;
     /** The highest number that a control in this tab ever had. */
     this.count = 0;
     this.queue = Promise.resolve();
@@ -61,10 +60,10 @@ export class PageSession {
       clearTimeout(this.idle);
       try {
         await this.attach();
-        await this.keepDrawing(true);
+        await this.atWork(true);
         return await work();
       } finally {
-        void this.keepDrawing(false);
+        void this.atWork(false);
         this.idle = setTimeout(() => void this.detach(), IDLE_MS);
       }
     });
@@ -74,17 +73,9 @@ export class PageSession {
 
   async attach() {
     if (this.attached) return;
-    try {
-      await chrome.debugger.attach({ tabId: this.tabId }, '1.3');
-    } catch (error) {
-      const text = String(error?.message ?? error);
-      if (/no tab/i.test(text)) throw new Told('That tab is closed.');
-      if (/already attached/i.test(text)) throw new Told('Another program is working in that tab right now.');
-      throw new Told('Chrome does not let extensions work on this page. Its own pages, the Chrome Web Store and some company pages are closed to them.');
-    }
+    await this.line.attach();
     this.attached = true;
     await this.prepare();
-    await this.send('Page.setInterceptFileChooserDialog', { enabled: true });
     // The page behaves as if it is in front, while the person looks at something else.
     await this.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   }
@@ -98,30 +89,32 @@ export class PageSession {
   /**
    * Chrome draws a tab at the back only once a second. Then lists do not load more, windows do not open
    * and clicks land where things were before. While a film of a few dots is taken, it draws as usual.
+   * The window for choosing a file stays away, but only now: the person may need it later.
    */
-  async keepDrawing(on) {
+  async atWork(on) {
     if (!this.attached || this.dialog) return;
+    await this.send('Page.setInterceptFileChooserDialog', { enabled: on }).catch(() => {});
     await (on ? this.send('Page.startScreencast', { format: 'jpeg', quality: 1, maxWidth: 16, maxHeight: 16 }) : this.send('Page.stopScreencast')).catch(() => {});
   }
 
   async detach() {
     if (!this.attached) return;
     this.reset();
-    await chrome.debugger.detach({ tabId: this.tabId }).catch(() => {});
+    await this.line.detach();
   }
 
   send(method, params = {}, sessionId) {
     if (this.dialog && method !== 'Page.handleJavaScriptDialog') return Promise.reject(new DialogOpen(this.dialog));
     return new Promise((resolve, reject) => {
       this.waiting.add(reject);
-      chrome.debugger
-        .sendCommand({ tabId: this.tabId, ...(sessionId && { sessionId }) }, method, params)
+      this.line
+        .send(method, params, sessionId)
         .then(resolve, reject)
         .finally(() => this.waiting.delete(reject));
     });
   }
 
-  onEvent({ sessionId }, method, params) {
+  onEvent(sessionId, method, params) {
     switch (method) {
       case 'Target.attachedToTarget':
         if (params.targetInfo.type !== 'iframe') return;
@@ -187,7 +180,7 @@ export class PageSession {
     const { executionContextId } = await this.send('Page.createIsolatedWorld', { frameId, worldName: WORLD }, sessionId);
     const ready = await this.evaluate('!!globalThis.__brandy', executionContextId, sessionId);
     if (!ready) {
-      await this.evaluate(await getPageCode(), executionContextId, sessionId);
+      await this.evaluate(await this.line.code(), executionContextId, sessionId);
       await this.evaluate(`__brandy.countFrom(${this.count})`, executionContextId, sessionId);
     }
     return executionContextId;

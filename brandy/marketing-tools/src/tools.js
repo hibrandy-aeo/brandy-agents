@@ -62,7 +62,7 @@ async function pool(items, size, fn) {
 
 // ---------------------------------------------------------------- page checks
 
-const ELSEWHERE = 'Do not guess what it says: search the web for the same facts, or open the page in Chrome when you have the Chrome tools.';
+const ELSEWHERE = 'Do not guess what it says: search the web for the same facts, or open the page with chrome__open.';
 
 /** The part of a long text that was asked for, cut at the end of a line where one is near. */
 function partOf(text, limit, from, whole = true) {

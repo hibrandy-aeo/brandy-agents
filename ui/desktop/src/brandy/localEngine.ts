@@ -252,7 +252,9 @@ export class LocalEngine {
   }
 
   private async chat(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    const text = leaner(await this.otherSkills.leaveOut((await read(req)).toString('utf8')));
+    const text = leaner(await this.otherSkills.leaveOut((await read(req)).toString('utf8')), {
+      browserLater: true,
+    });
     const request = JSON.parse(text) as ChatRequest;
     const session = String(req.headers['agent-session-id'] ?? '');
     const model = this.models.find(request.model);

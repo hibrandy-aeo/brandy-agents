@@ -49,7 +49,7 @@ export const offerConnection = {
   inputSchema: {
     type: 'object',
     properties: {
-      services: { type: 'array', items: { type: 'string' }, description: 'One to three services that fit, the best one first. Photos and video: fal, Replicate, Runway. Voice: ElevenLabs. A talking presenter: HeyGen, Synthesia. Stock photos: Pexels, Unsplash. More web searches: Tavily. Pages the user is signed in to: Chrome. Or the name of their email, CRM, ads, analytics or social tool.' },
+      services: { type: 'array', items: { type: 'string' }, description: 'One to three services that fit, the best one first. Photos and video: fal, Replicate, Runway. Voice: ElevenLabs. A talking presenter: HeyGen, Synthesia. Stock photos: Pexels, Unsplash. More web searches: Tavily. Pages that open only in Chrome, where the user is signed in: Chrome. Or the name of their email, CRM, ads, analytics or social tool.' },
       why: { type: 'string', description: 'What the user gets from it for this job, in one short sentence' },
     },
     required: ['services', 'why'],

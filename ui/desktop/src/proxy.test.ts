@@ -15,7 +15,7 @@ describe('proxy configuration', () => {
     const defaultSession = createMockSession();
     const rendererSession = createMockSession();
 
-    await configureProxy(defaultSession.session, rendererSession.session, {
+    await configureProxy([defaultSession.session, rendererSession.session], {
       HTTPS_PROXY: 'https://proxy.example:8443',
       NO_PROXY: 'localhost,127.0.0.1',
     });
@@ -35,7 +35,7 @@ describe('proxy configuration', () => {
     const defaultSession = createMockSession();
     const rendererSession = createMockSession();
 
-    await configureProxy(defaultSession.session, rendererSession.session, {
+    await configureProxy([defaultSession.session, rendererSession.session], {
       HTTP_PROXY: 'http://proxy.example:8080',
     });
 
@@ -53,7 +53,7 @@ describe('proxy configuration', () => {
     const defaultSession = createMockSession();
     const rendererSession = createMockSession();
 
-    await configureProxy(defaultSession.session, rendererSession.session, {});
+    await configureProxy([defaultSession.session, rendererSession.session], {});
 
     expect(defaultSession.setProxy).not.toHaveBeenCalled();
     expect(rendererSession.setProxy).not.toHaveBeenCalled();

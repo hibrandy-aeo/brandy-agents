@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// One program, fifteen jobs: the marketing tools (default), the few of them that the main chat of a
+// One program, sixteen jobs: the marketing tools (default), the few of them that the main chat of a
 // brand needs ("lead"), web search ("search"), what agents remember ("memory"), leading the other
 // agents ("threads"), the user's Chrome ("chrome"), all of these in one program for all chats
 // ("shared"), a connection to a web API ("api"), the check that runs before every tool call ("guard"),
 // the way to the Claude Code that the user has installed ("claude"), the way to the program of another
 // plan ("plan") and the check before its tool calls ("plan-guard"), reading the colors and logo of a
-// website for the Brand page ("look"), the text of one PDF ("pdf"), and the line to Chrome, which
-// Chrome starts with the extension's address.
+// website for the Brand page ("look"), the text of one PDF ("pdf"), a terminal of the side panel
+// ("terminal"), and the line to Chrome, which Chrome starts with the extension's address.
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { apiServer, readOptions } from './api.js';
@@ -67,6 +67,10 @@ if (job === 'guard') {
   );
 } else if (job === 'pdf') {
   await printPdf(rest[0], Number(rest[1]));
+} else if (job === 'terminal') {
+  const { runTerminal } = await import('./terminal.js');
+  await runTerminal(rest.slice(1), rest[0]);
+  process.exit(0);
 } else if (job === 'chrome') {
   serve(chromeServer(process.env.BRANDY_CONFIG_DIR));
 } else if (job?.startsWith('chrome-extension://')) {

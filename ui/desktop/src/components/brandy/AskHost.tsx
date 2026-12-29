@@ -33,7 +33,14 @@ const WANTS: Record<AskKind, (where: string, tool: string) => string> = {
   system: () => 'change something on this computer',
   outside: (_where, tool) => OUTSIDE[tool] ?? 'use files outside your folder',
   command: () => 'run a command on this computer',
-  site: () => 'work on a new site in Chrome',
+  site: () => 'work on a new site',
+  login: () => 'sign in with a saved login',
+};
+
+/** What counts from then on, and not only for this step. */
+const YES: Partial<Record<AskKind, string>> = {
+  site: 'Allow this site',
+  login: 'Allow this login',
 };
 
 export const askTitle = (ask: Pick<Ask, 'kind' | 'source' | 'tool'>) =>
@@ -124,7 +131,7 @@ export function AskHost() {
         </Btn>
         <Btn look="ink" onClick={() => void answerAsk(ask, true)}>
           <Icon name="check" />
-          {ask.kind === 'site' ? 'Allow this site' : 'Allow once'}
+          {YES[ask.kind] ?? 'Allow once'}
         </Btn>
       </div>
     </section>

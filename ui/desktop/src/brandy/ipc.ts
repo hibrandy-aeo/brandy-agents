@@ -29,6 +29,8 @@ import type {
   LockSettings,
   Look,
   Memory,
+  Box,
+  BrowserMove,
   NewLogin,
   OwnPlugin,
   PlanKind,
@@ -52,6 +54,7 @@ import { ConnectedTools } from './connected';
 import { Background, setOpenAtLogin } from './background';
 import { Ram } from './ram';
 import { SharedTools } from './sharedTools';
+import { Terminals } from './terminals';
 import { makeBackup, restoreBackup } from './backup';
 import { capture, capturePlaces } from './capture';
 import {
@@ -87,6 +90,8 @@ import { LocalEngine } from './localEngine';
 import { describeComputer, findPrograms, lookAgain, type Programs } from './localPrograms';
 import { refuse, serve } from './localServer';
 import { AppLock } from './lock';
+import { Browser } from './browser/browser';
+import { AgentsDoor } from './browser/door';
 import { Logins } from './logins';
 import { introduceEngine, tellEngine } from './localService';
 import { Memories } from './memory';
@@ -130,7 +135,8 @@ const ASK_TITLES: Record<AskKind, string> = {
   system: 'An agent wants to change something on this computer',
   outside: 'An agent wants to use a file outside its folder',
   command: 'An agent wants to run a command',
-  site: 'An agent wants to work on a new site in Chrome',
+  site: 'An agent wants to work on a new site',
+  login: 'An agent wants to sign in with a saved login',
 };
 
 sealWith(safeStorage);
@@ -256,7 +262,15 @@ const claude = new ClaudeCode(
   { file: toolsProgram, args: ['claude', path.join(binDir, 'claude', 'claude-agent.js'), 'get'] }
 );
 const sharedTools = new SharedTools(toolsProgram, configDir, (line) => console.warn(line));
+const terminals = new Terminals(
+  { file: toolsProgram, args: [] },
+  programEnv,
+  (part) => toAllWindows('brandy-terminal-part', part),
+  (list) => toAllWindows('brandy-terminals-changed', list)
+);
 app.on('will-quit', () => {
+  terminals.stop();
+  browserDoor.close();
   sharedTools.stop();
   sealKeys();
 });
@@ -268,6 +282,13 @@ const signIns = new SignIns(
 );
 const connectedTools = new ConnectedTools(signIns, fetchUrl);
 const logins = new Logins(configDir, clipboard);
+const browser = new Browser(
+  (state) => toAllWindows('brandy-browser-changed', state),
+  (window, wish) => window.webContents.send('brandy-browser-wish', wish)
+);
+const browserDoor = new AgentsDoor(browser, logins, (sessionId, site, login) =>
+  asks.ask({ sessionId, source: 'chrome', tool: 'sign_in', kind: 'login', input: { site, login } })
+);
 /** For trying the lock out on a computer without Windows Hello. */
 const playedHello = !app.isPackaged && process.env.BRANDY_FAKE_HELLO;
 const hello: Hello = playedHello
@@ -277,7 +298,10 @@ const lock = new AppLock(
   configDir,
   hello,
   () => powerMonitor.getSystemIdleTime(),
-  (state) => toAllWindows('brandy-lock-changed', state)
+  (state) => {
+    if (state.locked) browser.hide();
+    toAllWindows('brandy-lock-changed', state);
+  }
 );
 const account = new BrandyAccount(
   (!app.isPackaged && process.env.BRANDY_ACCOUNT_PLACE) || ACCOUNT_PLACE,
@@ -371,6 +395,13 @@ const handleOf = (window: BrowserWindow) => {
   const bytes = window.getNativeWindowHandle();
   return bytes.length === 8 ? bytes.readBigUInt64LE() : BigInt(bytes.readUInt32LE());
 };
+
+/** From the pixels of the page to those of the window. */
+function scaled(box: Box, window: BrowserWindow): Box {
+  const zoom = window.webContents.getZoomFactor();
+  const at = (pixels: number) => Math.round(pixels * zoom);
+  return { x: at(box.x), y: at(box.y), width: at(box.width), height: at(box.height) };
+}
 
 function show(window: BrowserWindow): void {
   if (window.isMinimized()) window.restore();
@@ -851,7 +882,9 @@ export function registerBrandyIpc(
     if (allowed) await logins.copyPassword(id);
     return allowed;
   });
-  handle('brandy-logins-open', (_w, id: string) => shell.openExternal(logins.siteOf(id)));
+  handle('brandy-logins-let-agents', (_w, id: string, may: boolean) =>
+    logins.letAgents(id, may === true)
+  );
   ipcMain.on('brandy-lock-at-start', (event) => {
     event.returnValue = lock.state();
   });
@@ -889,6 +922,37 @@ export function registerBrandyIpc(
   handle('brandy-windows-page', (_w, page: keyof typeof WINDOWS_PAGES) =>
     shell.openExternal(WINDOWS_PAGES[page])
   );
+  void app.whenReady().then(() => {
+    browser.begin();
+    browserDoor.open(configDir);
+  });
+  handle('brandy-browser', () => browser.state());
+  handle('brandy-browser-open', (_w, address?: string) => browser.open(address));
+  handle('brandy-browser-go', (_w, id: number, typed: string) => browser.go(id, typed));
+  handle('brandy-browser-move', (_w, id: number, move: BrowserMove) => browser.move(id, move));
+  handle('brandy-browser-share', (_w, id: number, shared: boolean) =>
+    browser.share(id, shared === true)
+  );
+  handle('brandy-browser-place', (window, box: Box | null) =>
+    browser.place(window, box && !lock.state().locked ? scaled(box, window) : null)
+  );
+  handle('brandy-browser-picture', (_w, id: number) => browser.picture(id));
+  handle('brandy-browser-clear', () => browser.clear());
+  handle('brandy-browser-logins', (_w, id: number) => logins.at(browser.siteOf(id)));
+  handle('brandy-browser-fill-in', (_w, id: number, login: string) =>
+    browser.fillIn(id, logins.secretOf(login))
+  );
+  handle('brandy-terminals', () => terminals.list());
+  handle('brandy-terminal-open', (_w, placeId: string) =>
+    terminals.open(placeId, folderOf(placeId))
+  );
+  handle('brandy-terminal-look', (_w, id: string) => terminals.look(id));
+  handle('brandy-terminal-write', (_w, id: string, data: string) => terminals.write(id, data));
+  handle('brandy-terminal-resize', (_w, id: string, cols: number, rows: number) =>
+    terminals.resize(id, cols, rows)
+  );
+  handle('brandy-terminal-drew', (_w, id: string, upTo: number) => terminals.drew(id, upTo));
+  handle('brandy-terminal-close', (_w, id: string) => terminals.close(id));
   handle('brandy-shared-tools-run', () => sharedTools.running());
   handle('brandy-ram-use', () => ram.use());
   handle('brandy-ram-saves', () => ram.saves());

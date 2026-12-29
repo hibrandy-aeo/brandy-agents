@@ -26,6 +26,19 @@
     "bundled": true
   },
   {
+    "id": "chrome",
+    "name": "chrome",
+    "display_name": "Browser",
+    "description": "Opens and uses websites in the browser of the app, or in the user’s Chrome when it is connected",
+    "enabled": true,
+    "type": "stdio",
+    "cmd": "brandy-tools",
+    "args": ["chrome"],
+    "env_keys": [],
+    "timeout": 1200,
+    "bundled": true
+  },
+  {
     "id": "desktopcontrol",
     "name": "desktopcontrol",
     "display_name": "Desktop Control",

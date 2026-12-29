@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { labelOf, rememberLabels } from './labels';
+import { labelOf } from './labels';
+import { rememberLabels } from './labelStore';
 import type { ModelGroup } from './modelList';
 import { shortList } from './shortList';
 

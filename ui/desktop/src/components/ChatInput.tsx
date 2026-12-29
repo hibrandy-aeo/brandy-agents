@@ -520,7 +520,9 @@ export default function ChatInput({
   }, [quote, textAreaRef]);
 
   useSuggestedText(front, (text) => {
-    applyInputValue(_value.trim() ? `${_value}\n\n${text}` : text);
+    if (!_value.includes(text.trim())) {
+      applyInputValue(_value.trim() ? `${_value.trimEnd()}\n\n${text}` : text);
+    }
     setTimeout(() => textAreaRef.current?.focus(), 0);
   });
 

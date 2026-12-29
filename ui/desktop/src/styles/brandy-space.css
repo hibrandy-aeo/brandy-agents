@@ -233,6 +233,9 @@
 }
 
 /* the panel */
+.b-panel-in {
+  container-type: inline-size;
+}
 .b-panel-in,
 .b-stage-in {
   display: flex;
@@ -278,6 +281,13 @@
 .b-panel-tabs > [role='tab'] > span {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* The other tabs step back to their icon before one of them is cut off. */
+@container (width < 560px) {
+  .b-panel-tabs:has(> :nth-child(4)) > [aria-selected='false'] > span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
 }
 .b-panel-tabs > [role='tab']:hover {
   color: var(--b-ink);
@@ -1973,4 +1983,186 @@
 }
 .b-u-table + .b-btn {
   margin-top: 12px;
+}
+
+/* the terminal */
+.b-panel-b.b-term-page {
+  padding: 8px 0 0;
+}
+.b-term-h {
+  margin: 0;
+  padding: 0 8px 6px 14px;
+}
+.b-term-dir {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  color: var(--b-dim);
+  font-size: 13px;
+}
+.b-term-said {
+  padding: 0 14px 8px;
+  color: var(--b-dim);
+}
+.b-term {
+  flex: 1;
+  min-height: 0;
+  padding: 0 4px 8px 14px;
+}
+.b-term-room,
+.b-term-room > .xterm {
+  height: 100%;
+}
+.b-term-room .xterm-viewport {
+  background: none !important;
+}
+
+/* The browser. The page of a site is laid over .b-br-room, so nothing of ours can be on top there. */
+.b-panel-b.b-br-page {
+  padding: 8px 0 0;
+}
+.b-br-tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 0 10px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.b-br-tab {
+  display: flex;
+  align-items: center;
+  flex: 0 1 180px;
+  min-width: 84px;
+  height: 32px;
+  padding-right: 2px;
+  border-radius: 8px;
+}
+.b-br-tab:hover,
+.b-br-tab.b-on {
+  background: var(--b-hover);
+}
+.b-br-tab > [role='tab'] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 2px 0 9px;
+  border-radius: 8px;
+  color: var(--b-dim);
+  font-size: 13px;
+}
+.b-br-tab.b-on > [role='tab'] {
+  color: var(--b-ink);
+}
+.b-br-tab > [role='tab'] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.b-br-tab img {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.b-br-tab :focus-visible {
+  outline-offset: -2px;
+}
+.b-br-h {
+  gap: 2px;
+  flex: none;
+  margin: 0;
+  padding: 0 8px 6px;
+}
+.b-br-forward > svg {
+  transform: scaleX(-1);
+}
+.b-br-address {
+  flex: 1;
+  min-width: 60px;
+  margin: 0 4px;
+}
+.b-br-address > input {
+  width: 100%;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--b-line);
+  border-radius: 8px;
+  background: var(--b-box);
+  color: var(--b-ink);
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+.b-br-address > input::placeholder {
+  color: var(--b-dim);
+}
+.b-br-has {
+  color: var(--b-tlink);
+}
+.b-br-line {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 7px;
+  padding: 0 14px 7px;
+  color: var(--b-dim);
+  font-size: 13px;
+}
+.b-br-load {
+  flex: none;
+  height: 2px;
+  border-top: 1px solid var(--b-line);
+  overflow: hidden;
+}
+.b-br-load.b-on::after {
+  content: '';
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: var(--b-tlink);
+  animation: b-br-load 1.1s ease-in-out infinite;
+}
+@keyframes b-br-load {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .b-br-load.b-on::after {
+    width: 100%;
+    animation: none;
+  }
+}
+.b-br-room {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.b-br-room > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.b-br-start {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 56px 24px;
+  color: var(--b-dim);
+}
+.b-br-start > .b-h2 {
+  color: var(--b-ink);
+}
+.b-br-start > .b-btn {
+  margin-top: 6px;
 }

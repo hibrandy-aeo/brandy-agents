@@ -182,9 +182,9 @@ function shorterTool(tool: Json): Json {
   return { ...tool, description: words.description, [key]: withWords(schema, words.parameters) };
 }
 
-function shorterTools(tools: Json[], leftOut?: RegExp): Json[] {
+function shorterTools(tools: Json[], leftOut: RegExp[]): Json[] {
   const isOffered = ({ name }: Json) =>
-    !NOT_OFFERED.has(String(name)) && !leftOut?.test(String(name));
+    !NOT_OFFERED.has(String(name)) && !leftOut.some((names) => names.test(String(name)));
   return tools.flatMap((tool) => {
     if (Array.isArray(tool.functionDeclarations)) {
       const functionDeclarations = shorterTools(tool.functionDeclarations as Json[], leftOut);
@@ -247,6 +247,17 @@ function shorterServices(text: string, chat: string): string {
   );
 }
 
+/** Most jobs never need the browser, so until one turns it on, a single name stands for its tools. */
+const BROWSER = /^chrome__/;
+const BROWSER_USED = /chrome(open|read|click|type|press|scroll|look|attach|tabs|close|signin)/;
+
+const withBrowserName = (text: string) =>
+  text.replace(
+    NAMES,
+    (_all, before: string, names: string, after: string) =>
+      `${before}${[...names.split(', ').filter(Boolean), 'chrome__open'].join(', ')}${after}`
+  );
+
 const isInstructions = ({ role }: Json) => role === 'system' || role === 'developer';
 
 /** What was said and done in the chat, without the instructions. */
@@ -257,7 +268,7 @@ function chatOf(ask: Json): string {
 }
 
 /** Leaves everything as it is that is not a question for a model. */
-export function leaner(request: string): string {
+export function leaner(request: string, { browserLater = false } = {}): string {
   if (!request.includes('"tools"')) return request;
   const ask = JSON.parse(request) as Json;
   if (!Array.isArray(ask.tools)) return request;
@@ -269,17 +280,24 @@ export function leaner(request: string): string {
       ? NOT_FOR_THREADS
       : undefined;
   let chat: string | undefined;
+  const chatText = () => (chat ??= chatOf(ask));
+  const hidesBrowser =
+    browserLater &&
+    request.includes('"chrome__open"') &&
+    request.includes('"enable_tools"') &&
+    NAMES.test(request);
   const shorter = (text: string) => {
     const short = shorterText(text);
     const alone = inThread && short !== text ? cutPart(short, AGENTS)[0] : short;
     if (!NAMES.test(alone)) return alone;
-    chat ??= chatOf(ask);
-    return shorterServices(alone, chat);
+    const lean = shorterServices(alone, chatText());
+    return hidesBrowser ? withBrowserName(lean) : lean;
   };
+  const later = hidesBrowser && !BROWSER_USED.test(chatText()) ? [BROWSER] : [];
   return JSON.stringify({
     ...(JSON.parse(JSON.stringify(rest), (_key, value) =>
       typeof value === 'string' ? shorter(value) : value
     ) as Json),
-    tools: shorterTools(tools as Json[], leftOut),
+    tools: shorterTools(tools as Json[], [...(leftOut ? [leftOut] : []), ...later]),
   });
 }

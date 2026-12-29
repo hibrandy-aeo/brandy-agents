@@ -20,7 +20,7 @@ description: "Images for social media: a carousel, a static post, a quote card, 
 
 A post with a drawing beats one with words alone. Write all drawings as .svg files in one go and give each as `image`: `viewBox="0 0 1080 770"`, the background filled from edge to edge with one of the brand's colors, one large object that shows the point, simple solid shapes, no text, 60 units of air at the edges. The drawing takes the upper part of the post, the words stand below it. Several posts: another background color for each, and no `style`.
 Photos: use files the user has, or a web address from a photo tool that is on. If the post needs a photo and there is none, load the photos-and-footage skill.
-For a layout these slides cannot do, such as a flyer, an infographic, a chart or an ad with its own design, use `marketing__make_design`.
+For a layout these slides cannot do, such as a flyer, an infographic, a chart or an ad with its own design, use `marketing__make_design`. It gets the brand's logo from you: `<img src="logo">`, or `<image href="LOGO_DATA">` in an .svg file.
 
 With a reference picture ("make it like this"):
 1. Look at it. Note the format, grid, margins, type sizes, line weights, colors, background and where logo and handle sit.

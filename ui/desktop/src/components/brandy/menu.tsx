@@ -23,16 +23,18 @@ export function MoreMenu({
   button = <IconBtn icon="more" label={label} />,
   align = 'end',
   side = 'bottom',
+  onOpen,
 }: {
   label: string;
   items: MenuItem[];
   button?: ReactElement;
   align?: 'start' | 'end';
   side?: 'top' | 'bottom';
+  onOpen?: () => void;
 }) {
   const chosen = useRef<(() => void) | null>(null);
   return (
-    <Dropdown.Root>
+    <Dropdown.Root onOpenChange={(open) => open && onOpen?.()}>
       <Dropdown.Trigger asChild>{button}</Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content

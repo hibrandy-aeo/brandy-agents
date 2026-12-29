@@ -56,7 +56,7 @@ export class Logins {
 
   list(): SavedLogin[] {
     return this.all()
-      .map(({ id, site, name, at }) => ({ id, site, name, at }))
+      .map(({ id, site, name, at, forAgents = false }) => ({ id, site, name, at, forAgents }))
       .sort((a, b) => bare(a.site).localeCompare(bare(b.site)));
   }
 
@@ -77,9 +77,33 @@ export class Logins {
       name: name.trim(),
       password: secret,
       at: Date.now(),
+      // A yes was for that login on that site.
+      forAgents: !!old?.forAgents && old.site === origin && old.name === name.trim(),
     };
     writeSealed(this.file, [...all.filter((one) => one !== old), login]);
     return this.list();
+  }
+
+  letAgents(id: string, may: boolean): SavedLogin[] {
+    this.find(id);
+    writeSealed(
+      this.file,
+      this.all().map((login) => (login.id === id ? { ...login, forAgents: may } : login))
+    );
+    return this.list();
+  }
+
+  /** The logins of exactly this site, the ones that agents may use first. */
+  at(site: string): SavedLogin[] {
+    return this.list()
+      .filter((login) => login.site === site)
+      .sort((a, b) => Number(b.forAgents) - Number(a.forAgents) || b.at - a.at);
+  }
+
+  /** For filling in on its site. It must not go anywhere else. */
+  secretOf(id: string): { site: string; name: string; password: string } {
+    const { site, name, password } = this.find(id);
+    return { site, name, password };
   }
 
   remove(id: string): SavedLogin[] {

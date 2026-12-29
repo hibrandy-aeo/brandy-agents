@@ -7,7 +7,7 @@ import { useLocalModels } from './downloads';
 import { asPick, CHATGPT } from './chatgpt';
 import { asClaudePicks, CLAUDE_CODE, CLAUDE_START } from './claude';
 import { asCloudPick, CLOUD } from './cloud';
-import { rememberLabels } from './labels';
+import { rememberLabels } from './labelStore';
 import { serviceName, useServices } from './services';
 
 export interface Pick {

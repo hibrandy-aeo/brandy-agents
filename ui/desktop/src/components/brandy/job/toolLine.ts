@@ -36,8 +36,8 @@ const said = (args: Args, ...keys: string[]) => short(given(args, keys) ?? '');
 const site = (args: Args) => {
   const url = said(args, 'url', 'site', 'domain', 'page');
   try {
-    const { hostname, pathname } = new URL(url);
-    return short(hostname.replace(/^www\./, '') + (pathname === '/' ? '' : decodeURI(pathname)));
+    const { host, pathname } = new URL(url);
+    return short(host.replace(/^www\./, '') + (pathname === '/' ? '' : decodeURI(pathname)));
   } catch {
     return url;
   }
@@ -82,7 +82,10 @@ const searched = (args: Args) =>
 
 const ready = ({ tool_names: names }: Args) => {
   const sources = (Array.isArray(names) ? names : []).map((name) => String(name).split('__')[0]);
-  const which = [...new Set(sources)].map(sourceName).join(' and ') || 'its tools';
+  const which =
+    [...new Set(sources)]
+      .map((source) => (source === 'chrome' ? 'the browser' : sourceName(source)))
+      .join(' and ') || 'its tools';
   return line('plug', `get ${which} ready`, `Got ${which} ready`);
 };
 
@@ -251,31 +254,35 @@ const KNOWN: Record<string, (args: Args) => ToolLine> = {
     ),
 };
 
-const CHROME: Record<string, (args: Args) => ToolLine> = {
-  open: (a) => line('globe', `open ${site(a)} in Chrome`, `Opened ${site(a)} in Chrome`),
+const BROWSER: Record<string, (args: Args) => ToolLine> = {
+  open: (a) => line('globe', `open ${site(a)} in the browser`, `Opened ${site(a)} in the browser`),
   read: (a) =>
     a.find
       ? line(
           'search',
-          `look for${quoted(said(a, 'find'))} on the page in Chrome`,
-          `Looked for${quoted(said(a, 'find'))} on the page in Chrome`
+          `look for${quoted(said(a, 'find'))} on the page`,
+          `Looked for${quoted(said(a, 'find'))} on the page`
         )
-      : line('globe', 'read the page in Chrome', 'Read the page in Chrome'),
-  click: () => line('globe', 'click on the page in Chrome', 'Clicked on the page in Chrome'),
+      : line('globe', 'read the page', 'Read the page'),
+  click: () => line('globe', 'click on the page', 'Clicked on the page'),
   type: (a) =>
     line(
       'edit',
-      `type${quoted(said(a, 'text'))} in Chrome`,
-      `Typed${quoted(said(a, 'text'))} in Chrome`
+      `type${quoted(said(a, 'text'))} in the browser`,
+      `Typed${quoted(said(a, 'text'))} in the browser`
     ),
   press: (a) =>
-    line('globe', `press ${said(a, 'key')} in Chrome`, `Pressed ${said(a, 'key')} in Chrome`),
-  scroll: () => line('globe', 'scroll the page in Chrome', 'Scrolled the page in Chrome'),
-  look: () => line('globe', 'look at the page in Chrome', 'Looked at the page in Chrome'),
-  attach: (a) =>
-    line('clip', `add ${file(a)} to the page in Chrome`, `Added ${file(a)} to the page in Chrome`),
-  tabs: () => line('globe', 'check its tabs in Chrome', 'Checked its tabs in Chrome'),
-  close: () => line('globe', 'close a tab in Chrome', 'Closed a tab in Chrome'),
+    line(
+      'globe',
+      `press ${said(a, 'key')} in the browser`,
+      `Pressed ${said(a, 'key')} in the browser`
+    ),
+  scroll: () => line('globe', 'scroll the page', 'Scrolled the page'),
+  look: () => line('globe', 'look at the page', 'Looked at the page'),
+  attach: (a) => line('clip', `add ${file(a)} to the page`, `Added ${file(a)} to the page`),
+  sign_in: () => line('key', 'sign in with your saved login', 'Signed in with your saved login'),
+  tabs: () => line('globe', 'check its tabs in the browser', 'Checked its tabs in the browser'),
+  close: () => line('globe', 'close a tab in the browser', 'Closed a tab in the browser'),
 };
 
 const OURS = new Set([
@@ -301,7 +308,7 @@ export function toolLine(name: string, args: Args = {}): ToolLine {
   const cut = name.lastIndexOf('__');
   const tool = name.slice(cut === -1 ? 0 : cut + 2);
   const source = cut === -1 ? '' : name.slice(0, cut);
-  if (source === 'chrome' && CHROME[tool]) return CHROME[tool](args);
+  if (source === 'chrome' && BROWSER[tool]) return BROWSER[tool](args);
   const ours = !source || OURS.has(source);
   if (ours && KNOWN[tool]) return KNOWN[tool](args);
 

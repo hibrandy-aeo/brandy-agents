@@ -1,5 +1,12 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { cn } from '../../../utils';
+import { toastError } from '../../../toasts';
+import { errorMessage } from '../../../utils/conversionUtils';
+import { BrowserPanel } from '../browser/BrowserPanel';
+import { openInBrowser, useBrowser } from '../browser/browser';
+import { MoreMenu } from '../menu';
+import { TerminalTab } from '../terminal/TerminalTab';
+import { openTerminal, useTerminals } from '../terminal/terminals';
 import { useThreads } from '../threads/useThreads';
 import type { IconName } from '../marks';
 import { Icon, IconBtn } from '../ui';
@@ -17,6 +24,8 @@ export function PanelTabs() {
   const { tab } = usePanel();
   const { placeId } = useHere();
   const views = useSpace().views[placeId] ?? [];
+  const terminals = useTerminals(placeId);
+  const pages = useBrowser().tabs;
   const { threads, loading, error } = useThreads();
   const waiting = threads.filter(({ group }) => group === 'waiting').length;
   const bar = useRef<HTMLDivElement>(null);
@@ -25,21 +34,44 @@ export function PanelTabs() {
     { id: 'threads', label: 'Threads', icon: 'threads' },
     { id: 'context', label: 'Context', icon: 'book' },
     { id: 'scheduled', label: 'Scheduled', icon: 'automations' },
+    ...(pages.length > 0
+      ? [{ id: 'browser' as const, label: 'Browser', icon: 'globe' as const }]
+      : []),
     ...views.map(({ id, title }) => ({
       id: `view:${id}` as const,
       label: title,
       icon: 'view' as const,
     })),
+    ...terminals.map(({ id, title }) => ({
+      id: `term:${id}` as const,
+      label: title,
+      icon: 'terminal' as const,
+    })),
   ];
   // A tab of another brand is not here.
   const current = tabs.some(({ id }) => id === tab) ? tab : 'threads';
   const view = views.find(({ id }) => `view:${id}` === current);
+  const terminal = terminals.find(({ id }) => `term:${id}` === current);
+
+  useEffect(() => {
+    bar.current
+      ?.querySelector('[aria-selected="true"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [current, tabs.length]);
 
   const addView = async () => {
     const id = newId('view');
     await setViews(placeId, [...views, { id, title: 'New view' }]);
     setPanel({ tab: `view:${id}` });
   };
+
+  const addTerminal = () =>
+    openTerminal(placeId).catch((error) =>
+      toastError({
+        title: 'Could not open a terminal',
+        msg: errorMessage(error, 'Try again in a moment.'),
+      })
+    );
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -67,6 +99,7 @@ export function PanelTabs() {
               type="button"
               role="tab"
               id={`b-tab-${id}`}
+              title={label}
               aria-selected={id === current}
               aria-controls="b-panel-room"
               tabIndex={id === current ? 0 : -1}
@@ -82,24 +115,35 @@ export function PanelTabs() {
             </button>
           ))}
         </div>
-        <IconBtn
-          icon="plus"
-          label="Add a view of your own"
-          className="b-sm b-panel-add"
-          onClick={() => void addView()}
+        <MoreMenu
+          label="Add to the panel"
+          align="start"
+          button={<IconBtn icon="plus" label="Add to the panel" className="b-sm b-panel-add" />}
+          items={[
+            { icon: 'globe', label: 'Browser tab', onSelect: () => void openInBrowser() },
+            { icon: 'terminal', label: 'Terminal', onSelect: () => void addTerminal() },
+            { icon: 'view', label: 'A view of your own', onSelect: () => void addView() },
+          ]}
         />
         <PanelButtons />
       </header>
       <div
         id="b-panel-room"
-        className={cn('b-panel-b', view && 'b-full')}
+        className={cn(
+          'b-panel-b',
+          (view || terminal || current === 'browser') && 'b-full',
+          terminal && 'b-term-page',
+          current === 'browser' && 'b-br-page'
+        )}
         role="tabpanel"
         aria-labelledby={`b-tab-${current}`}
       >
         {current === 'threads' && <ThreadsTab threads={threads} loading={loading} error={error} />}
         {current === 'context' && <ContextTab />}
         {current === 'scheduled' && <ScheduledTab />}
+        {current === 'browser' && <BrowserPanel />}
         {view && <CustomTab key={view.id} view={view} />}
+        {terminal && <TerminalTab key={terminal.id} terminal={terminal} />}
       </div>
     </div>
   );
