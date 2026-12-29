@@ -4,7 +4,9 @@
 
 ![Brandy gave a coffee launch to three agents. The launch email, a week of Instagram posts and a one-page PDF are done](docs/brandy-agents.jpg)
 
-Tell Brandy what you need. Brandy splits the job, gives each part to the right agent and comes back with finished files: articles, emails, posts, pictures, PDFs, Word files and short videos.
+Tell Brandy what you need. Brandy splits the job, gives each part to the right agent and comes back with finished files: articles, emails, posts, pictures, PDFs, Word and Excel files and short videos.
+
+**Use the AI plans you already pay for.** Connect your ChatGPT plan, your Claude plan, your own keys and free models on your PC, and mix them in one team.
 
 ## Get it
 
@@ -16,14 +18,17 @@ If Windows blocks the app and shows no **Run anyway**, your PC has Smart App Con
 
 **Mac:** coming soon.
 
-## Pick the AI you want
+## Use the AI you already have
 
 | | What you need |
 | --- | --- |
 | Your ChatGPT plan | Press "Continue with ChatGPT" and sign in with OpenAI |
 | Your Claude plan | Claude Code. The app helps you install it, and you sign in with Anthropic |
-| Your own API key | A key from OpenAI, Anthropic, Google, OpenRouter and others |
-| A model on your computer | A few gigabytes of free memory. Nothing you type goes to an AI service, but answers are slower and simpler |
+| Your own API key | A key from OpenAI, Anthropic, Google, xAI, Mistral, DeepSeek, OpenRouter and others |
+| A free model on your computer | The app picks one that fits your PC. Models in Ollama and LM Studio work too. Nothing you type goes to an AI service, but answers are slower and simpler |
+| Your Gemini or Grok plan | Early. Built in, but we have not tried it with a real plan yet |
+
+**Mix models in one team.** Every chat and every thread can run on a model of its own, also from different companies. Brandy can lead on your ChatGPT plan while a writer works on Claude and a small job runs on a free model. The ring in the message box shows how much of your ChatGPT or Claude limit is left.
 
 The app itself is free, and you can start without an account. Steps that need extra care, such as connecting a tool, adding a plugin or saving a login, ask for a free Brandy account with two-step sign-in.
 
@@ -32,12 +37,15 @@ The app itself is free, and you can start without an account. Steps that need ex
 - **Ten agents:** SEO, AI search, content, social, email, outreach, PR, reviews, ads and research. Change them or make your own.
 - **One chat for each brand.** It knows the brand's voice, colors, facts and files. Big jobs run side by side in threads, and agents ask each other for help.
 - **Projects inside a brand.** Each has its own chat, files and instructions, and still knows the brand.
-- **Real files.** They open next to the chat and are saved in a normal folder on your computer. The Library lists every file and chat.
+- **Real files.** Agents read and make PDF, Word and Excel, build web pages with a live preview, and make carousels and short videos. Files open next to the chat and are saved in a normal folder on your computer. The Library lists every file and chat.
 - **Workflows.** 13 ready jobs in several steps, such as a weekly search report, or a brief that becomes an article and a week of posts.
 - **Plugins.** Tools, skills and guardrails on one page. Skills are guides for jobs such as an SEO audit or a content brief. Upload a plugin, write your own or add a marketplace from GitHub. The app shows you what is inside first.
+- **Attach anything.** Files, whole folders, screenshots or your voice. Give a picture and say "make it like this".
+- **Memory.** Agents remember what you tell them. It stays on your computer, and you can read, change or turn it off.
 - **Schedules.** Let a report or a check run every week. The app has to run for that, and it can do so in the background.
 - **Work in Chrome.** Agents use tabs of their own while you keep yours. The extension is not in the Chrome Web Store yet, so you add it by hand. The app shows you how.
 - **More than 200 tools to connect,** plus any MCP server.
+- **App lock.** Lock the app with Windows Hello, and keep logins encrypted by Windows.
 - **Free marketing checks.** Page and site checks, AI readiness, dead links that AI assistants invent, wasted ad spend and more. They run on your computer.
 
 ![The Agents page: Brandy leads ten agents, from the SEO Specialist to the Market Researcher](docs/agents.png)
