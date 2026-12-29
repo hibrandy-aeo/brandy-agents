@@ -55,7 +55,7 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const DAY = '(Sun|Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat)((?:day|sday|nesday|rsday|urday)?)';
 const MONTH = '(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*';
-const WRITTEN = new RegExp(`\\b${DAY}(\\.?,?\\s+)(?:${MONTH}\\.?\\s+(\\d{1,2})|(\\d{1,2})\\.?\\s+${MONTH})\\b(?:,?\\s+(\\d{4}))?`, 'gi');
+const WRITTEN = new RegExp(`\\b${DAY}(\\.?,?\\s+\\(?)(?:${MONTH}\\.?\\s+(\\d{1,2})|(\\d{1,2})\\.?\\s+${MONTH})\\b(?:,?\\s+(\\d{4}))?`, 'gi');
 
 /**
  * Models often take the weekdays of the wrong year. The date counts, and the day is put right.
@@ -79,5 +79,25 @@ export function mendDays(text, now = new Date()) {
     fixed.push(`${whole.slice(0, short.length + rest.length)} ${whole.slice(short.length + rest.length + gap.length)}`);
     return word + whole.slice(short.length + rest.length);
   });
-  return { text: mended, fixed };
+  return { text: mended.replace(/^\s*\|.*\|\s*$/gm, (row) => mendRow(row, fixed)), fixed };
+}
+
+const WEEKDAY_CELL = new RegExp(`^(\\W*)${DAY}(\\W*)$`, 'i');
+const DATE_CELL = new RegExp(`^\\W*(?:(\\d{4})-(\\d\\d)-(\\d\\d)|${MONTH}\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})|(\\d{1,2})\\.?\\s+${MONTH}\\s+(\\d{4}))\\W*$`, 'i');
+
+/** A calendar often has the weekday and the date in two columns. */
+function mendRow(row, fixed) {
+  const cells = row.split('|');
+  const dated = cells.map((cell) => DATE_CELL.exec(cell)).filter(Boolean);
+  const named = cells.map((cell, i) => [i, WEEKDAY_CELL.exec(cell)]).filter(([, found]) => found);
+  if (dated.length !== 1 || named.length !== 1) return row;
+  const [, isoYear, isoMonth, isoDay, before, dayAfter, yearAfter, dayBefore, after, yearBefore] = dated[0];
+  const month = isoMonth ? Number(isoMonth) - 1 : MONTHS.indexOf((before ?? after).slice(0, 3).toLowerCase());
+  const right = new Date(Number(isoYear ?? yearAfter ?? yearBefore), month, Number(isoDay ?? dayAfter ?? dayBefore));
+  const [at, [, open, short, rest, close]] = named[0];
+  const name = DAYS[right.getDay()];
+  if (right.getMonth() !== month || name.slice(0, 3).toLowerCase() === short.slice(0, 3).toLowerCase()) return row;
+  fixed.push(`${short}${rest} ${dated[0][0].trim()}`);
+  cells[at] = `${open}${rest ? name : name.slice(0, 3)}${close}`;
+  return cells.join('|');
 }

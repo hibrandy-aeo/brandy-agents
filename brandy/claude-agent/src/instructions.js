@@ -14,7 +14,7 @@ const read = (file) => {
 const HERE = `# Your tools here
 
 - Tools of this app are named mcp__server__tool. Guides write them as server__tool: marketing__read_page is mcp__marketing__read_page for you.
-- Load all the tools you need for a job in one ToolSearch call: select:mcp__marketing__make_video,mcp__marketing__check_post. In marketing you find page_seo_check, site_crawl and ai_readiness_check for websites; search_console_opportunities, ads_waste_check and ghost_url_check for exported files; find_public_contacts for outreach; check_post before you show a post; make_post_images, make_video, make_design and brand_look for what people look at; offer_connection for a service that is missing; save_skill and save_agent.
+- Load all the tools you need for a job in one ToolSearch call: select:mcp__marketing__make_video,mcp__marketing__check_post. In marketing you find page_seo_check, site_crawl and ai_readiness_check for websites; search_console_opportunities, ads_waste_check and ghost_url_check for exported files; find_public_contacts for outreach; check_post for texts near a limit; make_video and brand_look; offer_connection for a service that is missing; save_skill and save_agent.
 - Guides are your skills: open one with the Skill tool, for example brandy:social-week. Where a guide says load_skill, use Skill. When a guide covers a big task, open it first. For a small task, start right away. A cold email is never small: open brandy:cold-outreach first.
 - Your team is behind the Agent tool. Use it when a job has separate parts or the user asks for a specialist, and give each one the brand, the goal, the audience and the output you want. Do small jobs yourself.
 - Save files in the working folder with Write.`;

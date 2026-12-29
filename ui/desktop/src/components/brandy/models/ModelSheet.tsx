@@ -27,24 +27,34 @@ const LABELS: Record<ModelStep['at'], string> = {
 export function ModelSheet({
   sessionId = null,
   alsoNew = false,
+  agent,
   current,
   start = { at: 'choose' },
   onChanged,
+  onAgentPick,
   onClose,
 }: {
   sessionId?: string | null;
   /** The main chat also sets what new threads start with. */
   alsoNew?: boolean;
+  /** The agent it is for. Then no chat changes, only what its next threads start with. */
+  agent?: string;
   current: Chosen | null;
   start?: ModelStep;
   onChanged?: (chosen: Chosen) => void;
+  onAgentPick?: (pick: Pick | null) => Promise<void>;
   onClose: () => void;
 }) {
   const [step, setStep] = useState(start);
   const navigate = useNavigate();
   const change = useChangeModel(sessionId, alsoNew);
 
+  const pickForAgent = async (choice: Pick | null) => {
+    await onAgentPick!(choice);
+    onClose();
+  };
   const pick = async (choice: Pick, service: string) => {
+    if (agent) return pickForAgent(choice);
     if (await change(choice, service, current)) {
       onChanged?.({ model: choice.model, provider: choice.provider });
       onClose();
@@ -60,7 +70,14 @@ export function ModelSheet({
           key={step.first}
           first={step.first}
           current={current}
-          onlyHere={!!sessionId && !alsoNew}
+          about={
+            agent
+              ? `New threads and scheduled tasks of ${agent} start with this model.`
+              : sessionId && !alsoNew
+                ? 'Only this thread changes. The main chat sets the model for new threads.'
+                : 'New threads start with this model. An agent can have its own, see Agents.'
+          }
+          onSameAsBrandy={agent ? () => void pickForAgent(null) : undefined}
           onPick={(choice, service) => void pick(choice, service)}
           onAddService={() => setStep({ at: 'services' })}
           onDownload={() => {

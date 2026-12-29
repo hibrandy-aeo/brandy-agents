@@ -16,7 +16,9 @@ import { getEffectiveWorkingDir, getInitialWorkingDir } from '../../../utils/wor
 import ChatInput from '../../ChatInput';
 import { useConfig } from '../../ConfigContext';
 import { AgentChip } from '../composer';
+import { AgentModel } from '../models/AgentModel';
 import { useAgents } from '../useAgents';
+import { useAgentModels } from '../workflows/store';
 import { createMainChat, createThread, threadPath, useStart } from './chat';
 import { useHere } from './here';
 import { LeadHead } from './LeadHead';
@@ -81,6 +83,7 @@ export function Composer({
   const availability = useVoiceAvailability();
   const { droppedFiles, setDroppedFiles, handleDrop, handleDragOver } = useFileDrop();
   const [agentName, setAgentName] = useState(request?.agent ?? null);
+  const agentModels = useAgentModels();
   const agent = agents.find(({ name }) => name === agentName) ?? null;
   const [starter, setStarter] = useState(request?.draft ?? '');
   const [quote, setQuote] = useState(request?.quote ?? null);
@@ -208,6 +211,7 @@ export function Composer({
           ? 'Ask Brandy a question or start a task'
           : 'Describe the job in your own words'
       }
+      modelOfAgent={agent && agentModels[agent.name] && <AgentModel agent={agent.name} />}
       where={place === 'thread' && <WherePick folder={ownDir} onFolder={pickDir} />}
       leading={
         place === 'thread' && (

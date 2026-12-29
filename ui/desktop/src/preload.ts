@@ -407,6 +407,7 @@ const brandyAPI: BrandyApi = {
     connect: () => ipcRenderer.invoke('brandy-claude-connect'),
     cancel: () => ipcRenderer.invoke('brandy-claude-cancel'),
     gauge: (sessionId) => ipcRenderer.invoke('brandy-claude-gauge', sessionId),
+    names: () => ipcRenderer.invoke('brandy-claude-names'),
   },
   plans: {
     states: () => ipcRenderer.invoke('brandy-plan-states'),

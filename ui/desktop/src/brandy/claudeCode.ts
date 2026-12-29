@@ -9,9 +9,13 @@ import type { ClaudeProblem, ClaudeState } from './api';
 
 /** The first version that takes its settings the way the agents' engine hands them over. */
 const OLDEST = [2, 1, 327];
+/** The first version that knows today's models. Under an older one "opus" means a model of the past. */
+const RECENT = [2, 1, 354];
 const QUICK = 30_000;
 const UNHURRIED = 2 * 60_000;
 const PATIENCE = 10 * 60_000;
+/** Not PATIENCE itself, because only a program that the user waits for can be cancelled. */
+const UPDATE = PATIENCE + 1;
 
 interface Command {
   file: string;
@@ -53,8 +57,14 @@ class Failed extends Error {
   }
 }
 
+interface Program {
+  file: string;
+  version: number[];
+}
+
 const newer = (a: number[], b: number[]) =>
   a.reduce((found, part, index) => found || part - (b[index] ?? 0), 0);
+const isRecent = (program: Program | null) => !!program && newer(program.version, RECENT) >= 0;
 
 /** Windows programs come with a small command file beside them. Only the program itself can be started. */
 export function placesOf(home: string, env: Record<string, string | undefined>): string[] {
@@ -139,15 +149,16 @@ export class ClaudeCode {
     const current = () => attempt === this.attempt;
     this.set({ doing: 'looking', problem: null });
     try {
-      let file = await this.find();
+      let program = await this.find();
       if (!current()) return this.state();
-      if (!file) {
+      if (!isRecent(program)) {
         this.set({ doing: 'installing' });
-        const { code } = await this.run(this.install.file, this.install.args, PATIENCE);
+        await this.run(this.install.file, this.install.args, PATIENCE);
         if (!current()) return this.state();
-        file = await this.find();
-        if (code !== 0 || !file) throw new Failed('not-installed');
+        program = await this.find();
       }
+      if (!program) throw new Failed('not-installed');
+      const { file } = program;
       const part = this.run(this.getPart.file, this.getPart.args, UNHURRIED);
       let status = await this.statusOf(file);
       if (!current()) return this.state();
@@ -173,6 +184,19 @@ export class ClaudeCode {
     return this.state();
   }
 
+  /**
+   * Claude Code brings its models with it and only updates itself in a terminal. So the app asks it
+   * to, or people would work with the models of the day they connected.
+   */
+  async refresh(): Promise<void> {
+    if (this.step !== 'in' || this.doing || (await this.staysAsItIs())) return;
+    const program = await this.find();
+    if (!program) return;
+    await this.run(program.file, ['update'], UPDATE);
+    if (!isRecent(await this.find())) await this.run(this.install.file, this.install.args, UPDATE);
+    await this.look();
+  }
+
   cancel(): void {
     this.attempt++;
     this.child?.kill();
@@ -181,12 +205,12 @@ export class ClaudeCode {
   }
 
   private async check(): Promise<ClaudeState> {
-    const file = await this.find();
-    if (!file) {
+    const program = await this.find();
+    if (!program) {
       this.forget('absent');
     } else {
-      const status = await this.statusOf(file);
-      if (status.loggedIn) this.keep(file, status);
+      const status = await this.statusOf(program.file);
+      if (status.loggedIn) this.keep(program.file, status);
       else this.forget('out');
     }
     if (!this.doing) this.set({});
@@ -207,8 +231,21 @@ export class ClaudeCode {
     fs.rmSync(this.file, { force: true });
   }
 
-  /** The newest one, or null when there is none that is new enough. */
-  private async find(): Promise<string | null> {
+  /** Whether the user told Claude Code not to update. */
+  private async staysAsItIs(): Promise<boolean> {
+    let own: Record<string, string> = {};
+    try {
+      const file = path.join(this.home, '.claude', 'settings.json');
+      own = JSON.parse(fs.readFileSync(file, 'utf8')).env ?? {};
+    } catch {
+      // No settings of their own.
+    }
+    const env = { ...(await this.env()), ...own };
+    return !!(env.DISABLE_AUTOUPDATER || env.DISABLE_UPDATES);
+  }
+
+  /** The newest one, or null when there is none that is new enough to work with. */
+  private async find(): Promise<Program | null> {
     const places = [...new Set(placesOf(this.home, await this.env()))].filter((file) =>
       fs.existsSync(file)
     );
@@ -220,7 +257,7 @@ export class ClaudeCode {
       })
     );
     const [best] = found.sort((a, b) => newer(b.version, a.version));
-    return best && newer(best.version, OLDEST) >= 0 ? best.file : null;
+    return best && newer(best.version, OLDEST) >= 0 ? best : null;
   }
 
   private async statusOf(file: string): Promise<Status> {

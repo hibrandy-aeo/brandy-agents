@@ -10,6 +10,7 @@ import {
 import { brandOfProject, openProjectOf } from '../../../brandy/projects';
 import { setBrandFolder } from '../../../utils/workingDir';
 import { BUILT_IN_WORKFLOWS } from './library';
+import type { Chosen } from '../models/useChangeModel';
 import type { Space, SpaceView, ThreadNote } from '../threads/types';
 import type { Automation, Workflow, WorkflowRun } from './types';
 
@@ -29,6 +30,7 @@ interface Lists {
   guardrails: Partial<Guardrails>;
   space: Space;
   threads: Record<string, ThreadNote>;
+  agentModels: Record<string, Chosen>;
 }
 type Name = keyof Lists;
 
@@ -43,6 +45,7 @@ const EMPTY: Lists = {
   guardrails: {},
   space: { chats: {}, pins: {}, views: {} },
   threads: {},
+  agentModels: {},
 };
 const state: Lists = { ...EMPTY };
 const loaded = new Set<Name>();
@@ -165,6 +168,12 @@ export function useRuns(): WorkflowRun[] {
 
 export function useRun(sessionId: string): WorkflowRun | undefined {
   return useList('runs').find((run) => run.sessionId === sessionId);
+}
+
+/** Also while it waits for the user's yes to a step. */
+export async function isRunning(sessionId: string): Promise<boolean> {
+  const run = (await ensure('runs')).find((item) => item.sessionId === sessionId);
+  return run?.status === 'running' || run?.status === 'waiting';
 }
 
 export async function putRun(run: WorkflowRun): Promise<void> {
@@ -390,6 +399,17 @@ export const setPins = (brand: string, files: string[]) =>
 
 export const setViews = (brand: string, views: SpaceView[]) =>
   change('space', (space) => ({ ...space, views: { ...space.views, [brand]: views } }));
+
+// The model of each agent that has one of its own, by the name of the agent
+
+export const useAgentModels = (): Record<string, Chosen> => useList('agentModels');
+
+export const readAgentModels = () => ensure('agentModels');
+
+export const giveAgentModel = (agent: string, chosen: Chosen | null) =>
+  change('agentModels', ({ [agent]: _before, ...rest }) =>
+    chosen ? { ...rest, [agent]: chosen } : rest
+  );
 
 // What the app knows about a thread and the engine does not
 

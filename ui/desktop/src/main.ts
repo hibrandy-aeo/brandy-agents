@@ -2130,7 +2130,11 @@ async function appMain() {
   // Register global shortcuts based on settings
   registerGlobalShortcuts();
 
-  session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
+  // Only for our own backend: online services refuse a request that comes from "localhost".
+  const nearby = ['http', 'https', 'ws', 'wss'].flatMap((scheme) =>
+    ['127.0.0.1', 'localhost'].map((host) => `${scheme}://${host}/*`)
+  );
+  session.defaultSession.webRequest.onBeforeSendHeaders({ urls: nearby }, (details, callback) => {
     details.requestHeaders['Origin'] = 'http://localhost:5173';
     callback({ cancel: false, requestHeaders: details.requestHeaders });
   });

@@ -1,3 +1,5 @@
+import { getToolRequests, getToolResponses, type Message } from '../../../types/message';
+
 /** What a step does to the computer, so it can be shown as code instead of a list of values. */
 export type Work =
   | { kind: 'command'; command: string; folder: string }
@@ -49,4 +51,20 @@ function diffOf(before: string, after: string): string {
     ...marked('+', next.slice(top, next.length - end)),
     ...marked(' ', old.slice(old.length - end)),
   ].join('\n');
+}
+
+/** The files that these steps wrote or changed, each once, as the model named them. */
+export function filesWritten(messages: Message[]): string[] {
+  const failed = new Set(
+    messages.flatMap(getToolResponses).flatMap(({ id, toolResult }) => {
+      const { status, value } = toolResult as { status?: string; value?: { isError?: boolean } };
+      return status === 'error' || value?.isError ? [id] : [];
+    })
+  );
+  const paths = messages.flatMap(getToolRequests).flatMap(({ id, toolCall }) => {
+    const { value } = toolCall as { value?: { arguments?: Record<string, unknown> } };
+    const work = failed.has(id) ? undefined : workOf(value?.arguments ?? {});
+    return work && work.kind !== 'command' ? [work.path] : [];
+  });
+  return [...new Set(paths)];
 }

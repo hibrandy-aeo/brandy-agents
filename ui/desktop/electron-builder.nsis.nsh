@@ -3,6 +3,26 @@
   StrCpy $isForceCurrentInstall "1"
 !macroend
 
+# Chrome runs a program of the app for the extension and starts it again within half a minute, also
+# while the app is closed. It would block its own file halfway through, and the check for running
+# programs overlooks it, because Windows PowerShell counts a single process as none.
+# The app writes the keys again at every start.
+!macro letGoOfChrome
+  DeleteRegKey HKCU "Software\Google\Chrome\NativeMessagingHosts\com.hibrandy.agents"
+  DeleteRegKey HKCU "Software\Microsoft\Edge\NativeMessagingHosts\com.hibrandy.agents"
+  DeleteRegKey HKCU "Software\Chromium\NativeMessagingHosts\com.hibrandy.agents"
+  nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -C "Get-CimInstance -ClassName Win32_Process | ? {$$_.Name -eq 'brandy-tools.exe' -and $$_.CommandLine -like '*chrome-extension:*'} | % { Stop-Process -Id $$_.ProcessId -Force }"`
+  Pop $0
+!macroend
+
+!macro customInit
+  !insertmacro letGoOfChrome
+!macroend
+
+!macro customUnInit
+  !insertmacro letGoOfChrome
+!macroend
+
 # The setup file keeps a copy of itself for updates that only fetch what changed. This app does not
 # use those, and the copy takes 230 MB on the system drive.
 !macro customInstall
@@ -13,9 +33,6 @@
   ${ifNot} ${isUpdated}
     RMDir /r "$LOCALAPPDATA\brandy-agents-updater"
     RMDir /r "$LOCALAPPDATA\BrandyAgents"
-    DeleteRegKey HKCU "Software\Google\Chrome\NativeMessagingHosts\com.hibrandy.agents"
-    DeleteRegKey HKCU "Software\Microsoft\Edge\NativeMessagingHosts\com.hibrandy.agents"
-    DeleteRegKey HKCU "Software\Chromium\NativeMessagingHosts\com.hibrandy.agents"
   ${endIf}
 !macroend
 

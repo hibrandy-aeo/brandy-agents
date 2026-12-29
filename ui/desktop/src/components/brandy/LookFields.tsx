@@ -3,6 +3,7 @@ import type { Brand, Look, ShownLook } from '../../brandy/api';
 import { errorMessage } from '../../utils/conversionUtils';
 import { Btn, Problem } from './ui';
 import { useKept } from './kept';
+import { lookKey } from './look';
 import '../../styles/brandy-look.css';
 
 /** What Brandy's own files look like, until the user has a brand of their own. */
@@ -89,7 +90,7 @@ function Color({
 
 /** The colors, logo and headlines of everything agents make for this brand. Saves by itself. */
 export function LookFields({ brand }: { brand: Pick<Brand, 'id' | 'name' | 'website'> }) {
-  const [look, setLook] = useKept<ShownLook | null>(`look of ${brand.id}`, null);
+  const [look, setLook] = useKept<ShownLook | null>(lookKey(brand.id), null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
   const [problem, setProblem] = useState('');

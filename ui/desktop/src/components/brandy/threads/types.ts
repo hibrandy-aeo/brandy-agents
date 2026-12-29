@@ -18,6 +18,8 @@ export interface ThreadNote {
   /** The agent that works in it. Empty for Brandy. */
   agent?: string;
   brand?: string;
+  /** The service of the model it started with. */
+  service?: string;
   createdAt?: string;
   /** The chat that started it and waits for what comes out. */
   lead?: string;

@@ -70,6 +70,18 @@ h1 b,h2 b,h1 em,h2 em{font-weight:inherit;font-style:normal;color:var(--hi)}
 .tall .s-cover .in,.tall .s-cta .in{justify-content:center}
 .has-photo .in{top:calc(var(--h)*.4);bottom:calc(var(--bot) + var(--u)*2)}
 .tall .in{bottom:calc(var(--bot) + var(--u)*6)}
+/* a drawing above its words, and under them who it is from */
+.art{left:0;top:0;width:100%;height:57%;object-fit:cover}
+.has-art .in{justify-content:center;top:calc(var(--h)*.57 + var(--u)*4);bottom:calc(var(--bot) + var(--u)*8)}
+.has-art h1{font-size:calc(var(--u)*9.4*var(--k))}
+.has-art .top{top:auto;bottom:var(--bot);font-size:calc(var(--u)*3)}
+.wide .art{left:52%;width:48%;height:100%}
+.wide .has-art .in{top:calc(var(--u)*9);right:52%}
+.wide .has-art .top{right:52%}
+.wide .has-art h1{font-size:calc(var(--u)*11*var(--k));max-width:none}
+/* a logo without letters gets the name of the brand beside it */
+.who b{display:none;font-weight:750;font-size:1.15em}
+.who .sign+b{display:inline}
 /* wide: the title on the left, what it says on the right */
 .wide .s{--pad:calc(var(--u)*9)}
 .wide .split .in{display:grid;grid-template-columns:1fr 1.08fr;gap:calc(var(--u)*8);align-items:center}

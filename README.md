@@ -28,7 +28,7 @@ If Windows blocks the app and shows no **Run anyway**, your PC has Smart App Con
 | A free model on your computer | The app picks one that fits your PC. Models in Ollama and LM Studio work too. Nothing you type goes to an AI service, but answers are slower and simpler |
 | Your Gemini or Grok plan | Early. Built in, but we have not tried it with a real plan yet |
 
-**Mix models in one team.** Every chat and every thread can run on a model of its own, also from different companies. Brandy can lead on your ChatGPT plan while a writer works on Claude and a small job runs on a free model. The ring in the message box shows how much of your ChatGPT or Claude limit is left.
+**Mix models in one team.** One model for Brandy, another for each agent, also from different companies. Brandy can lead on your ChatGPT plan while a writer works on your Claude plan and a small job runs on a free model. On the Agents page, press **Same as Brandy** on an agent and choose its model. It counts for new threads and scheduled tasks, and you can still switch any chat or thread in its message box. The ring in the message box shows how much of your ChatGPT or Claude limit is left.
 
 The app itself is free, and you can start without an account. Steps that need extra care, such as connecting a tool, adding a plugin or saving a login, ask for a free Brandy account with two-step sign-in.
 

@@ -88,3 +88,10 @@ test('summing up the chat shows while it runs, not when it is over', () => {
   assert.deepEqual(seen(messages.slice(0, 1)), [['tool_call', 'sum_up_chat', {}]]);
   assert.deepEqual(seen(run(begins('a', 'compact'))).length, 1);
 });
+
+test('a connected tool that is out of reach is no part of the answer', () => {
+  const says = (text) => ({ method: 'session/update', params: { sessionId: 's', update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text } } } });
+  const answer = says('Your post is ready.');
+  const notices = ['> **MCP server "notion" failed to start:** Run /mcp.', '> **2 MCP servers failed to start:** The tools of "a" and "b" are unavailable.'];
+  assert.deepEqual(run(...notices.map((text) => says(`\n\n${text}\n\n`)), answer), [answer]);
+});

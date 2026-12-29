@@ -11,7 +11,7 @@ const INSTRUCTIONS =
 export const MARKETING = { name: 'marketing', title: 'Marketing tools', version: '0.4.0', instructions: INSTRUCTIONS, tools: [...TOOLS, WRITE_TO_THREAD] };
 
 /** Claude Code reads a tool only when it looks for it, and each such look is a whole extra round. */
-const IN_MOST_JOBS = new Set(['read_page', 'make_document', 'checklist', 'remember', 'start_thread', 'message_thread']);
+const IN_MOST_JOBS = new Set(['read_page', 'make_document', 'checklist', 'remember', 'start_thread', 'message_thread', 'make_design', 'make_post_images']);
 const listed = ({ run: _run, ...tool }) => ({
   ...forThisBrand(tool),
   ...(IN_MOST_JOBS.has(tool.name) && { _meta: { 'anthropic/alwaysLoad': true } }),
@@ -49,8 +49,8 @@ export async function handle(msg, server = MARKETING) {
         for (const k of t.inputSchema.required) if (args[k] === undefined || args[k] === '') throw new Error(`"${k}" is missing.`);
         const result = await t.run(args, params._meta);
         if (result.content) return ok(result);
-        const { text, artifact, show = artifact && { brandyArtifact: artifact } } = typeof result === 'string' ? { text: result } : result;
-        const content = [{ type: 'text', text }];
+        const { text, artifact, picture, show = artifact && { brandyArtifact: artifact } } = typeof result === 'string' ? { text: result } : result;
+        const content = [{ type: 'text', text }, ...(picture ? [{ type: 'image', data: picture, mimeType: 'image/jpeg' }] : [])];
         // The app draws its cards from this part. The engine keeps it out of what the model reads.
         // Claude Code would read that part instead of the text and drop it, so there it travels as marked text.
         if (show && params._meta?.['claudecode/toolUseId'])

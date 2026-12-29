@@ -75,6 +75,8 @@ export function readSlides(input) {
 
 const labelled = (line) => /^\**([^:*]{1,40}?)\**\s*:\s*\**\s*(.+)$/.exec(line.replace(BULLET, ''));
 
+const DRAWING = /\.(svg|png|gif)$/i;
+
 /** What kind of slide the words make. */
 export function kindOf(slide, index, count) {
   const { title, text, image } = slide;
@@ -175,13 +177,13 @@ const pill = (act) => (act ? `<div class="pill" data-in="pop">${esc(act)}</div>`
 
 function inner(kind, slide, context) {
   const { title, text, image } = slide;
-  const { files, look, count } = context;
+  const { look, count, files } = context;
   const note = slide.note ? `<p class="note" data-in="up">${rich(slide.note)}</p>` : '';
   const wrap = (a, b, end = '') => `<div class="a">${a}</div>${b || note ? `<div class="b">${b}${note}${end}</div>` : ''}`;
   switch (kind) {
     case 'cover': {
       const { rest, act } = count === 1 && title ? takeAct(lines(text)) : { rest: lines(text), act: '' };
-      return heading('h1', title || text) + (title ? paragraph(rest.join('\n')).replace(/<p /g, '<p class="lead" ') : '') + note + pill(act);
+      return heading('h1', title || text) + (title ? paragraph(rest.join('\n')).replace(/<p /g, '<p class="lead" ') : '') + note + (DRAWING.test(image ?? '') ? '' : pill(act));
     }
     case 'cta': {
       const { rest, act } = takeAct(lines(text));
@@ -224,7 +226,7 @@ function toneOf(kind, index, style) {
 }
 
 /** Where you are in a carousel. Stories move on by themselves, so there is nothing to swipe. */
-const place = (index, count, shape) =>
+const placeOf = (index, count, shape) =>
   index === 0 && !shape.startsWith('tall') ? `<span class="swipe">Swipe ${ARROW}</span>` : `<span class="count">${index + 1}/${count}</span>`;
 
 /** The picture itself, with a soft copy behind it that shows when its shape does not fit. */
@@ -234,27 +236,31 @@ const wholePicture = (address) => `<section class="s s-photo"><img class="photo 
  * The page that holds all slides of one size.
  * `files` turns the path of a picture into the address the page can load it from.
  */
-export function slidesPage({ slides, size, look, style = 'bold', files, film = false }) {
+export function slidesPage({ slides, size, look, style = 'bold', files, film = false, alone = false }) {
   const { width, height } = size;
   const ratio = width / height;
   const unit = Math.min(width, height * 0.8) / 100;
   const all = tones(look.color, look.accent);
-  const count = slides.length;
+  // Posts of their own on one page: each is the first and only slide of its kind.
+  const count = alone ? 1 : slides.length;
   const logo = look.logo ? files(look.logo) : '';
   const shape = ratio > 1.3 ? 'wide' : ratio < 0.65 ? 'tall narrow' : 'narrowish';
   const body = slides
-    .map((slide, index) => {
+    .map((slide, place) => {
+      const index = alone ? 0 : place;
       const kind = kindOf(slide, index, count);
       if (kind === 'photo') return wholePicture(files(slide.image));
-      const tone = all[toneOf(kind, index, style)];
-      const photo = kind === 'cover' && slide.image;
+      const tone = all[alone && style === 'bold' ? ['color', 'paper', 'second'][place % 3] : toneOf(kind, index, style)];
+      // A photo fills the slide with the words on it. A drawing or a screenshot keeps its own room above them.
+      const art = kind === 'cover' && DRAWING.test(slide.image ?? '');
+      const photo = kind === 'cover' && slide.image && !art;
       const t = photo ? { ...tone, bg: '#0a0a0a', fg: '#ffffff', mut: '#e6e6e6' } : tone;
       const vars = `--bg:${t.bg};--fg:${t.fg};--hi:${t.hi};--onhi:${t.onhi};--pill:${t.pill};--onpill:${t.onpill};--rib:${t.rib};--mut:${t.mut};--card:${t.card};--bar:${t.bar}`;
-      const who = logo || look.name ? `<span class="who">${logo ? `<img class="logo" src="${logo}" alt="">` : esc(look.name)}</span>` : '<span></span>';
+      const who = logo || look.name ? `<span class="who">${logo ? `<img class="logo" src="${logo}" alt="">${look.name ? `<b>${esc(look.name)}</b>` : ''}` : esc(look.name)}</span>` : '<span></span>';
       const middle = ['cover', 'cta', 'quote'].includes(kind) ? '' : ' split';
-      return `<section class="s s-${kind}${middle}${photo ? ' has-photo' : ''}" style="${vars}">${
-        photo ? `<img class="photo" data-in="zoom" src="${files(slide.image)}" alt=""><div class="shade" data-in="still"></div>` : ribbon(index, count, width, height, film || kind === 'cover' || kind === 'cta')
-      }<div class="top"${photo ? ' data-in="still"' : ''}>${who}${count > 1 && !film ? place(index, count, shape) : ''}</div><div class="in">${inner(kind, slide, { files, look, count })}</div></section>`;
+      return `<section class="s s-${kind}${middle}${photo ? ' has-photo' : art ? ' has-art' : ''}" style="${vars}">${
+        art ? `<img class="art" data-in="zoom" src="${files(slide.image)}" alt="">` : photo ? `<img class="photo" data-in="zoom" src="${files(slide.image)}" alt=""><div class="shade" data-in="still"></div>` : ribbon(index, count, width, height, film || kind === 'cover' || kind === 'cta')
+      }<div class="top"${photo ? ' data-in="still"' : ''}>${who}${art ? `<span>${esc(takeAct(lines(slide.text)).act)}</span>` : count > 1 && !film ? placeOf(index, count, shape) : ''}</div><div class="in">${inner(kind, slide, { files, look, count })}</div></section>`;
     })
     .join('\n');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/studio/base.css"><link rel="stylesheet" href="/studio/slides.css"><style>@page{size:${width}px ${height}px;margin:0}:root{--w:${width}px;--h:${height}px;--u:${unit}px}</style></head><body class="${shape} ${look.headline}">${body}<script src="/studio/page.js"></script></body></html>`;

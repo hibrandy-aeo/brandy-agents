@@ -30,8 +30,8 @@ export class Plan extends Chats {
   signedIn = false;
 
   /** `out` sends a message to the engine, `on` one to the program. */
-  constructor(kind, configDir, shared, { out, on, signInBy, waitMs = TOOLS_WAIT_MS }) {
-    super(configDir, shared);
+  constructor(kind, configDir, { shared, services } = {}, { out, on, signInBy, waitMs = TOOLS_WAIT_MS }) {
+    super(configDir, shared, services);
     Object.assign(this, { vendor: VENDORS[kind], out, on, signInBy, waitMs });
   }
 

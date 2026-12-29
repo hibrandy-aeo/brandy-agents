@@ -185,6 +185,8 @@ interface ChatInputProps {
   /** Where the work goes, at the start of the line under the box. */
   where?: React.ReactNode;
   placeholder?: string;
+  /** In place of the model menu, before the first message to an agent with a model of its own. */
+  modelOfAgent?: React.ReactNode;
 }
 
 export default function ChatInput({
@@ -225,6 +227,7 @@ export default function ChatInput({
   leading,
   where,
   placeholder,
+  modelOfAgent,
 }: ChatInputProps) {
   const [_value, setValue] = useState(initialValue);
   const [displayValue, setDisplayValue] = useState(initialValue); // For immediate visual feedback
@@ -1460,7 +1463,8 @@ export default function ChatInput({
         {where}
         <PermissionSwitch sessionId={sessionId} />
         <span className="b-grow" />
-        {!opening && (
+        {modelOfAgent}
+        {!opening && !modelOfAgent && (
           <ModelMenu
             sessionId={sessionId}
             alsoNew={place === 'lead'}

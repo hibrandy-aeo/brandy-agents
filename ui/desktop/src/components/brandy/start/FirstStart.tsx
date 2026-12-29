@@ -264,7 +264,7 @@ function Online({ onLocal }: { onLocal: () => void }) {
       <ChooseModel
         first={step.service}
         current={null}
-        onlyHere={false}
+        about="New threads start with this model."
         onPick={(choice, service) => void pick(choice, service)}
         onAddService={back}
         onDownload={onLocal}

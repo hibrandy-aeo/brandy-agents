@@ -24,6 +24,7 @@ import {
   readPlace,
   readProjects,
   removeAutomation,
+  readAgentModels,
 } from './store';
 import type { Automation, AutomationTrigger, Workflow } from './types';
 
@@ -73,7 +74,13 @@ export async function createAutomation(
   const id = before?.id ?? `${slugifyName(draft.name) || 'automation'}-${Date.now().toString(36)}`;
   const recipe = draft.workflow
     ? automationRecipe(draft.workflow, draft.values ?? {}, agents, draft.readOnly, about)
-    : scheduledTaskRecipe(draft.agent ?? null, draft.task ?? '', draft.readOnly, about);
+    : scheduledTaskRecipe(
+        draft.agent ?? null,
+        draft.task ?? '',
+        draft.readOnly,
+        about,
+        draft.agent ? (await readAgentModels())[draft.agent.name] : undefined
+      );
   const onOpen = draft.trigger === 'app-open';
   let paused = false;
   if (before) {

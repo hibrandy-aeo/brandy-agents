@@ -47,6 +47,7 @@
 
   /** Puts a plate behind a logo that would be hard to see where it stands. */
   function placeLogo(img) {
+    if (img.naturalWidth < img.naturalHeight * 1.4) img.classList.add('sign');
     const c = document.createElement('canvas');
     c.width = 96;
     c.height = 48;

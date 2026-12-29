@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { placesFrom } from '../src/chats.js';
 import { plainPrompt } from '../src/instructions.js';
 import { namesUnder, permission, toolName } from '../src/permission.js';
 import { oneShell, Sessions } from '../src/session.js';
@@ -149,6 +150,23 @@ test('our own tools come from the one program for all chats, which hears whose c
   const [same, own] = open([other, api]);
   assert.deepEqual(same, other);
   assert.equal(own.command, 'brandy-tools');
+  sessions.close();
+});
+
+test('the way to a connected tool leads through the app, which signs in there', () => {
+  const { config, work } = setUp();
+  const [shared, services] = placesFrom({ BRANDY_TOOLS_SERVICES_URL: 'http://127.0.0.1:99/connected/', BRANDY_TOOLS_SERVICES_KEY: 'k' });
+  const sessions = new Sessions(config, shared, services);
+  const open = (server) => sessions.prepare({ method: 'session/new', params: { cwd: work, mcpServers: [server] } }).params.mcpServers[0];
+  const tool = { type: 'http', name: 'My Tool', url: 'https://tool.test/mcp', headers: [] };
+  assert.deepEqual(open(tool), {
+    type: 'http',
+    name: 'mytool',
+    url: 'http://127.0.0.1:99/connected/My%20Tool?to=https%3A%2F%2Ftool.test%2Fmcp',
+    headers: [{ name: 'Authorization', value: 'Bearer k' }],
+  });
+  const withKey = { ...tool, name: 'crm', headers: [{ name: 'Authorization', value: 'Bearer own' }] };
+  assert.deepEqual(open(withKey), withKey);
   sessions.close();
 });
 

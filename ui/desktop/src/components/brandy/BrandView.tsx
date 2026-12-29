@@ -6,6 +6,8 @@ import { toastError, toastSuccess } from '../../toasts';
 import { errorMessage } from '../../utils/conversionUtils';
 import { askForJson } from './askOnce';
 import { Instructions } from './Instructions';
+import { keep } from './kept';
+import { lookKey } from './look';
 import { LookFields } from './LookFields';
 import { Btn, Confirm, Field, Page, Problem, Tabs } from './ui';
 import { refreshAutomations } from './workflows/automations';
@@ -161,6 +163,7 @@ function BrandForm({
       if (!brand && words.website.trim()) {
         void window.electron.brandy.look
           .fromSite(id, words.website.trim())
+          .then((look) => keep(lookKey(id), look))
           .catch((error) => console.warn('[Brandy] Could not read the look of the site:', error));
       }
       if (brand) {

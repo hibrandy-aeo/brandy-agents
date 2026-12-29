@@ -3,6 +3,8 @@
  * request and with no setting for it. What a request carries costs money or the user's allowance
  * online, and time on their computer.
  */
+import { OWN_TOOLS } from './ownTools';
+
 type Json = Record<string, unknown>;
 
 const HEAD = '# Extensions\n\nExtensions provide additional tools and context';
@@ -13,7 +15,10 @@ const PARTS: [from: string, to: string, instead: string][] = [
   [' Each of these extensions provides tools that', 'that are in your tool specification.', ''],
   ['\n\n## apps\n', 'iterate on custom HTML/CSS/JavaScript apps.', ''],
   ['\n\n## chatrecall\n', 'get first and last messages of a specific session', ''],
+  // What the engine says on a Mac or Linux, and on Windows.
   ['\n\n## developer\n', 'always use `python3` instead of `python`.', ''],
+  ['\n\n## developer\n', 'Test and verify as appropriate.', ''],
+  ['\n\n### Global Hints\n', 'These are my global goose hints.', ''],
   [
     '\n\n## autovisualiser\n',
     'bar charts for data visualization',
@@ -106,6 +111,15 @@ const NOT_OFFERED = new Set(['load']);
 const NOT_FOR_HELPERS =
   /^(apps__|chatrecall__|extensionmanager__|delegate$|marketing__(offer_connection|checklist|write_to_thread|save_\w+)$)/;
 const HELPER = 'You are a specialist marketing agent inside Brandy Agents.';
+/** An agent in a thread does the work itself: one more agent would read everything again. */
+const NOT_FOR_THREADS = /^(apps__|chatrecall__|delegate$)/;
+/** See TEAM_ROLE. */
+const THREAD = 'who leads the team, gave you this work in a thread of its own.';
+const AGENTS = '\n\n## Your agents\n';
+
+/** The engine lists the tools here that a model has to turn on before it can use them. */
+const NAMES = /(MCP tools available to enable: )(.*?)(\. Call enable_tools[^\n]*)/;
+const OURS = new Set(['autovisualiser', ...OWN_TOOLS.map((tool) => tool.split('__')[0])]);
 
 const NAMED = new Set(['properties', 'patternProperties', '$defs', 'definitions']);
 const VALUES = new Set(['default', 'enum', 'const', 'examples', 'required']);
@@ -168,12 +182,12 @@ function shorterTool(tool: Json): Json {
   return { ...tool, description: words.description, [key]: withWords(schema, words.parameters) };
 }
 
-function shorterTools(tools: Json[], isHelper: boolean): Json[] {
+function shorterTools(tools: Json[], leftOut?: RegExp): Json[] {
   const isOffered = ({ name }: Json) =>
-    !NOT_OFFERED.has(String(name)) && !(isHelper && NOT_FOR_HELPERS.test(String(name)));
+    !NOT_OFFERED.has(String(name)) && !leftOut?.test(String(name));
   return tools.flatMap((tool) => {
     if (Array.isArray(tool.functionDeclarations)) {
-      const functionDeclarations = shorterTools(tool.functionDeclarations as Json[], isHelper);
+      const functionDeclarations = shorterTools(tool.functionDeclarations as Json[], leftOut);
       return [{ ...tool, functionDeclarations }];
     }
     if (isObject(tool.function)) {
@@ -193,16 +207,79 @@ function shorterText(text: string): string {
   }, text);
 }
 
+/** From this heading to the next one, or to the list of tools. */
+function cutPart(text: string, heading: string): [rest: string, part: string] {
+  const start = text.indexOf(heading);
+  if (start < 0) return [text, ''];
+  const ends = ['\n\n## ', '\n\n# ', '\n# ', '\n\nMCP tools available to enable: ']
+    .map((next) => text.indexOf(next, start + heading.length))
+    .filter((at) => at > 0);
+  const end = Math.min(...ends, text.length);
+  return [text.slice(0, start) + text.slice(end), text.slice(start + heading.length, end)];
+}
+
+const letters = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+const firstSentence = (part: string) =>
+  /### Instructions\s+([^\n]{10,160}?[.!?])(?=\s|$)/.exec(part)?.[1] ?? '';
+
+/**
+ * A connected service brings up to a hundred names of tools and a page about itself. Until somebody
+ * in the chat mentions the service, its name is enough. To turn it on is to mention it.
+ */
+function shorterServices(text: string, chat: string): string {
+  const names = NAMES.exec(text)?.[2].split(', ') ?? [];
+  const all = new Set(names.map((name) => name.split('__')[0]).filter((name) => !OURS.has(name)));
+  const quiet = [...all].filter((name) => !chat.includes(letters(name)));
+  if (quiet.length === 0) return text;
+  let rest = text;
+  const services = quiet.map((name) => {
+    const [without, part] = cutPart(rest, `\n\n## ${name}\n`);
+    rest = without;
+    const about = firstSentence(part);
+    return about ? `${name} (${about})` : name;
+  });
+  const kept = names.filter((name) => !quiet.includes(name.split('__')[0])).join(', ');
+  return rest.replace(
+    NAMES,
+    (_all, before: string, _names, after: string) =>
+      `${before}${kept}${after} More connected services: ${services.join(', ')}. When a job needs one, call enable_tools with its name, and its tools are listed here.`
+  );
+}
+
+const isInstructions = ({ role }: Json) => role === 'system' || role === 'developer';
+
+/** What was said and done in the chat, without the instructions. */
+function chatOf(ask: Json): string {
+  const items = (ask.input ?? ask.messages ?? ask.contents) as unknown;
+  if (!Array.isArray(items)) return letters(JSON.stringify(items ?? ''));
+  return letters(JSON.stringify((items as Json[]).filter((item) => !isInstructions(item))));
+}
+
 /** Leaves everything as it is that is not a question for a model. */
 export function leaner(request: string): string {
   if (!request.includes('"tools"')) return request;
   const ask = JSON.parse(request) as Json;
   if (!Array.isArray(ask.tools)) return request;
   const { tools, ...rest } = ask;
+  const inThread = request.includes(THREAD);
+  const leftOut = request.includes(HELPER)
+    ? NOT_FOR_HELPERS
+    : inThread
+      ? NOT_FOR_THREADS
+      : undefined;
+  let chat: string | undefined;
+  const shorter = (text: string) => {
+    const short = shorterText(text);
+    const alone = inThread && short !== text ? cutPart(short, AGENTS)[0] : short;
+    if (!NAMES.test(alone)) return alone;
+    chat ??= chatOf(ask);
+    return shorterServices(alone, chat);
+  };
   return JSON.stringify({
     ...(JSON.parse(JSON.stringify(rest), (_key, value) =>
-      typeof value === 'string' ? shorterText(value) : value
+      typeof value === 'string' ? shorter(value) : value
     ) as Json),
-    tools: shorterTools(tools as Json[], request.includes(HELPER)),
+    tools: shorterTools(tools as Json[], leftOut),
   });
 }

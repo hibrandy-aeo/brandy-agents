@@ -24,6 +24,9 @@ const OWN = /^brandy:/;
 /** Summing up the chat is told like the use of a tool, but there is no input to wait for. */
 const SUMS_UP = 'compact';
 
+/** Would stand in the middle of the answer, with a hint for programmers. The agent knows it anyway and says so when it matters. */
+const OUT_OF_REACH = /^\s*> \*\*(MCP server "|\d+ MCP servers failed)/;
+
 const isEmpty = (input) => !input || Object.keys(input).length === 0;
 
 function named(call) {
@@ -55,6 +58,7 @@ export class ToolCalls {
       this.waiting.set(update.toolCallId, message);
       return [];
     }
+    if (update?.sessionUpdate === 'agent_message_chunk' && OUT_OF_REACH.test(update.content?.text)) return [];
     if (update?.sessionUpdate !== 'tool_call_update' || !this.waiting.has(update.toolCallId)) return [message];
     if (isEmpty(update.rawInput) && !update.status) return [];
     return [...this.tell(update), ...(update.status ? [message] : [])];

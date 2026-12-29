@@ -1,5 +1,7 @@
 import type { AccountNeed, AccountState } from '../../../brandy/api';
 import { live } from '../live';
+import { isAnyBusy } from '../threads/status';
+import { isRunning } from '../workflows/store';
 
 const { account } = window.electron.brandy;
 
@@ -67,14 +69,22 @@ const NEXT = 'brandy-account-ask-at';
 const FIRST_ASK = 3;
 const LAST_ASK = 25;
 
+/** The next step of a workflow has begun by then. */
+const REST_MS = 5000;
+
 const numberIn = (key: string, otherwise: number) => Number(localStorage.getItem(key) ?? otherwise);
 
-/** People know what the app is worth to them after a few answers, so that is when it asks again. */
-export async function countQuestion(): Promise<void> {
+/**
+ * People know what the app is worth to them after a few answers, so that is when it asks again.
+ * Never in the middle of a job: then the next answer is soon enough.
+ */
+export async function countQuestion(sessionId: string): Promise<void> {
   const count = numberIn(COUNT, 0) + 1;
   localStorage.setItem(COUNT, String(count));
   const next = numberIn(NEXT, FIRST_ASK);
-  if (count < next || next > LAST_ASK || document.querySelector('.b-over')) return;
+  if (count < next || next > LAST_ASK) return;
+  await new Promise((resolve) => setTimeout(resolve, REST_MS));
+  if (document.querySelector('.b-over') || isAnyBusy() || (await isRunning(sessionId))) return;
   const state = await account.look();
   if (!state.open || state.step !== 'out') return;
   localStorage.setItem(NEXT, String(next < LAST_ASK ? LAST_ASK : LAST_ASK + 1));

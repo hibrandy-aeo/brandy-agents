@@ -38,9 +38,31 @@ function renderer(files) {
     const cell = (tag, c, i) => `<${tag}${number[i] ? ' class="n"' : ''}>${this.parser.parseInline(c.tokens)}</${tag}>`;
     const columns = columnWidths({ header, rows }, 104).map((width) => `<col style="width:${(100 * width).toFixed(2)}%">`).join('');
     // A short table stays on one page.
-    return `<table${rows.length < 9 ? ' class="short"' : ''}><colgroup>${columns}</colgroup><thead><tr>${header.map((c, i) => cell('th', c, i)).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((c, i) => cell('td', c, i)).join('')}</tr>`).join('')}</tbody></table>`;
+    return `<table${rows.length < 9 ? ' class="short"' : ''}><colgroup>${columns}</colgroup>${header.some((c) => c.text.trim()) ? `<thead><tr>${header.map((c, i) => cell('th', c, i)).join('')}</tr></thead>` : ''}<tbody>${rows.map((row) => `<tr>${row.map((c, i) => cell('td', c, i)).join('')}</tr>`).join('')}</tbody></table>`;
   };
   return r;
+}
+
+const isPicture = (token) => token?.type === 'paragraph' && token.tokens?.length === 1 && token.tokens[0].type === 'image';
+const PLAIN = new Set(['heading', 'paragraph', 'list', 'text']);
+
+/**
+ * A section with a picture right under its heading gets it beside its words, and a short last
+ * section that says where to go gets the color of the brand.
+ */
+function sections(tokens, website) {
+  const groups = [[]];
+  for (const token of tokens) {
+    if (token.type === 'heading' && token.depth === 2) groups.push([]);
+    groups.at(-1).push(token);
+  }
+  const host = String(website ?? '').replace(/^https?:\/\/(www\.)?|\/$/g, '');
+  return groups.filter((group) => group.length).map((group, i, all) => {
+    if (isPicture(group[1]) && group.length > 2) return { kind: 'side', tokens: [group[0], ...group.slice(2)], picture: group[1] };
+    const words = group.map((token) => token.raw).join('');
+    const last = i > 0 && i === all.length - 1 && group[0].type === 'heading' && words.length < 420 && group.every(({ type }) => PLAIN.has(type));
+    return { kind: last && ((host && words.includes(host)) || /\S@\S+\.\w|https?:/.test(words)) ? 'act' : '', tokens: group };
+  });
 }
 
 export function documentPage({ title, subtitle, tokens, rtl }, { look, files, date }) {
@@ -48,10 +70,13 @@ export function documentPage({ title, subtitle, tokens, rtl }, { look, files, da
   const back = color.bg;
   let link = back;
   while (contrast(link, '#ffffff') < 4.5) link = mix(link, '#000000', 0.12);
-  const body = marked.parser(tokens, { renderer: renderer(files), gfm: true });
+  const parse = (list) => marked.parser(list, { renderer: renderer(files), gfm: true });
+  const body = sections(tokens, look.website)
+    .map(({ kind, tokens: own, picture }) => (kind === 'side' ? `<section class="side">${parse([picture])}<div>${parse(own)}</div></section>` : kind ? `<section class="${kind}">${parse(own)}</section>` : parse(own)))
+    .join('');
   const logo = look.logo && files(look.logo);
   const vars = `--color:${back};--on:${textOn(back)};--rib:${color.rib};--link:${link};--tint:${mix('#ffffff', back, 0.08)};--bar:${mix('#ffffff', back, 0.38)}`;
-  return `<!doctype html><html${rtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="stylesheet" href="/studio/base.css"><link rel="stylesheet" href="/studio/document.css"><style>:root{${vars}}</style></head><body class="${look.headline}"><header class="head s"><svg viewBox="0 0 210 34" preserveAspectRatio="none"><path d="M118 42 C150 36 176 22 212 17" stroke-width="13"/></svg><div class="who">${logo ? `<img class="logo" src="${logo}" alt="">` : `<span>${esc(look.name)}</span>`}<span>${esc(date)}</span></div><h1>${esc(title)}</h1>${subtitle ? `<p>${esc(subtitle)}</p>` : ''}</header><main>${body}</main><script src="/studio/page.js"></script></body></html>`;
+  return `<!doctype html><html${rtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="stylesheet" href="/studio/base.css"><link rel="stylesheet" href="/studio/document.css"><style>:root{${vars}}</style></head><body class="${look.headline}"><header class="head s"><svg viewBox="0 0 210 34" preserveAspectRatio="none"><path d="M118 42 C150 36 176 22 212 17" stroke-width="13"/></svg><div class="who">${logo ? `<img class="logo" src="${logo}" alt="">${look.name ? `<b>${esc(look.name)}</b>` : ''}` : `<span>${esc(look.name)}</span>`}<span>${esc(date)}</span></div><h1>${esc(title)}</h1>${subtitle ? `<p>${esc(subtitle)}</p>` : ''}</header><main>${body}</main><script src="/studio/page.js"></script></body></html>`;
 }
 
 /** Page numbers. Chromium prints this in its own page, where none of our styles or fonts are. */

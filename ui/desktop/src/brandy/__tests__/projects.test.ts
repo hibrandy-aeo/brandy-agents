@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Brand, BrandStore, Project, ProjectStore } from '../api';
 import { makeBackup, restoreBackup } from '../backup';
 import { assertInFolders, brandFolders, listFiles, makeProjectFolder } from '../files';
 import { openProjectOf, projectText } from '../projects';
-import { applyRules, removeBrandNotes } from '../rules';
+import { applyRules, followLooks, removeBrandNotes } from '../rules';
 import { readStore, writeStore } from '../store';
 
 let root: string;
@@ -114,4 +114,25 @@ it('brings projects to another computer inside the folders of their brands', () 
   const { projects } = readStore(to, 'projects') as ProjectStore;
   expect(projects[0].dir).toBe(path.join(root, 'home', 'Projects', 'Spring launch'));
   expect(fs.existsSync(projects[0].dir)).toBe(true);
+});
+
+it('tells agents how the brand looks, also after the look changes', async () => {
+  const config = path.join(root, 'config');
+  const read = (dir: string) => fs.readFileSync(path.join(dir, '.goosehints'), 'utf8');
+  keep(config, [brand()], [project()]);
+  writeStore(config, 'looks', { tea: { color: '#123456', headline: 'serif' } });
+  applyRules(config);
+  for (const dir of [brand().dir, project().dir]) {
+    expect(read(dir)).toContain('## How it looks\n\nMain color #123456.');
+    expect(read(dir)).toContain('There is no logo');
+  }
+
+  const stop = followLooks(config, () => undefined);
+  writeStore(config, 'looks', { tea: { color: '#654321', headline: 'sans' } });
+  await vi.waitFor(() => expect(read(brand().dir)).toContain('#654321'), 3000);
+  stop();
+});
+
+it('follows the looks on a new computer, before there is a settings folder', () => {
+  followLooks(path.join(root, 'new'), () => undefined)();
 });

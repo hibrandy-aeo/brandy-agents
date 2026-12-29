@@ -42,12 +42,13 @@ import { ChatGptAccount } from './chatgptAccount';
 import { ChatGptPlan } from './chatgptPlan';
 import { ChatGptUse } from './chatgptUse';
 import { ClaudeCode } from './claudeCode';
-import { readClaudeGauge } from './claudeGauge';
+import { readClaudeGauge, readClaudeNames } from './claudeGauge';
 import { PlanPrograms } from './planPrograms';
 import { Usage } from './usage';
 import { CloudRelay } from './cloud';
 import { CloudAccount } from './cloudAccount';
 import { ChromeLink, STORE_URL } from './chromeLink';
+import { ConnectedTools } from './connected';
 import { Background, setOpenAtLogin } from './background';
 import { Ram } from './ram';
 import { SharedTools } from './sharedTools';
@@ -98,7 +99,7 @@ import { searchRegistry } from './registry';
 import { firstNameFrom } from './person';
 import { registerApp } from './registerApp';
 import { Requests } from './requests';
-import { applyRules, installGuard, removeBrandNotes } from './rules';
+import { applyRules, followLooks, installGuard, removeBrandNotes } from './rules';
 import { readSite } from './site';
 import { builtIn, restore } from './seed';
 import { sealFile, unsealFile, sealWith } from './sealed';
@@ -246,6 +247,7 @@ const planPrograms = new PlanPrograms(
   (url, init) => net.fetch(url as string, init),
   (states) => toAllWindows('brandy-plans-changed', states)
 );
+const CLAUDE_UPDATES = 24 * 60 * 60_000;
 const claude = new ClaudeCode(
   configDir,
   app.getPath('home'),
@@ -264,6 +266,7 @@ const signIns = new SignIns(
   (ended) => toAllWindows('brandy-sign-ins-changed', ended),
   () => toAllWindows('brandy-sign-ins-put-back', null)
 );
+const connectedTools = new ConnectedTools(signIns, fetchUrl);
 const logins = new Logins(configDir, clipboard);
 /** For trying the lock out on a computer without Windows Hello. */
 const playedHello = !app.isPackaged && process.env.BRANDY_FAKE_HELLO;
@@ -320,6 +323,7 @@ export async function prepareBrandy(log: (message: string) => void): Promise<voi
     .then(tellEngine, (error) => log(`Each chat starts its own tool programs: ${error}`));
   try {
     applyRules(configDir);
+    followLooks(configDir, log);
   } catch (error) {
     log(`Could not write the instructions: ${error}`);
   }
@@ -339,17 +343,21 @@ export async function prepareBrandy(log: (message: string) => void): Promise<voi
     GOOSE_SEARCH_PATHS: JSON.stringify([path.join(binDir, 'claude')]),
     BRANDY_CLAUDE_FILE: claude.programFile,
   });
-  void claude.look();
+  void claude.look().then(() => claude.refresh());
+  setInterval(() => void claude.refresh(), CLAUDE_UPDATES).unref();
   void cloud.refresh();
   try {
     const { port } = await serve(async (req, res) => {
-      const service = [chatgptPlan, cloudRelay, online].find(({ handles }) => handles(req.url!));
+      const service = [chatgptPlan, cloudRelay, connectedTools, online].find(({ handles }) =>
+        handles(req.url!)
+      );
       if (service) await service.answer(req, res);
       else refuse(res, 404, 'Not found');
     });
     tellEngine({
       ...chatgptPlan.introduce(configDir, port),
       ...cloudRelay.introduce(configDir, port),
+      ...connectedTools.env(port),
       ...online.env(port),
     });
   } catch (error) {
@@ -939,6 +947,7 @@ export function registerBrandyIpc(
   });
   handle('brandy-claude-cancel', () => claude.cancel());
   handle('brandy-claude-gauge', (_w, chat: string) => readClaudeGauge(configDir, chat));
+  handle('brandy-claude-names', () => readClaudeNames(configDir));
   handle('brandy-plan-states', () => planPrograms.states());
   handle('brandy-plan-connect', async (window, kind: PlanKind) => {
     const state = await planPrograms.of(kind).connect();

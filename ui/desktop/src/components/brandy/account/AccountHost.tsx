@@ -17,7 +17,7 @@ export function AccountHost() {
       onThreadFinished((id) => {
         if (hiddenSessions.has(id)) return;
         void readThreadNotes().then((notes) => {
-          if (!notes[id]?.lead) void countQuestion();
+          if (!notes[id]?.lead) void countQuestion(id);
         });
       }),
     []

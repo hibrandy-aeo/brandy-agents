@@ -2,6 +2,7 @@ import { BrowserWindow, nativeImage, session, type Session, type WebContents } f
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { sheetOf, type Shot } from './sheet';
 
 export interface Job {
   id: string;
@@ -137,6 +138,9 @@ function closedSession(stage: Stage): Session {
   return own;
 }
 
+/** What the sheet for the model shows. More pictures than this get too small to judge. */
+const MOST_SHOWN = 10;
+
 class Page {
   constructor(
     private readonly contents: WebContents,
@@ -174,11 +178,12 @@ class Page {
 
   async shot(
     { x = 0, y = 0, width = this.width, height = this.height, scale = 1 } = {},
-    type: 'png' | 'jpeg' = 'png'
+    type: 'png' | 'jpeg' = 'png',
+    quality = 95
   ): Promise<Buffer> {
     const { data } = await this.send<{ data: string }>('Page.captureScreenshot', {
       format: type,
-      ...(type === 'jpeg' ? { quality: 95 } : {}),
+      ...(type === 'jpeg' ? { quality } : {}),
       captureBeyondViewport: y > 0 || x > 0 || height > this.height,
       clip: { x, y, width, height, scale },
     });
@@ -243,11 +248,29 @@ export async function drawJob(job: Job, dir: string, assets: string): Promise<Dr
   // Whoever loses the race below must not be reported as an error nobody handled.
   crashed.catch(() => {});
 
+  const seen: Shot[] = [];
+  const show: Show = (data, size) => {
+    if (seen.length >= MOST_SHOWN) return;
+    const name = String(seen.length);
+    stage.shots.set(name, data);
+    seen.push({ name, ...size });
+  };
+  /** The model gets everything in one picture, with the answer of its tool. */
+  const saveSheet = async () => {
+    const { html, ...size } = sheetOf(seen);
+    await window.loadURL(`${HOST}/page/${job.pages.push({ html }) - 1}`);
+    await page.resize(size);
+    await page.run(
+      `Promise.all(${JSON.stringify(seen.map(({ name }) => `/shots/${name}`))}.map((src) => { const img = new Image(); img.src = src; return img.decode(); })).then(() => 0)`
+    );
+    await save('look.jpg', await page.shot(size, 'jpeg', 82));
+  };
+
   const work = async (): Promise<Drawn> => {
     await window.loadURL(`${HOST}/page/0`);
     await page.setUp();
     if (job.kind === 'design') {
-      await design(job, page, contents, save, info, stage);
+      await design(job, page, contents, save, show, info, stage);
     } else {
       const ready = await page.run<{ small: number[]; broken: number }>('window.studioReady');
       info.small = ready.small;
@@ -266,6 +289,19 @@ export async function drawJob(job: Job, dir: string, assets: string): Promise<Dr
           const small = await print(contents, job, width, height, scale);
           if (pagesOf(small) <= job.fit) pdf = small;
         }
+        if (job.fit === 1 && pagesOf(pdf) === 1) {
+          // One page with little on it gets larger type, instead of an empty half.
+          for (const zoom of ZOOMS) {
+            if ((await page.run<number>(FULLNESS)) > 0.92) break;
+            await page.run(`document.documentElement.style.zoom = ${zoom}`);
+            const large = await print(contents, job, width, height);
+            if (pagesOf(large) === 1) {
+              pdf = large;
+              break;
+            }
+            await page.run(`document.documentElement.style.zoom = 1`);
+          }
+        }
         await save('document.pdf', pdf);
         info.pages = pagesOf(pdf);
         if (job.preview) await save('preview.png', smaller(await page.shot()));
@@ -273,6 +309,7 @@ export async function drawJob(job: Job, dir: string, assets: string): Promise<Dr
         for (let i = 0; i < (job.count ?? 1); i++) {
           const shot = await page.shot({ y: i * height });
           await save(`slide-${String(i + 1).padStart(3, '0')}.png`, shot);
+          show(shot, { width, height });
           if (i === 0 && job.preview) await save('preview.png', smaller(shot));
         }
         if (job.pdf) await save('slides.pdf', await print(contents, job, width, height));
@@ -280,6 +317,8 @@ export async function drawJob(job: Job, dir: string, assets: string): Promise<Dr
         await film(job, page, stage, save, info);
       }
     }
+    // The files are done, so a sheet that fails is no reason to make them again.
+    if (seen.length) await saveSheet().catch(() => undefined);
     return { outputs, info };
   };
 
@@ -316,6 +355,7 @@ const pagesOf = (pdf: Buffer): number =>
   Math.max(1, (pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g) ?? []).length);
 
 type Save = (name: string, data: Buffer) => Promise<void>;
+type Show = (data: Buffer, size: { width: number; height: number }) => void;
 
 /** Takes each scene apart into layers, then lets the page move them and write the video. */
 async function film(job: Job, page: Page, stage: Stage, save: Save, info: Record<string, unknown>) {
@@ -372,6 +412,10 @@ const EMPTY = `(() => {
   return worst && worst.percent > 25 ? worst : null;
 })()`;
 
+/** How much of a one-page document is used, from 0 to 1. The page number stands in the rest. */
+const FULLNESS = `document.querySelector('main').getBoundingClientRect().bottom / (innerHeight - 72)`;
+const ZOOMS = [1.36, 1.28, 1.2, 1.12, 1.06];
+
 const READY = `(async () => {
   for (const img of document.images) img.loading = 'eager';
   await document.fonts.ready;
@@ -379,19 +423,30 @@ const READY = `(async () => {
 })()`;
 
 /** A web page a model wrote, in full length on a computer and on a phone, with what is wrong with it. */
-async function webPage(page: Page, save: Save, info: Record<string, unknown>, stage: Stage) {
+async function webPage(
+  page: Page,
+  save: Save,
+  show: Show,
+  info: Record<string, unknown>,
+  stage: Stage
+) {
   await page.run(READY);
   await page.load(stage.asset('page-check.js'));
   const longest = () =>
     page.run<number>(`Math.min(${LONGEST_PAGE}, document.documentElement.scrollHeight)`);
   const found = await page.run<string[]>('window.pageCheck.computer()');
-  const shot = await page.shot({ height: Math.max(SCREEN, await longest()) });
+  const size = { width: page.width, height: Math.max(SCREEN, await longest()) };
+  const shot = await page.shot(size);
   await save('computer.png', shot);
+  show(shot, size);
   await save('preview.png', smaller(await page.shot()));
   await page.resize(PHONE, true);
   await page.run('new Promise((done) => setTimeout(done, 300))');
   found.push(...(await page.run<string[]>('window.pageCheck.phone()')));
-  await save('phone.png', await page.shot({ width: PHONE.width, height: await longest() }));
+  const small = { width: PHONE.width, height: await longest() };
+  const phone = await page.shot(small);
+  await save('phone.png', phone);
+  show(phone, small);
   info.found = found;
 }
 
@@ -401,10 +456,11 @@ async function design(
   page: Page,
   contents: WebContents,
   save: Save,
+  show: Show,
   info: Record<string, unknown>,
   stage: Stage
 ) {
-  if (job.web) return await webPage(page, save, info, stage);
+  if (job.web) return await webPage(page, save, show, info, stage);
   const { width = 1080, height = 1350 } = job;
   await page.run(READY);
   await page.run(`(() => {
@@ -462,6 +518,7 @@ async function design(
   for (const [i, area] of areas.entries()) {
     const shot = await page.shot(area);
     await save(`design-${String(i + 1).padStart(3, '0')}.png`, shot);
+    show(shot, { width: area.width, height: area.height });
     if (i === 0) await save('preview.png', smaller(shot));
   }
 }

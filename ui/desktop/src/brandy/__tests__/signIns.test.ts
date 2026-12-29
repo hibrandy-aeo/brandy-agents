@@ -123,6 +123,34 @@ describe('sign-ins of connected tools', () => {
     expect(secrets()).toBe('OTHER_KEY: abc\n');
   });
 
+  it('hands out the key as it is while it works', async () => {
+    fs.writeFileSync(file('secrets.yaml'), BLOCK.replace('  expires_in: 3600\n', ''));
+    expect(await signIns.keyOf('My Tool')).toBe('old');
+    expect(await signIns.keyOf('Other')).toBeUndefined();
+    expect(asked).toEqual([]);
+  });
+
+  it('renews a key that has ended only once, and tells the engine', async () => {
+    answer = () => json({ access_token: 'new', refresh_token: 'r2', expires_in: 3600 });
+    const keys = await Promise.all([signIns.keyOf('My Tool'), signIns.keyOf('My Tool')]);
+    expect(keys).toEqual(['new', 'new']);
+    expect(asked).toHaveLength(1);
+    expect(putBack).toBe(1);
+    expect(secrets()).toContain('OTHER_KEY: abc\n');
+    expect(secrets().match(/oauth_creds_/g)).toHaveLength(1);
+    expect(await signIns.keyOf('My Tool')).toBe('new');
+    expect(await signIns.keyOf('My Tool', 'new')).toBe('new');
+    expect(asked).toHaveLength(2);
+  });
+
+  it('asks for a new sign-in when a key can’t be renewed any more', async () => {
+    answer = () => json({ error: 'invalid_grant' }, 400);
+    expect(await signIns.keyOf('My Tool')).toBeUndefined();
+    await signIns.look();
+    expect(signIns.ended()).toEqual(['My Tool']);
+    expect(secrets()).toBe('OTHER_KEY: abc\n');
+  });
+
   it('reads names that need quotes', () => {
     const entries = entriesOf(`'oauth_creds_It''s: mine':\n  a: b\nB: |-\n  x: y\nC:\n- 1\n`);
     expect([...entries.keys()]).toEqual(["oauth_creds_It's: mine", 'B', 'C']);

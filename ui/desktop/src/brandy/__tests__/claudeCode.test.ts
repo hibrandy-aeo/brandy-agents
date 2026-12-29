@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import fs, { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -17,6 +17,7 @@ const program = (
   login = `echo '{"loggedIn":true}' >/dev/null; touch "$HOME/in"`
 ) => `#!/bin/sh
 case "$*" in
+  update) echo update >> "$HOME/ran"; [ -f "$HOME/newer" ] && cp "$HOME/newer" "$0" ;;
   --version) echo "${version} (Claude Code)" ;;
   "auth status --json") [ -f "$HOME/in" ] && echo '{"loggedIn":true,"email":"a@example.com","subscriptionType":"max"}' || { echo '{"loggedIn":false}'; exit 1; } ;;
   "auth login --claudeai") echo "If the browser didn't open, visit: https://claude.ai/oauth/authorize?x=1"; sleep 0.2; ${login} ;;
@@ -84,6 +85,42 @@ describe('Claude Code', () => {
     put(program('2.1.340'), path.join(home, 'download'));
     const claude = make(`cp "$HOME/download" "$HOME/.local/bin/claude"`);
     expect((await claude.connect()).step).toBe('in');
+  });
+
+  describe('staying up to date', () => {
+    const ran = () => fs.existsSync(path.join(home, 'ran'));
+    const install = 'touch "$HOME/installed"';
+    beforeEach(() => {
+      put(program('2.1.334'));
+      writeFileSync(path.join(home, 'in'), '');
+    });
+
+    it('asks Claude Code to update itself, and stays signed in', async () => {
+      put(program('2.1.360'), path.join(home, 'newer'));
+      const claude = make(install);
+      await claude.look();
+      await claude.refresh();
+      expect(readFileSync(bin(), 'utf8')).toContain('2.1.360');
+      expect(claude.state().step).toBe('in');
+      expect(fs.existsSync(path.join(home, 'installed'))).toBe(false);
+    });
+
+    it('gets the new one from Anthropic when the old one could not update itself', async () => {
+      const claude = make(install);
+      await claude.look();
+      await claude.refresh();
+      expect(fs.existsSync(path.join(home, 'installed'))).toBe(true);
+      expect(claude.state().step).toBe('in');
+    });
+
+    it('leaves it alone before it is connected, and when the user turned updates off', async () => {
+      await make(install).refresh();
+      put('{"env":{"DISABLE_AUTOUPDATER":"1"}}', path.join(home, '.claude', 'settings.json'));
+      const claude = make(install);
+      await claude.look();
+      await claude.refresh();
+      expect(ran()).toBe(false);
+    });
   });
 
   it('says when it could not be installed', async () => {

@@ -26,8 +26,8 @@ export function getSessionDisplayName(session: Session): string {
 const REPLACED = new Set(['todo']);
 
 interface CreateSessionOptions {
-  /** The agent or workflow that leads. It only sets instructions. */
-  agentRecipe?: Pick<Recipe, 'version' | 'title' | 'description' | 'instructions'>;
+  /** The agent or workflow that leads. It only sets instructions, and the model of an agent. */
+  agentRecipe?: Pick<Recipe, 'version' | 'title' | 'description' | 'instructions' | 'settings'>;
   extensionConfigs?: ExtensionConfig[];
   allExtensions?: FixedExtensionEntry[];
   /** Exactly these, for a chat that may not use everything that is turned on. */

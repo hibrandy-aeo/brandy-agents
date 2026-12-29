@@ -62,6 +62,8 @@ export function tones(color, accent) {
   const onColor = second && contrast(second, strong) >= 1.35 ? second : textOn(strong);
   const highlight = contrast(onColor, strong) >= 1.9 ? onColor : textOn(strong);
   return {
+    // The second color as a background, for a row of posts that should not all look the same.
+    second: second ? make(second, readable(strong, second, 3), mix(second, textOn(second), 0.16)) : make(INK, readable(strong, INK, 4), mix(INK, strong, 0.62)),
     color: { ...make(strong, highlight, onColor === textOn(strong) ? mix(strong, textOn(strong), 0.16) : onColor) },
     paper: make(paper, readable(strong, paper, 3.2), mix(paper, strong, 0.16)),
     ink: make(INK, readable(second || strong, INK, 4), mix(INK, strong, 0.62)),

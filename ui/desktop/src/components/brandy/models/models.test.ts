@@ -69,12 +69,14 @@ describe('AI services', () => {
       label: 'Fast',
       reasoning: true,
     });
-    const program = { name: 'claude-acp', uses_acp: true, metadata };
+    const program = { name: 'codex-acp', uses_acp: true, metadata };
     listed.mockClear();
     expect(await bestPick(program as unknown as ProviderDetails)).toMatchObject({
       model: 'fast-1',
       label: 'fast-1',
     });
+    const claude = { name: 'claude-acp', uses_acp: true, metadata };
+    expect(await bestPick(claude as unknown as ProviderDetails)).toMatchObject({ model: 'opus' });
     expect(listed).not.toHaveBeenCalled();
   });
 
@@ -93,6 +95,12 @@ describe('AI services', () => {
       ['claude-opus-5', false],
     ]);
     expect(asClaudePicks([picks[0]])).toEqual([picks[0]]);
+    const names = { default: 'Default', opus: 'Opus 5.6', sonnet: 'Sonnet' };
+    expect(
+      asClaudePicks(picks, names)
+        .map(({ label }) => label)
+        .slice(0, 3)
+    ).toEqual(['Claude Opus 5.6', 'Claude Sonnet', 'Claude chooses']);
   });
 
   it('refuses a key that the service refuses', async () => {

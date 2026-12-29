@@ -50,6 +50,8 @@ export const useBusyChats = () =>
     () => [...statuses.values()].filter(({ state }) => isBusy(state)).length
   );
 
+export const isAnyBusy = () => [...statuses.values()].some(({ state }) => isBusy(state));
+
 export const isShown = (id: string) => shown.has(id);
 const isSeen = (id: string) => isShown(id) && document.hasFocus();
 

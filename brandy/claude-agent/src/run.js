@@ -5,6 +5,7 @@ import { ndJsonStream } from '@agentclientprotocol/sdk/experimental/v2';
 import { acpProtocolRouter } from '../node_modules/@agentclientprotocol/claude-agent-acp/dist/serve.js';
 import { applyManagedPolicyEnv } from '../node_modules/@agentclientprotocol/claude-agent-acp/dist/managed-policy.js';
 import { nodeToWebReadable, nodeToWebWritable } from '../node_modules/@agentclientprotocol/claude-agent-acp/dist/utils.js';
+import { placesFrom } from './chats.js';
 import { Gauge } from './gauge.js';
 import { Sessions } from './session.js';
 import { ToolCalls } from './tool-calls.js';
@@ -15,7 +16,7 @@ const PRIVATE = /^(GOOSE_|BRANDY_TOOLS_|BRANDY_\w*KEY$)/;
 const logger = { log: () => {}, error: (...args) => console.error(...args) };
 
 export async function runClaude(configDir) {
-  const { BRANDY_TOOLS_URL: url, BRANDY_TOOLS_KEY: key } = process.env;
+  const places = placesFrom(process.env);
   for (const name of Object.keys(process.env)) if (PRIVATE.test(name)) delete process.env[name];
   process.env.CLAUDE_CODE_EXECUTABLE ||= readFileSync(process.env.BRANDY_CLAUDE_FILE, 'utf8').trim();
   await applyManagedPolicyEnv();
@@ -23,7 +24,7 @@ export async function runClaude(configDir) {
   console.log = console.info = console.warn = console.debug = console.error;
   process.on('unhandledRejection', (reason) => console.error(reason));
 
-  const sessions = new Sessions(configDir, url && { url, key });
+  const sessions = new Sessions(configDir, ...places);
   let agent;
   const wire = ndJsonStream(nodeToWebWritable(process.stdout), nodeToWebReadable(process.stdin));
   const calls = new ToolCalls();

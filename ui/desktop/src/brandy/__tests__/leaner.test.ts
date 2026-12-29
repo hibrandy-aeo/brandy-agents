@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { leaner } from '../leaner';
+import { TEAM_ROLE } from '../../components/brandy/threads/role';
 import engine from './fixtures/engineRequest.json';
 
 type Tool = { name: string; description: string; parameters: Record<string, unknown> };
@@ -38,6 +39,14 @@ describe('the instructions', () => {
     }
   });
 
+  it('leave out what the engine says on Windows too', () => {
+    const windows =
+      '# Extensions\n\nExtensions provide additional tools and context x\n\n## developer\n\nprefer findstr. Test and verify as appropriate.\n\n## marketing\n';
+    const text = lean(ask(windows)).input[0].content[0].text;
+    expect(text).not.toContain('findstr');
+    expect(text).toContain('## marketing');
+  });
+
   it('are 3,500 characters shorter', () => {
     expect(instructions.length).toBeLessThan(engine.instructions.length - 3500);
   });
@@ -61,6 +70,36 @@ describe('the instructions', () => {
     ]) {
       expect(source).toContain(words);
     }
+  });
+});
+
+describe('connected services', () => {
+  const text =
+    '## marketing\n\n### Instructions\nOurs.\n\n## crm\n\ncrm supports resources.\n\n### Instructions\nKeeps the customers. Then a page about it.\n\n## search\n\nMCP tools available to enable: chrome__open, crm__add, crm__find, google_drive__list. Call enable_tools with exact tool_names before using them. More.\n\n# Guardrails';
+  const told = (...input: object[]) =>
+    JSON.parse(
+      leaner(JSON.stringify({ input: [{ role: 'system', content: text }, ...input], tools: [] }))
+    ).input[0].content as string;
+
+  it('are only named as long as nobody mentions them', () => {
+    const short = told({ role: 'user', content: 'Write a post' });
+    expect(short).toContain('to enable: chrome__open. Call enable_tools');
+    expect(short).toContain('More connected services: crm (Keeps the customers.), google_drive.');
+    expect(short).not.toMatch(/crm__|google_drive__|a page about it/);
+    expect(short).toContain('Ours.\n\n## search');
+    expect(short).toContain('# Guardrails');
+  });
+
+  it('show their tools once somebody does', () => {
+    const drive = told({ role: 'user', content: 'Look in my Google Drive' });
+    expect(drive).toContain('chrome__open, google_drive__list. Call');
+    expect(drive).toContain('More connected services: crm');
+    const asked = told(
+      { role: 'user', content: 'Who are my customers?' },
+      { type: 'function_call', name: 'enable_tools', arguments: '{"tool_names":["crm"]}' }
+    );
+    expect(asked).toContain('crm__add, crm__find');
+    expect(asked).toContain('a page about it');
   });
 });
 
@@ -162,6 +201,16 @@ describe('the tools', () => {
       'marketing__read_page',
     ]);
   });
+});
+
+it('gives an agent in a thread no further agents', () => {
+  const text = `${engine.instructions}\n\n${TEAM_ROLE}`;
+  const sent = lean(ask(text));
+  const names = sent.tools.map(({ name }: Tool) => name);
+  expect(names).not.toContain('delegate');
+  expect(names).toContain('write');
+  expect(sent.input[0].content[0].text).not.toContain('SEO Specialist');
+  expect(sent.input[0].content[0].text).toContain('## marketing');
 });
 
 it('leaves everything else alone', () => {

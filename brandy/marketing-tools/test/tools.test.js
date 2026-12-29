@@ -96,7 +96,7 @@ test('a page without text says so, and where else to look', () => {
 test('the tools that most jobs need are ready in Claude Code without a search for them', async () => {
   const { result } = await handle({ jsonrpc: '2.0', id: 3, method: 'tools/list' });
   const ready = result.tools.filter(({ _meta }) => _meta?.['anthropic/alwaysLoad']).map(({ name }) => name);
-  assert.deepEqual(ready.sort(), ['checklist', 'make_document', 'read_page']);
+  assert.deepEqual(ready.sort(), ['checklist', 'make_design', 'make_document', 'make_post_images', 'read_page']);
 });
 
 test('a program written into a tag is not part of the page text', () => {

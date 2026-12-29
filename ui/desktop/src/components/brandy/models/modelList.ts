@@ -5,7 +5,7 @@ import { errorMessage } from '../../../utils/conversionUtils';
 import { LOCAL_PROVIDER, modelName } from '../modelNames';
 import { useLocalModels } from './downloads';
 import { asPick, CHATGPT } from './chatgpt';
-import { asClaudePicks, CLAUDE_CODE } from './claude';
+import { asClaudePicks, CLAUDE_CODE, CLAUDE_START } from './claude';
 import { asCloudPick, CLOUD } from './cloud';
 import { rememberLabels } from './labels';
 import { serviceName, useServices } from './services';
@@ -68,7 +68,10 @@ async function modelsOf(service: ProviderDetails): Promise<ModelGroup> {
       reasoning: !!model.reasoning,
       recommended: !!model.recommended || model.id === service.metadata.default_model,
     }));
-    if (service.name === CLAUDE_CODE) return { ...group, models: first(asClaudePicks(picks)) };
+    if (service.name === CLAUDE_CODE) {
+      const names = await window.electron.brandy.claude.names();
+      return { ...group, models: first(asClaudePicks(picks, names)) };
+    }
     return { ...group, models: first(picks.length > 0 ? picks : known) };
   } catch (error) {
     return { ...group, models: first(known), error: known.length ? '' : errorMessage(error) };
@@ -82,6 +85,7 @@ const first = (picks: Pick[]): Pick[] => [
 
 /** What a service that was just connected starts with. */
 export async function bestPick(service: ProviderDetails): Promise<Pick | undefined> {
+  if (service.name === CLAUDE_CODE) return CLAUDE_START;
   // A program such as Claude Code takes a while to list its models, and picks a good one itself.
   const models = service.uses_acp ? knownModels(service) : (await modelsOf(service)).models;
   rememberLabels(models);

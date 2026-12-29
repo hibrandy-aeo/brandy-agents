@@ -10,7 +10,7 @@ import type { UserInput } from '../../../types/message';
 import type { FixedExtensionEntry } from '../../ConfigContext';
 import { agentRecipe, type MarketingAgent } from '../agents';
 import { leadExtensions, leadRole } from '../threads/role';
-import { noteThread, setMainChat } from '../workflows/store';
+import { noteThread, readAgentModels, setMainChat } from '../workflows/store';
 
 export const threadPath = (id: string) => `/pair?resumeSessionId=${encodeURIComponent(id)}`;
 
@@ -62,11 +62,12 @@ export async function createThread({
   onlyTools?: ExtensionConfig[];
   message?: UserInput;
 }): Promise<string> {
-  await ensureModel();
+  const model = agent ? (await readAgentModels())[agent.name] : undefined;
+  if (!model) await ensureModel();
   const session = await createSession(workingDir, {
     allExtensions: extensions,
     extensionConfigs: onlyTools,
-    agentRecipe: agent ? agentRecipe(agent, message?.msg ?? '') : undefined,
+    agentRecipe: agent ? agentRecipe(agent, message?.msg ?? '', model) : undefined,
   });
   if (message && !agent) await nameChatAfterMessage(session, message.msg);
   await noteThread(session.id, {

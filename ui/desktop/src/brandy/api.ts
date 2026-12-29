@@ -985,6 +985,8 @@ export interface BrandyApi {
     connect: () => Promise<ClaudeState>;
     cancel: () => Promise<void>;
     gauge: (sessionId: string) => Promise<ClaudeGauge>;
+    /** What each model is called, such as "Opus 5.6" for "opus". */
+    names: () => Promise<Record<string, string>>;
   };
   plans: {
     states: () => Promise<PlanStates>;

@@ -1,4 +1,4 @@
-import type { Brand, Project, ProjectStore } from './api';
+import type { Brand, Look, Project, ProjectStore } from './api';
 import { brandText, moreFiles } from './brandText';
 
 /** A project from before the first brand moves in with that brand. */
@@ -16,8 +16,13 @@ export const openProjectOf = (
 };
 
 /** What agents read in the folder of a project: the brand it is for, and then the project. */
-export function projectText(project: Project, brand?: Brand, scope?: string): string {
-  const about = brand && brandText(brand, 'This project is for this brand.', brand.dir);
+export function projectText(
+  project: Project,
+  brand?: Brand,
+  scope?: string,
+  look?: Partial<Look>
+): string {
+  const about = brand && brandText(brand, 'This project is for this brand.', brand.dir, look);
   const parts: [string, string][] = [
     ['Name', project.name],
     ['What we work on', project.goal],

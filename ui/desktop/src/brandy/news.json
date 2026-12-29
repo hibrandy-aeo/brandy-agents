@@ -1,12 +1,29 @@
 [
   {
+    "version": "0.7.3",
+    "date": "2026-12-29",
+    "items": [
+      "Jobs use much less of your plan. Agents read less before each step, make several posts in one go, and look at their work once instead of again and again.",
+      "Agents know your brand's colors, fonts and logo from the start, so pages and posts look like your brand at the first try.",
+      "Agents see what they made, and fix words that overlap or are cut off before you get it.",
+      "Tools you connected, such as Notion or Canva, now also work for agents on your Claude plan.",
+      "A document of one page fills the page, and charts have more life.",
+      "Several different posts can be made in one step, each with its own drawing.",
+      "Chats show which version of Claude answers."
+    ]
+  },
+  {
     "version": "0.7.2",
     "date": "2026-12-29",
     "items": [
+      "Every agent can have its own AI model. Keep Brandy on ChatGPT and put your writer on Claude, all in one job. Set it on the Agents page.",
+      "Claude always works with its newest models. The app now keeps Claude Code up to date, and Claude starts with Opus.",
       "Help and feedback, in the sidebar: write to us from anywhere in the app. Your own mail program opens, and you can copy everything if you don't have one.",
       "Signing in: when the page in your browser does not load, open it again with one click.",
       "Ads reports with a budget give nothing to a campaign that should stop.",
       "Emails hold only what the reader will see. Notes for you stay in the chat.",
+      "A finished web page is handed over as the page itself, no longer as two pictures of it.",
+      "The colors and logo of a new brand show up as soon as they are read from its website.",
       "Two emails or five posts are now one job for one agent, which is faster.",
       "Charts keep a clean font, also when they ask for one your computer does not have."
     ]

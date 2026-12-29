@@ -3,6 +3,7 @@ import type { ClaudeGauge, ClaudeProblem, ClaudeState } from '../../../brandy/ap
 import { worksByItself } from '../../../acp/notes';
 import type { ProviderDetails } from '../../../types/providers';
 import { live } from '../live';
+import { rememberLabels } from './labels';
 import type { Pick } from './modelList';
 import { useKept } from '../kept';
 
@@ -52,14 +53,46 @@ const NEWEST: Record<string, { label: string; about: string; recommended: boolea
   default: { label: 'Claude chooses', about: 'What your plan starts with', recommended: false },
 };
 
-export function asClaudePicks(picks: Pick[]): Pick[] {
+const withVersion = (names: Record<string, string>): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(names)
+      .filter(([, name]) => /\d/.test(name))
+      .map(([id, name]) => [id, `Claude ${name}`])
+  );
+
+/** So that a chat says which version answers, also when nobody has opened the list of models. */
+export async function rememberClaudeNames(): Promise<void> {
+  const names = withVersion(await window.electron.brandy.claude.names());
+  rememberLabels(
+    Object.entries(names)
+      .filter(([id]) => id !== 'default')
+      .map(([model, label]) => ({ provider: CLAUDE_CODE, model, label }))
+  );
+}
+
+/** `names` tells the version behind each short name, such as "Opus 5.6". */
+export function asClaudePicks(picks: Pick[], names: Record<string, string> = {}): Pick[] {
+  const named = (id: string) => {
+    const label = withVersion(names)[id];
+    return label ? { label } : {};
+  };
   const short = Object.keys(NEWEST).flatMap((id) =>
-    picks.filter(({ model }) => model === id).map((pick) => ({ ...pick, ...NEWEST[id] }))
+    picks
+      .filter(({ model }) => model === id)
+      .map((pick) => ({ ...pick, ...NEWEST[id], ...(id === 'default' ? {} : named(id)) }))
   );
   if (short.length === 0) return picks;
   const full = picks.filter(({ model }) => !NEWEST[model]);
-  return [...short, ...full.map((pick) => ({ ...pick, recommended: false }))];
+  return [...short, ...full.map((pick) => ({ ...pick, ...named(pick.model), recommended: false }))];
 }
+
+/** The best one, because what a plan starts with can be a smaller model. */
+export const CLAUDE_START: Pick = {
+  provider: CLAUDE_CODE,
+  model: 'opus',
+  reasoning: true,
+  ...NEWEST.opus,
+};
 
 export const CLAUDE_PROBLEMS: Record<ClaudeProblem, string> = {
   'not-installed':

@@ -7,12 +7,20 @@ import { createSession } from '../../../sessions';
 import type { Message } from '../../../types/message';
 import type { FixedExtensionEntry } from '../../ConfigContext';
 import { agentRecipe, listAgents } from '../agents';
+import { filesWritten } from '../code/work';
 import { textOf } from '../job/documents';
 import { isAnswer } from '../job/unanswered';
 import { isOnThisComputer } from '../modelNames';
+import { startsTurn } from '../cards/cards';
 import { CLOUD } from '../models/cloud';
 import { listSkills } from '../skills/skills';
-import { NO_BRAND, noteThread, readSpace, readThreadNotes } from '../workflows/store';
+import {
+  NO_BRAND,
+  noteThread,
+  readAgentModels,
+  readSpace,
+  readThreadNotes,
+} from '../workflows/store';
 import { GO_ON, isLeftOver, LEFT_OVER, thisRun } from './leftOver';
 import { hasMail, sendMail } from './mail';
 import { fromLead, fromThread, parseFromThread, TEAM_ROLE } from './role';
@@ -45,19 +53,17 @@ async function brandOf(lead: string): Promise<string> {
   return main?.[0] ?? (await readThreadNotes())[lead]?.brand ?? NO_BRAND;
 }
 
-const providerOf = (lead: string) => snapshotOf(lead)?.session?.provider_name ?? '';
+const providerOf = (id: string) => snapshotOf(id)?.session?.provider_name;
 
-/** A graphics card holds one job at a time, so agents on this computer take turns. */
-const takesTurns = (lead: string) => isOnThisComputer(providerOf(lead));
-
-async function sideBySide(lead: string): Promise<number> {
-  if (takesTurns(lead)) return 1;
-  const { ram, cloud } = window.electron.brandy;
-  const most = (await ram.isTight()) ? SIDE_BY_SIDE_WHEN_TIGHT : SIDE_BY_SIDE;
-  if (providerOf(lead) !== CLOUD) return most;
-  const { plan } = await cloud.state();
-  return Math.min(plan?.sideBySide ?? 1, most);
+/** How many jobs a service does at once. A graphics card holds one, so agents on this computer take turns. */
+async function mostAtOnce(service: string): Promise<number> {
+  if (isOnThisComputer(service)) return 1;
+  if (service !== CLOUD) return Infinity;
+  return (await window.electron.brandy.cloud.state()).plan?.sideBySide ?? 1;
 }
+
+/** All programs on this computer share the one graphics card. */
+const sharedBy = (service: string) => (isOnThisComputer(service) ? 'this computer' : service);
 
 /** Threads that were told to start and have not begun yet. */
 const starting = new Set<string>();
@@ -83,11 +89,21 @@ export function startWaiting(lead: string): Promise<void> {
     const threads = await threadsOf(lead);
     if (!threads.some(([, note]) => waits(note))) return;
     await load(lead);
-    if (takesTurns(lead) && isBusy(lead)) return;
-    let room = (await sideBySide(lead)) - threads.filter(([id]) => isBusy(id)).length;
+    const mine = providerOf(lead) ?? '';
+    const serviceOf = (id: string, note: ThreadNote) => providerOf(id) ?? note.service ?? mine;
+    const busy = threads.filter(([id]) => isBusy(id));
+    const inUse = busy.map(([id, note]) => sharedBy(serviceOf(id, note)));
+    // The main chat only thinks for a moment, but on this computer it has the graphics card.
+    if (isOnThisComputer(mine) && isBusy(lead)) inUse.push(sharedBy(mine));
+    const tight = await window.electron.brandy.ram.isTight();
+    let room = (tight ? SIDE_BY_SIDE_WHEN_TIGHT : SIDE_BY_SIDE) - busy.length;
     for (const [id, note] of threads) {
       if (!waits(note) || room <= 0) continue;
+      const service = serviceOf(id, note);
+      const using = inUse.filter((one) => one === sharedBy(service)).length;
+      if (using >= (await mostAtOnce(service))) continue;
       room -= 1;
+      inUse.push(sharedBy(service));
       await startThread(id, note.task!);
     }
   });
@@ -137,9 +153,10 @@ async function openThread(
   const title = text(args.title) || 'New thread';
   const { agent, task } = await handedTo(text(args.agent), text(args.task));
   const { session: leader, activePromptAttemptId: batch } = snapshotOf(lead)!;
+  const model = agent ? (await readAgentModels())[agent.name] : undefined;
   const session = await createSession(leader!.working_dir, {
     allExtensions: extensions,
-    agentRecipe: agent ? agentRecipe(agent, title) : undefined,
+    agentRecipe: agent ? agentRecipe(agent, title, model) : undefined,
   });
   await acpRenameSession(session.id, title);
   await giveRole(session.id, TEAM_ROLE);
@@ -147,6 +164,7 @@ async function openThread(
     title,
     agent: agent?.name,
     brand: await brandOf(lead),
+    service: model?.provider,
     createdAt: new Date().toISOString(),
     lead,
     batch: batch ?? undefined,
@@ -329,11 +347,23 @@ async function listThreads(lead: string): Promise<{ text: string }> {
   return { text: rows.join('\n') || 'There are no threads yet.' };
 }
 
+/** Asked to go on, a thread is still at the same work. */
+const lastTurn = (messages: Message[]) =>
+  messages.slice(
+    messages.findLastIndex((message) => startsTurn(message) && textOf(message) !== GO_ON) + 1
+  );
+
 const lastAnswer = (messages: Message[]) => {
   const asked = messages.findLastIndex(({ role }) => role === 'user');
   const answer = messages.slice(asked + 1).findLast(isAnswer);
   return answer ? textOf(answer) : '';
 };
+
+const samePath = (path: string) => path.replace(/[\\/]+/g, '/').toLowerCase();
+
+/** Where a file is that a model named by its place in the working folder. */
+const inFolder = (path: string, folder: string) =>
+  /^([a-z]:|[\\/~])/i.test(path) ? path : `${folder}${folder.includes('\\') ? '\\' : '/'}${path}`;
 
 const cut = (long: string) =>
   long.length > LONGEST_REPORT
@@ -342,17 +372,27 @@ const cut = (long: string) =>
 
 async function outcomeOf(id: string, note: ThreadNote | undefined) {
   await load(id);
-  const answer = lastAnswer(snapshotOf(id)?.messages ?? []);
+  const { messages = [], session } = snapshotOf(id) ?? {};
+  const answer = lastAnswer(messages);
   const made = (await window.electron.brandy.artifacts.list()).filter(
     ({ session, madeAt }) => session === id && madeAt >= (note?.asked ?? 0)
   );
-  const files = made.map(
-    ({ title, files }) => `- ${title}: ${files.map(({ path }) => path).join(', ')}`
-  );
+  const files = made.map(({ title, files }) => {
+    // The pictures beside a web page only show how it looks.
+    const [first] = files;
+    const paths = (first.type === 'html' ? [first] : files).map(({ path }) => path);
+    return `- ${title}: ${paths.join(', ')}`;
+  });
+  const shown = new Set(made.flatMap(({ files }) => files.map(({ path }) => samePath(path))));
+  const written = filesWritten(lastTurn(messages))
+    .map((path) => inFolder(path, session?.working_dir ?? ''))
+    .filter((path) => !shown.has(samePath(path)));
   const outcome = [
     note?.stopped && 'The user stopped it. Leave it like that until they ask for it again.',
     cut(answer) || (!note?.stopped && 'It stopped without an answer.'),
     files.length > 0 && `Files it made:\n${files.join('\n')}`,
+    written.length > 0 &&
+      `Files it wrote. These have no card, so name the ones the user wants:\n${written.map((path) => `- ${path}`).join('\n')}`,
   ]
     .filter(Boolean)
     .join('\n\n');

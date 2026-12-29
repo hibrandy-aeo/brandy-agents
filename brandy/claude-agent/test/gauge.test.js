@@ -22,6 +22,13 @@ test('keeps how full the chat is, and passes the message on', () => {
   assert.deepEqual(saved('chat-20261229_1'), { used: 48_000, size: 200_000 });
 });
 
+test('keeps what the models are called, which tells the version behind a short name', () => {
+  const { gauge, saved } = setUp('');
+  const options = [{ value: 'opus', name: 'Opus 5.6' }, { value: 'sonnet', name: 'Sonnet 5.6' }];
+  assert.equal(gauge.read({ id: 1, result: { sessionId: 'a', configOptions: [{ id: 'effort', options: [] }, { id: 'model', options }] } }), false);
+  assert.deepEqual(saved('models'), { opus: 'Opus 5.6', sonnet: 'Sonnet 5.6' });
+});
+
 test('keeps nothing before it knows the chat', () => {
   const { gauge, files } = setUp('');
   gauge.read(usage);

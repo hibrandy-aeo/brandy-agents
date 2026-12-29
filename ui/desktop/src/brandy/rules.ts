@@ -9,6 +9,7 @@ import {
   DEFAULT_GUARDRAILS,
   type BrandStore,
   type Guardrails,
+  type Look,
   type ProjectStore,
   type RuleKind,
 } from './api';
@@ -114,12 +115,19 @@ function adoptOldInstructions(configDir: string): void {
 function notes(configDir: string): { dir: string; text: string }[] {
   const brands = (readStore(configDir, 'brands') as BrandStore | null)?.brands ?? [];
   const projects = (readStore(configDir, 'projects') as ProjectStore | null)?.projects ?? [];
+  const looks = (readStore(configDir, 'looks') ?? {}) as Record<string, Partial<Look>>;
   return [
-    ...brands.map((brand) => ({ dir: brand.dir, text: brandText(brand) })),
-    ...projects.map((project) => ({
-      dir: project.dir,
-      text: projectText(project, brandOfProject(project, brands)),
+    ...brands.map((brand) => ({
+      dir: brand.dir,
+      text: brandText(brand, undefined, undefined, looks[brand.id]),
     })),
+    ...projects.map((project) => {
+      const brand = brandOfProject(project, brands);
+      return {
+        dir: project.dir,
+        text: projectText(project, brand, undefined, brand && looks[brand.id]),
+      };
+    }),
   ];
 }
 
@@ -141,6 +149,29 @@ export function applyRules(configDir: string): void {
     const next = withBrandBlock(existing, plain(text));
     if (next || existing) write(file, next);
   }
+}
+
+/** Agents can change the look of a brand too, and the notes have to say the same as the files that they make. */
+export function followLooks(configDir: string, log: (text: string) => void): () => void {
+  let soon: ReturnType<typeof setTimeout> | undefined;
+  const dir = path.join(configDir, 'brandy');
+  fs.mkdirSync(dir, { recursive: true });
+  const watcher = fs.watch(dir, (_event, name) => {
+    if (name !== 'looks.json') return;
+    clearTimeout(soon);
+    soon = setTimeout(() => {
+      try {
+        applyRules(configDir);
+      } catch (error) {
+        log(`Could not write the look into the notes: ${error}`);
+      }
+    }, 300);
+  });
+  watcher.on('error', (error) => log(`Stopped following the looks: ${error}`));
+  return () => {
+    clearTimeout(soon);
+    watcher.close();
+  };
 }
 
 /** Takes the brands and projects out of the folders where the app wrote them down for the agents. */

@@ -43,7 +43,7 @@ const GEMINI_TOOLS = {
 };
 
 const TOOLS_HERE = `- Save files in the working folder.
-- In marketing you find page_seo_check, site_crawl and ai_readiness_check for websites; search_console_opportunities, ads_waste_check and ghost_url_check for exported files; find_public_contacts for outreach; check_post before you show a post; make_post_images, make_video, make_design, make_document and brand_look for what people look at; offer_connection for a service that is missing; save_skill and save_agent.
+- In marketing you find page_seo_check, site_crawl and ai_readiness_check for websites; search_console_opportunities, ads_waste_check and ghost_url_check for exported files; find_public_contacts for outreach; check_post for texts near a limit; make_post_images, make_video, make_design, make_document and brand_look for what people look at; offer_connection for a service that is missing; save_skill and save_agent.
 - Guides are your skills. When a guide covers a big task, read it first and work by it. For a small task, start right away. A cold email is never small: read cold-outreach first.
 - Work alone in this chat: run nothing in the background, and start no other agents by yourself.`;
 

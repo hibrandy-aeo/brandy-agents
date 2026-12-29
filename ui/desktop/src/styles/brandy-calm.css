@@ -412,3 +412,18 @@ ul > li > .b-ibtn.b-plus {
   overflow-wrap: anywhere;
   user-select: text;
 }
+
+/* The model of an agent, at the end of its row. */
+.b-people:has(.b-agentmodel) {
+  grid-template-columns: 1fr;
+}
+.b-people .b-agentmodel {
+  flex: none;
+  max-width: 190px;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+.b-people .b-agentmodel:not(:has(.b-toollogo, .b-mono)) > span {
+  color: var(--b-dim);
+}

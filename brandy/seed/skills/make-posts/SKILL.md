@@ -11,12 +11,14 @@ description: "Images for social media: a carousel, a static post, a quote card, 
    - 4 to 8 slides, one point each: a title under 8 words and one or two short lines.
    - Vary them. "3 of 10" as a title makes a number slide. "- " lines make a list, "Before: ..." and "After: ..." a comparison, "Name: 40" lines a chart, a line in quotation marks a quote.
    - Last slide: one thing to do, with the web address or handle on the last line.
+   - Several posts instead of one carousel, such as three posts for three days: one call with `separate: true`, one slide per post.
 3. Use real numbers and real quotes only.
 4. Call `marketing__make_post_images` with sizes: `instagram` (also Facebook, Threads and LinkedIn feeds), `story`, `square`, `x`, `linkedin` (adds the PDF that LinkedIn shows as a carousel), `pinterest`, `youtube_thumbnail`, `link_preview`. Take the sizes of the platforms the user named.
 5. Colors: the brand's look is used by itself. When the tool says that the brand has none, give `color` and `accent` that fit it.
 6. To change a post, or when the tool says that a slide has too much text, call it again with the same title. It replaces the old one. Do not work on the files with commands.
-7. In the chat: the caption for each platform, ready to copy, checked with `marketing__check_post`. Do not describe the images.
+7. In the chat: the caption for each platform, ready to copy. Check only what is near a limit, such as X at 280 characters, with `marketing__check_post`, all texts in one call. Do not describe the images.
 
+A post with a drawing beats one with words alone. Write all drawings as .svg files in one go and give each as `image`: `viewBox="0 0 1080 770"`, the background filled from edge to edge with one of the brand's colors, one large object that shows the point, simple solid shapes, no text, 60 units of air at the edges. The drawing takes the upper part of the post, the words stand below it. Several posts: another background color for each, and no `style`.
 Photos: use files the user has, or a web address from a photo tool that is on. If the post needs a photo and there is none, load the photos-and-footage skill.
 For a layout these slides cannot do, such as a flyer, an infographic, a chart or an ad with its own design, use `marketing__make_design`.
 
@@ -24,7 +26,7 @@ With a reference picture ("make it like this"):
 1. Look at it. Note the format, grid, margins, type sizes, line weights, colors, background and where logo and handle sit.
 2. Build it new with `marketing__make_design` at the size of the reference, not with the slide templates. Pictures go in by their address on this computer, `<img src="C:/folder/picture.png">`. No commands and no copies of the file. Draw diagrams and icons as inline SVG.
 3. New topic, new diagrams and new words. Take the look, not the content. From someone else's post, take the structure only, never their logo, name or drawings.
-4. Look at the result next to the reference once. Fix what is off: text that overlaps or is cut, uneven spacing, wrong colors, a part of the page that is empty where the reference is full, a list where the reference has a drawing. Small print only when it is true.
+4. The result comes back as a picture. Compare it with the reference once. Fix what is off: text that overlaps or is cut, uneven spacing, wrong colors, a part of the page that is empty where the reference is full, a list where the reference has a drawing. Small print only when it is true.
 5. Drawn people or photos: you can change and add to a drawing the user owns, but not draw a new person in that style. Say so in one line and offer an image service with `marketing__offer_connection`.
 6. A chart with dots on two axes: never place dots or their names yourself. Put this in the page, and the tool draws it with every dot at its number and the names apart:
    ```

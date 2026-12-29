@@ -2,6 +2,7 @@
 import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
 import readline from 'node:readline';
+import { placesFrom } from '../../claude-agent/src/chats.js';
 import { Gauge } from '../../claude-agent/src/gauge.js';
 import { homeOf, savedPlan, shareSkills } from './place.js';
 import { Plan } from './plan.js';
@@ -12,7 +13,7 @@ const PRIVATE = /^(GOOSE_|BRANDY_TOOLS_|BRANDY_\w*KEY$|(XAI|GEMINI|GOOGLE|GOOGLE
 
 /** `program` is how to start this very program, for the check before each tool call. */
 export async function runPlan(kind, configDir, program) {
-  const { BRANDY_TOOLS_URL: url, BRANDY_TOOLS_KEY: key } = process.env;
+  const [shared, services] = placesFrom(process.env);
   const vendor = VENDORS[kind];
   const saved = savedPlan(configDir, kind);
   const home = homeOf(configDir, kind);
@@ -22,7 +23,7 @@ export async function runPlan(kind, configDir, program) {
   const write = (stream) => (message) => stream.write(`${JSON.stringify(message)}\n`);
   let gauge;
   const engine = write(process.stdout);
-  const plan = new Plan(kind, configDir, url && { url, key }, {
+  const plan = new Plan(kind, configDir, { shared, services }, {
     out: (message) => gauge.read(message) || engine(message),
     on: (message) => write(child.stdin)(message),
     signInBy: saved.signInBy,

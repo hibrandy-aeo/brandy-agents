@@ -18,6 +18,7 @@ const STORES = [
   'profile',
   'memory',
   'skills',
+  'agentModels',
 ];
 const FOLDERS = ['agents', 'skills', 'brandy/memory'];
 const MAX_BYTES = 100 * 1024 * 1024;

@@ -3,6 +3,7 @@ import type { CloudState, TeamTool } from '../../../brandy/api';
 import { createUserMessage, type Message } from '../../../types/message';
 import type { MarketingAgent } from '../agents';
 import type { Automation } from '../workflows/types';
+import type { Chosen } from '../models/useChangeModel';
 import type { ThreadNote } from './types';
 
 type Snapshot = {
@@ -13,6 +14,7 @@ type Snapshot = {
 const chats = new Map<string, Snapshot>();
 const working = new Set<string>();
 let notes: Record<string, ThreadNote> = {};
+let models: Record<string, Chosen> = {};
 let tight = false;
 let made = 0;
 
@@ -59,6 +61,7 @@ vi.mock('../workflows/store', () => ({
   listAutomations: async () => schedules,
   readSpace: async () => ({ chats: { tea: 'lead' }, pins: {}, views: {} }),
   readThreadNotes: async () => notes,
+  readAgentModels: async () => models,
   noteThread: async (id: string, note: Partial<ThreadNote>) => {
     notes = { ...notes, [id]: { ...notes[id], ...note } };
   },
@@ -76,7 +79,7 @@ vi.mock('./mail', () => ({
 }));
 const done = new Set<string>();
 
-const { listAgents } = await import('../agents');
+const { agentRecipe, listAgents } = await import('../agents');
 const { createSession } = await import('../../../sessions');
 const { createAutomation, retimeAutomation, turnAutomation } =
   await import('../workflows/automations');
@@ -112,6 +115,7 @@ describe('the team', () => {
     done.clear();
     mail.length = 0;
     notes = {};
+    models = {};
     made = 0;
     tight = false;
     schedules = [];
@@ -216,6 +220,39 @@ describe('the team', () => {
     expect(mail.map(([to]) => to)).toContain('t2');
   });
 
+  it('starts an agent with its own model, beside others of another service', async () => {
+    const claude = { provider: 'claude-acp', model: 'sonnet' };
+    models = { 'SEO Specialist': claude };
+    await start('A', 'seo');
+    await start('B', 'social');
+    expect(vi.mocked(agentRecipe).mock.calls.map(([, , model]) => model)).toEqual([
+      claude,
+      undefined,
+    ]);
+    expect(notes.t1.service).toBe('claude-acp');
+    expect(mail.map(([to]) => to)).toEqual(['t1', 't2']);
+  });
+
+  it('lets only the agents on this computer take turns when the rest works online', async () => {
+    models = { 'SEO Specialist': { provider: 'local', model: 'small' } };
+    working.add('lead');
+    await start('A', 'seo');
+    await start('B', 'seo');
+    await start('C', 'social');
+    expect(mail.map(([to]) => to)).toEqual(['t1', 't3']);
+    await finish('t1', 'Done.');
+    expect(mail.map(([to]) => to)).toContain('t2');
+  });
+
+  it('works online while the main chat keeps this computer busy', async () => {
+    models = { 'SEO Specialist': { provider: 'openai', model: 'big' } };
+    chats.get('lead')!.session!.provider_name = 'local';
+    working.add('lead');
+    await start('A', 'seo');
+    await start('B', 'social');
+    expect(mail.map(([to]) => to)).toEqual(['t1']);
+  });
+
   it('reports once, when everything that was started together is done', async () => {
     await start('A', 'seo');
     await start('B');
@@ -233,6 +270,45 @@ describe('the team', () => {
     ]);
     await finish('t2', 'Again');
     expect(toLead()).toHaveLength(1);
+  });
+
+  it('names the files that were written without one of our own tools', async () => {
+    const step = (id: string, args: object, status = 'success') => [
+      {
+        ...says(''),
+        content: [
+          {
+            type: 'toolRequest',
+            id,
+            toolCall: { status: 'success', value: { name: 'write', arguments: args } },
+          },
+        ],
+      },
+      {
+        ...says(''),
+        role: 'user',
+        content: [{ type: 'toolResponse', id, toolResult: { status, value: {} } }],
+      },
+    ];
+    await start('A');
+    chats.set('t1', {
+      session: { working_dir: 'C:\\Tea', provider_name: 'openai' },
+      messages: [
+        createUserMessage('Go'),
+        ...step('1', { path: 'site.html', content: '<a>' }),
+        ...step('2', { path: '/tea//Plan.pdf', content: 'x' }),
+        ...step('3', { path: 'failed.md', content: 'x' }, 'error'),
+        ...step('4', { command: 'dir' }),
+        says('Done.'),
+      ] as Message[],
+    });
+    done.add('t1');
+    onFinished('t1');
+    await vi.advanceTimersByTimeAsync(2000);
+    const [note] = toLead();
+    expect(note).toContain('- C:\\Tea\\site.html');
+    expect(note.match(/plan\.pdf/gi)).toHaveLength(1);
+    expect(note).not.toContain('failed.md');
   });
 
   it('tells the main chat everything at once that came out while it was at work', async () => {

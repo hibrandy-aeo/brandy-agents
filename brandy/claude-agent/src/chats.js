@@ -29,11 +29,18 @@ const SHARED = new Set(['marketing', 'lead', 'threads', 'chrome', 'memory']);
 const PLACE = '${BRANDY_TOOLS_URL}/';
 const isOurs = (command) => /^brandy-tools(\.exe)?$/i.test(path.basename(String(command ?? '')));
 
+/** Where the app says that both answer. */
+export function placesFrom(env) {
+  const { BRANDY_TOOLS_URL: url, BRANDY_TOOLS_KEY: key, BRANDY_TOOLS_SERVICES_URL: services } = env;
+  return [url && { url, key }, services && { url: services, key: env.BRANDY_TOOLS_SERVICES_KEY }];
+}
+
 export class Chats {
-  /** `shared` is where our own tools answer that run once for all chats, and the key to them. */
-  constructor(configDir, shared) {
+  /** `shared` is where our own tools answer that run once for all chats, and the key to them. `services` is the way to the connected ones. */
+  constructor(configDir, shared, services) {
     this.configDir = configDir;
     this.shared = shared;
+    this.services = services;
     this.job = { id: '', folder: '' };
     this.role = new Role(configDir);
     this.dir = mkdtempSync(path.join(os.tmpdir(), 'brandy-claude-'));
@@ -55,7 +62,7 @@ export class Chats {
   /** Claude Code doesn't tell a tool which chat and folder it works for. */
   placed(server, folder) {
     const job = this.jobOf(server);
-    if (!job) return server;
+    if (!job) return this.reached(server);
     if (this.shared && SHARED.has(job)) {
       const { url, key } = this.shared;
       return {
@@ -70,6 +77,18 @@ export class Chats {
       { name: 'BRANDY_CONFIG_DIR', value: this.configDir },
     ];
     return { ...server, env: [...(server.env ?? []), ...own] };
+  }
+
+  /** The app signs in to a connected tool and keeps the key, so the way there leads through the app. */
+  reached(server) {
+    const headers = server.headers ?? [];
+    if (!this.services || server.type !== 'http' || headers.some(({ name }) => /^authorization$/i.test(name))) return server;
+    const { url, key } = this.services;
+    return {
+      ...server,
+      url: `${url}${encodeURIComponent(server.name)}?${new URLSearchParams({ to: server.url })}`,
+      headers: [...headers, { name: 'Authorization', value: `Bearer ${key}` }],
+    };
   }
 
   /** The app marks each message with the job it belongs to. Claude never sees the mark. */

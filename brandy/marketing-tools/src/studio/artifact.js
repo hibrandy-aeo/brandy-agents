@@ -32,7 +32,7 @@ export const fileName = (name) =>
  * `drawn`: [{ from, name: 'instagram-1.png', type, ... }]; one file is named after the title,
  * several go in a folder of that name.
  */
-export function keep({ title, kind, drawn, preview, session }) {
+export function keep({ title, kind, drawn, preview, session, page }) {
   const madeFile = path.join(studioDir(), 'made.json');
   const made = readJson(madeFile, {});
   const cwd = here();
@@ -80,7 +80,10 @@ export function keep({ title, kind, drawn, preview, session }) {
     kind,
     folder,
     preview: preview ? small : '',
-    files: drawn.map(({ from: _from, name: _name, ...more }, i) => ({ path: paths[i], name: path.basename(paths[i]), ...more })),
+    files: [
+      ...(page ? [{ path: page, name: path.basename(page), type: 'html' }] : []),
+      ...drawn.map(({ from: _from, name: _name, ...more }, i) => ({ path: paths[i], name: path.basename(paths[i]), ...more })),
+    ],
     madeAt: Date.now(),
   };
   writeJson(noteOf(id), { ...artifact, session: session ?? null });

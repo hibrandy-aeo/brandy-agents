@@ -1,5 +1,5 @@
-// Writes down how full each chat is and how much of the plan is used, for the app to show.
-// The engine has no place for either.
+// Writes down how full each chat is, how much of the plan is used and what the models are called, for
+// the app to show. The engine has no place for any of it.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -16,6 +16,8 @@ export class Gauge {
       this.save('plan', { at: Date.now(), limits: limitsOf(message.params.pools) });
       return true;
     }
+    const choices = message.result?.configOptions?.find(({ id }) => id === 'model')?.options;
+    if (choices?.length) this.save('models', Object.fromEntries(choices.map(({ value, name }) => [value, name])));
     const update = message.method === 'session/update' && message.params.update;
     if (update?.sessionUpdate === 'usage_update' && this.job.id)
       this.save(`chat-${this.job.id}`, { used: update.used, size: update.size });

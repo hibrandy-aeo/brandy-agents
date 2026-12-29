@@ -29,6 +29,8 @@ export function describeArtifact({ kind, files }: Artifact): string {
     const words = sizes.size > 1 ? `, ${sizes.size} sizes` : size && `, ${size}`;
     return `${count(files.length, 'image')}${words ?? ''}`;
   }
+  // The pictures beside a web page only show how it looks.
+  if (first.type === 'html') return kindOf(first);
   if (kind === 'video') {
     return first.seconds ? `Video, ${count(Math.round(first.seconds), 'second')}` : 'Video';
   }

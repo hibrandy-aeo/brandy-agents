@@ -24,6 +24,13 @@ const PICTURE = /\.(png|jpe?g|webp|gif|svg|avif)$/i;
 const LONGEST = 60;
 const NOT_FOUND = 'Left out because the picture could not be opened';
 const SHOWN = 'The user sees it in the chat as a card and can open it there. Its size and length are checked, so run no commands on it. To change it, make it again with the same title: that replaces it. Do not repeat its content and do not describe the file.';
+/** Everything a job drew, in one small picture that goes back to the model with the answer. */
+const LOOK = 'look.jpg';
+const seenIn = (outputs) => {
+  const file = outputs.find((name) => name.endsWith(LOOK));
+  return file ? { picture: readFileSync(file).toString('base64') } : {};
+};
+const JUDGE = 'The picture with this answer shows the result. Look at it: if words overlap, are cut off or hard to read, fix that and make it again with the same title. Otherwise it is done, so open no file.';
 const NO_COLORS = 'The brand has no colors yet, so this has the ones of Brandy. If others fit the brand better, make it again with color and accent.';
 
 function localPath(value) {
@@ -114,7 +121,8 @@ async function makeDocument({ title, content, file, format, pages, ...colors }, 
     return found;
   };
   await fetchPictures([...text.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)/g)].map((found) => found[1]));
-  const date = today();
+  // A page to hand out or to keep has no date, a report has one.
+  const date = most === 1 ? '' : today();
   const page = documentPage(doc, { look, date, files: (href) => add(href === look.logo ? href : pick(href)) });
   const { outputs, info, clean } = await render({ kind: 'pdf', pages: [{ html: page }], files, paper: paper(), footer: documentFooter(doc.title, look), preview: true, fit: most });
   try {
@@ -176,23 +184,27 @@ const notes = (missing, small, name, look) => [
   small.length ? `Too much text on ${name} ${small.join(', ')}, so it is small there. Cut it to about 30 words and make it again.` : '',
 ];
 
-async function makePostImages({ title, slides: input, sizes, style, ...colors }, meta) {
+async function makePostImages({ title, slides: input, sizes, style, separate, ...colors }, meta) {
   const look = await lookWith(colors);
   const { slides, missing } = await slidesFrom(input, 'slides');
+  const alone = yes(separate) && slides.length > 1;
   const name = called(title) || bare(slides[0].title) || 'Post';
   const drawn = [];
   const small = new Set();
   const cleans = [];
   let preview = '';
+  let seen = {};
   try {
     for (const size of sizesFor(sizes, 'instagram')) {
       const { width, height } = SIZES[size];
       const { files, add } = fileList();
-      const html = slidesPage({ slides, size: SIZES[size], look, style: styleOf(style), files: add });
+      const html = slidesPage({ slides, size: SIZES[size], look, style: styleOf(style), files: add, alone });
       // LinkedIn shows a PDF as a carousel to swipe through.
-      const asPdf = size === 'linkedin' && slides.length > 1;
+      const asPdf = size === 'linkedin' && slides.length > 1 && !alone;
       const { outputs, info, clean } = await render({ kind: 'images', pages: [{ html }], files, width, height, count: slides.length, pdf: asPdf, preview: !preview });
       cleans.push(clean);
+      // Other sizes hold the same words in the same design, so the first one is enough to judge.
+      if (!seen.picture) seen = seenIn(outputs);
       info.small?.forEach((n) => small.add(n));
       const pictures = outputs.filter((file) => /slide-\d+\.png$/.test(file));
       preview ||= outputs.find((file) => file.endsWith('preview.png'));
@@ -202,8 +214,9 @@ async function makePostImages({ title, slides: input, sizes, style, ...colors },
     if (drawn.length === 1) delete drawn[0].name;
     const artifact = keep({ title: name, kind: 'images', drawn, preview, session: jobOf(meta) });
     return {
-      text: [`Made ${drawn.filter((f) => f.type === 'png').length} image${drawn.length === 1 ? '' : 's'}${artifact.files.length > 1 ? ` in the folder "${path.basename(artifact.folder)}"` : `, "${artifact.files[0].name}"`}.`, ...notes(missing, [...small], 'slide', look), `${SHOWN} Now give the caption to post with it, ready to copy, and nothing else that is long.`].filter(Boolean).join(' '),
+      text: [`Made ${drawn.filter((f) => f.type === 'png').length} image${drawn.length === 1 ? '' : 's'}${artifact.files.length > 1 ? ` in the folder "${path.basename(artifact.folder)}"` : `, "${artifact.files[0].name}"`}.`, ...notes(missing, [...small], 'slide', look), `${SHOWN} Now give the caption to post with it, ready to copy, and nothing else that is long.`, seen.picture ? JUDGE : ''].filter(Boolean).join(' '),
       artifact,
+      ...seen,
     };
   } finally {
     cleans.forEach((clean) => clean());
@@ -286,9 +299,10 @@ async function makeDesign({ title, html, file, width, height, format, seconds },
   let base = here();
   let logoSaid = '';
   let web = false;
+  let from = '';
   const look = await knownLook();
   if (!page.trim() && file) {
-    const from = localPath(file);
+    from = localPath(file);
     if (!from || !existsSync(from)) throw new Error(`File not found: ${file}`);
     ({ page, said: logoSaid } = putLogoIn(from, readFileSync(from, 'utf8'), look.logo));
     base = path.dirname(from);
@@ -320,27 +334,29 @@ async function makeDesign({ title, html, file, width, height, format, seconds },
   page = /<head[^>]*>/i.test(page) ? page.replace(/<head[^>]*>/i, (tag) => `${tag}<meta charset="utf-8">${head}`) : `<!doctype html><html><head><meta charset="utf-8">${head}</head><body>${page}</body></html>`;
   const { outputs, info, clean } = await render({ kind: 'design', pages: [{ html: page, own: true }], files, ...size, format: type, web, seconds: Math.min(30, Math.max(1, Number(seconds) || 8)), preview: true }, { seconds: 290 });
   try {
-    const results = outputs.filter((f) => !f.endsWith('preview.png'));
+    const results = outputs.filter((f) => !f.endsWith('preview.png') && !f.endsWith(LOOK));
     const more = type === 'pdf' ? { pages: info.pages } : type === 'mp4' ? { ...size, seconds: info.seconds } : size;
     const drawn = results.map((from, i) => ({ from, name: web ? path.basename(from) : results.length > 1 ? `${i + 1}.${type}` : undefined, type, ...(web ? {} : more) }));
     if (drawn.length === 1) delete drawn[0].name;
-    const artifact = keep({ title: called(title) || 'Design', kind: type === 'pdf' ? 'document' : type === 'mp4' ? 'video' : 'images', drawn, preview: outputs.find((f) => f.endsWith('preview.png')), session: jobOf(meta) });
+    const artifact = keep({ title: called(title) || 'Design', kind: web || type === 'pdf' ? 'document' : type === 'mp4' ? 'video' : 'images', drawn, preview: outputs.find((f) => f.endsWith('preview.png')), session: jobOf(meta), page: web ? from : '' });
     return {
-      text: web ? aboutPage(artifact, missing, info.found ?? [], logoSaid) : [`Made ${artifact.files.map((f) => `"${f.name}"`).join(', ')}${type === 'png' ? ` (${size.width}x${size.height})` : ''}.`, logoSaid, ...notes(missing, [], ''), info.cut ? `Something is ${info.cut} px wider or taller than the canvas and is cut off. Fix it and make it again.` : '', info.gap ? `Page ${info.gap.page} is empty over ${info.gap.percent}% of its height. Fill the page: larger type, a drawing, or more air between the parts. Then make it again.` : '', SHOWN, type === 'png' ? `Look at ${artifact.files[0].path ?? artifact.files[0].name} yourself before you answer: if words overlap, are cut off or sit on a line, fix the page and make it again with the same title.` : ''].filter(Boolean).join(' '),
+      text: web ? aboutPage(artifact, missing, info.found ?? [], logoSaid) : [`Made ${artifact.files.map((f) => `"${f.name}"`).join(', ')}${type === 'png' ? ` (${size.width}x${size.height})` : ''}.`, logoSaid, ...notes(missing, [], ''), info.cut ? `Something is ${info.cut} px wider or taller than the canvas and is cut off. Fix it and make it again.` : '', info.gap ? `Page ${info.gap.page} is empty over ${info.gap.percent}% of its height. Fill the page: larger type, a drawing, or more air between the parts. Then make it again.` : '', SHOWN, type === 'png' ? JUDGE : ''].filter(Boolean).join(' '),
       artifact,
+      ...seenIn(outputs),
     };
   } finally {
     clean();
   }
 }
 
-const aboutPage = ({ files }, missing, found, logoSaid) =>
+const aboutPage = ({ files: [page] }, missing, found, logoSaid) =>
   [
-    `Drew the page as on a computer and as on a phone: ${files.map((f) => f.path ?? f.name).join(' and ')}.`,
+    `Drew the page as on a computer and as on a phone. The picture with this answer shows both, a long page in columns from left to right.`,
     logoSaid,
     missing.length ? `Pictures that could not be opened: ${[...new Set(missing)].join(', ')}.` : '',
     found.length ? `Fix this in the file: ${found.join('. ')}.` : 'Checked and fine: links, forms, labels, contrast, pictures and the width on a phone.',
-    `This check is complete, so run no other program on the page. Look at both pictures once yourself.${found.length ? ' After your changes call this again with the same title and file.' : ''}`,
+    `The user has "${page.name}" now, as a card under your answer. That picture is only for you.`,
+    `This check is complete, so run no other program on the page. Look at the picture once, as the owner of the brand would: is the first screen strong, does every part look finished, is anything cut, empty or cramped?${found.length ? ' After your changes call this again with the same title and file.' : ' Change it with small edits only if something is really off.'}`,
   ].filter(Boolean).join(' ');
 
 async function brandLook({ color, accent, logo, website, headline }) {
@@ -370,12 +386,14 @@ async function brandLook({ color, accent, logo, website, headline }) {
 }
 
 const S = (description, extra) => ({ type: 'string', description, ...extra });
-const slideList = (what) => ({
+const PICTURE_ARG = 'A picture: file or web address';
+const DRAW = `${PICTURE_ARG}. If the user wants pictures and has none, first draw them all in one go with your own write tool as .svg files: viewBox 0 0 1080 770, the background filled with one of the brand's colors, one large simple object that shows the point, no text. A drawing stands above the words`;
+const slideList = (what, image = PICTURE_ARG) => ({
   type: 'array',
   description: what,
   items: {
     type: 'object',
-    properties: { title: { type: 'string' }, text: { type: 'string' }, image: { type: 'string', description: 'Optional picture: a file or a web address' } },
+    properties: { title: { type: 'string' }, text: { type: 'string' }, image: { type: 'string', description: image } },
     required: ['title'],
   },
 });
@@ -397,8 +415,8 @@ const tool = (name, title, description, properties, required, run) => ({
 
 export const STUDIO_TOOLS = [
   tool('make_document', 'Make a document', 'Make a designed PDF, Word or Excel file and show it in the chat. Use it for every plan, report, audit, guide, brief, calendar, proposal or article, also when the user did not ask for a file. Write the full text here once, not in the chat. A short text or a small table belongs in the chat.', { title: S('Short title, also the file name'), content: S('The full text in Markdown: # title, one-line summary, ## sections, tables, lists, "- [ ]" tasks. A ```chart block with "Name: 40" lines draws a bar chart. A line "data: C:\\path\\file.csv" puts all rows of that file there as a table'), format: S('pdf (default), word, both, or excel: one sheet per table, any number of columns, dates as 2027-01-31', { enum: ['pdf', 'word', 'both', 'excel'] }), pages: { type: 'number', description: 'Most pages, only if the user names a length' }, file: S('Instead of content: a Markdown file that is already saved'), color: COLOR, accent: ACCENT }, ['title'], makeDocument),
-  tool('make_post_images', 'Make post images', `Make finished images for social media in the brand's colors: one slide is a post, more are a carousel. ${HOW}`, { title: S('Short name for the files'), slides: slideList('First slide: the hook. Then one idea per slide, up to 30 words. Last slide: what to do next, with the web address or handle as its last line'), sizes: { type: 'array', items: { type: 'string', enum: Object.keys(SIZES) }, description: 'instagram if the user names none' }, style: STYLE, color: COLOR, accent: ACCENT }, ['title', 'slides'], makePostImages),
-  tool('make_video', 'Make a video', `Make an animated MP4 with moving text, charts and pictures. For reels, TikTok, Shorts, stories and feeds. No filmed or AI-made footage. ${HOW}`, { title: S('Short name for the file'), scenes: slideList('First: the hook in under 8 words. Then one short idea each, under 15 words. Last: what to do next. A picture with an empty title fills the screen. Three scenes for 10 seconds, five to eight for 20 to 30'), seconds: { type: 'number', description: 'Total length, up to 60. Give it when the user names a length' }, size: S('story (default, 9:16 for reels, TikTok and Shorts), instagram (4:5), square, or x (16:9)', { enum: ['story', 'instagram', 'square', 'x'] }), style: STYLE, music: S('Sound file on this computer that the user may use, optional'), color: COLOR, accent: ACCENT }, ['title', 'scenes'], makeVideo),
-  tool('make_design', 'Make your own design', 'Turn your own HTML or SVG into PNG, PDF or MP4 when no other make tool fits. A saved web page is also checked and drawn as on a phone. No scripts, no Python. Available: var(--color), var(--accent), fonts Gloock and Figtree, <img src="logo">. Each <section class="page"> is its own page or image. CSS animations are recorded for mp4. Chart with dots on two axes: <dots>, see the make-posts skill.', { title: S('Short name for the file'), html: S('The page'), file: S('Instead of html: a saved .html or .svg. src="LOGO_DATA" in it becomes the logo'), width: { type: 'number' }, height: { type: 'number' }, format: S('png (default), pdf or mp4', { enum: ['png', 'pdf', 'mp4'] }), seconds: { type: 'number', description: 'Length of an mp4, up to 30' } }, ['title'], makeDesign),
-  tool('brand_look', 'Set the brand look', 'Set the colors and logo that all files use, from what the user says or from their website. Without any value it tells the current look.', { website: S('Reads colors and logo from this site'), color: S('Main color, such as #7157ff'), accent: S('Second color'), logo: S('Logo file on this computer'), headline: S('Headline font: serif or sans', { enum: ['serif', 'sans'] }) }, [], brandLook),
+  tool('make_post_images', 'Make post images', `Make finished images for social media in the brand's colors: one slide is a post, more are a carousel. ${HOW}`, { title: S('Short name for the files'), slides: slideList('First slide: the hook. Then one idea per slide, up to 30 words. Last slide: what to do next, with the web address or handle as its last line', DRAW), sizes: { type: 'array', items: { type: 'string', enum: Object.keys(SIZES) }, description: 'instagram if the user names none' }, separate: { type: 'boolean', description: 'true: each slide is a post of its own, for several posts in one call' }, style: STYLE, color: COLOR, accent: ACCENT }, ['title', 'slides'], makePostImages),
+  tool('make_video', 'Make a video', `Make an animated MP4 with moving text, charts and pictures. For reels, TikTok, Shorts, stories and feeds. No filmed or AI-made footage. ${HOW}`, { title: S('Short name for the file'), scenes: slideList('First: the hook in under 8 words. Then one short idea each, under 15 words. Last: what to do next. A picture with an empty title fills the screen. Three scenes for 10 seconds, five to eight for 30'), seconds: { type: 'number', description: 'Total length, up to 60, when the user names one' }, size: S('story (default, 9:16 for reels, TikTok and Shorts), instagram (4:5), square, or x (16:9)', { enum: ['story', 'instagram', 'square', 'x'] }), style: STYLE, music: S('Sound file on this computer that the user may use, optional'), color: COLOR, accent: ACCENT }, ['title', 'scenes'], makeVideo),
+  tool('make_design', 'Make your own design', 'Turn your own HTML or SVG into PNG, PDF or MP4 when no other make tool fits. A saved web page is also checked and drawn as on a phone. No scripts. Available: var(--color), var(--accent), fonts Gloock and Figtree, <img src="logo">. Each <section class="page"> is its own page or image. CSS animations are recorded for mp4. Chart with dots on two axes: <dots>, see the make-posts skill.', { title: S('Short name for the file'), html: S('The page'), file: S('Instead of html: a saved .html or .svg. src="LOGO_DATA" in it becomes the logo'), width: { type: 'number' }, height: { type: 'number' }, format: S('png (default), pdf or mp4', { enum: ['png', 'pdf', 'mp4'] }), seconds: { type: 'number', description: 'Length of an mp4, up to 30' } }, ['title'], makeDesign),
+  tool('brand_look', 'Set the brand look', 'Set the colors and logo that all files use, from what the user says or from their website.', { website: S('Reads colors and logo from this site'), color: S('Main color, such as #7157ff'), accent: S('Second color'), logo: S('Logo file on this computer'), headline: S('Headline font: serif or sans', { enum: ['serif', 'sans'] }) }, [], brandLook),
 ];

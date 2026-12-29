@@ -1,4 +1,6 @@
 // How long a post is on each platform, counted the way the platform does.
+import { mendDays } from './studio/mend.js';
+
 const n = (x) => Number(x).toLocaleString('en-US');
 
 export const LIMITS = {
@@ -30,7 +32,15 @@ export function checkPost({ text, platform }) {
   if (platform === 'x' && /https?:\/\//.test(text)) notes.push('Links count as 23 characters each.');
   if (platform === 'x' && tags > 2) notes.push(`${tags} hashtags. One or two is plenty on X.`);
   if (platform === 'instagram' && tags > 5) notes.push(`${tags} hashtags. Instagram recommends 3 to 5.`);
+  for (const wrong of mendDays(text).fixed) notes.push(`"${wrong}" is another weekday. Put the day or the date right.`);
   return `${p.name}: ${n(len)} of ${n(p.max)} characters. ${len <= p.max ? 'It fits.' : 'It does not fit.'}${notes.length ? '\n' + notes.map((x) => '- ' + x).join('\n') : ''}\nAccounts with paid plans may have higher limits.`;
+}
+
+/** One text on one platform, or the posts of a whole job in one call. */
+export function checkPosts({ posts, text, platform }) {
+  const all = posts?.length ? posts : [{ text, platform }];
+  if (all.length === 1) return checkPost({ text: String(all[0].text ?? ''), platform: all[0].platform });
+  return all.map((post, i) => `${i + 1}. ${checkPost({ text: String(post.text ?? ''), platform: post.platform }).split('\n').filter((line) => !line.startsWith('Accounts with')).join('\n')}`).join('\n');
 }
 
 const PLATFORM = /^(platform|channel|network|where)\b/i;

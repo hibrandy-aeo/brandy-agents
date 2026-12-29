@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { beforeEach, expect, it } from 'vitest';
-import { readClaudeGauge } from '../claudeGauge';
+import { readClaudeGauge, readClaudeNames } from '../claudeGauge';
 
 let config: string;
 const write = (name: string, value: unknown) =>
@@ -13,6 +13,12 @@ const write = (name: string, value: unknown) =>
 beforeEach(() => {
   config = fs.mkdtempSync(path.join(os.tmpdir(), 'gauge-'));
   fs.mkdirSync(path.join(config, 'brandy', 'claude-gauge'), { recursive: true });
+});
+
+it('tells what the models are called', () => {
+  expect(readClaudeNames(config)).toEqual({});
+  write('models', { opus: 'Opus 5.6' });
+  expect(readClaudeNames(config)).toEqual({ opus: 'Opus 5.6' });
 });
 
 it('knows nothing before Claude said something', () => {

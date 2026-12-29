@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router';
 import type { BuiltIn } from '../../brandy/api';
 import { toastError, toastSuccess } from '../../toasts';
 import { errorMessage } from '../../utils/conversionUtils';
-import { deleteAgent, restoreAgents, saveAgent, type MarketingAgent } from './agents';
+import { restoreAgents, type MarketingAgent } from './agents';
 import { MoreMenu } from './menu';
+import { AgentModel } from './models/AgentModel';
+import { keepAgent, removeAgent } from './models/agentModels';
 import { useRouteAsk } from './routeAsk';
 import { AgentEditor, type AgentDraft } from './AgentEditor';
 import { Btn, Confirm, Face, Logo, Page, Problem } from './ui';
@@ -14,7 +16,8 @@ import { useKept } from './kept';
 
 interface Editing {
   initial?: AgentDraft;
-  path?: string;
+  /** Empty for a new one. */
+  before?: MarketingAgent;
   nameLocked?: boolean;
 }
 
@@ -64,7 +67,7 @@ export default function AgentsView() {
     {
       icon: 'edit' as const,
       label: 'Edit',
-      onSelect: () => setEditing({ initial: agent, path: agent.path, nameLocked: agent.builtIn }),
+      onSelect: () => setEditing({ initial: agent, before: agent, nameLocked: agent.builtIn }),
     },
     {
       icon: 'copy' as const,
@@ -86,7 +89,7 @@ export default function AgentsView() {
   return (
     <Page
       title="Agents"
-      description="Pick who does the job, or leave it to Brandy."
+      description="Pick who does the job, or leave it to Brandy. Each agent can work with its own AI model."
       className="b-team"
       actions={
         <Btn icon="plus" onClick={() => setEditing({})}>
@@ -119,6 +122,7 @@ export default function AgentsView() {
                   <span className="b-dim">{agent.description}</span>
                 </span>
               </button>
+              <AgentModel agent={agent.name} />
               <MoreMenu label={`More for ${agent.name}`} items={actions(agent)} />
             </li>
           ))}
@@ -136,12 +140,9 @@ export default function AgentsView() {
       {editing && (
         <AgentEditor
           initial={editing.initial}
-          isNew={!editing.path}
+          isNew={!editing.before}
           nameLocked={editing.nameLocked}
-          onSave={async (draft) => {
-            await saveAgent(draft, editing.path);
-            await refreshForAgent(draft.name);
-          }}
+          onSave={(draft) => keepAgent(draft, editing.before)}
           onClose={() => setEditing(null)}
         />
       )}
@@ -169,7 +170,7 @@ export default function AgentsView() {
           action="Delete agent"
           onClose={() => setDeleting(null)}
           onConfirm={() => {
-            void attempt(deleteAgent(deleting.path), 'Could not delete the agent');
+            void attempt(removeAgent(deleting), 'Could not delete the agent');
             setDeleting(null);
           }}
         />

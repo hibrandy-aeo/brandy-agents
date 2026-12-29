@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { getAcpClient } from '../../acp/acpConnection';
 import type { IconName } from './marks';
+import type { Chosen } from './models/useChangeModel';
 
 export interface MarketingAgent {
   name: string;
@@ -379,13 +380,18 @@ export function chatTitle(firstMessage: string): string {
   return topic.length > 48 ? `${topic.slice(0, 47).trimEnd()}…` : topic;
 }
 
+/** The engine starts a chat or a scheduled task with the model that its recipe names. */
+export const modelSettings = (model?: Chosen) =>
+  model && { settings: { goose_provider: model.provider, goose_model: model.model } };
+
 /** The chat is set up as this agent. The title keeps chats apart in the history. */
-export function agentRecipe(agent: MarketingAgent, firstMessage: string) {
+export function agentRecipe(agent: MarketingAgent, firstMessage: string, model?: Chosen) {
   const short = chatTitle(firstMessage);
   return {
     version: '1.0.0',
     title: short ? `${agentLook(agent).short}: ${short}` : agent.name,
     description: agent.description,
     instructions: `You are now working as the ${agent.name}. Answer as this specialist.\n\n${agent.instructions}`,
+    ...modelSettings(model),
   };
 }

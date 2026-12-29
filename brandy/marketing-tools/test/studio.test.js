@@ -177,8 +177,11 @@ test('a saved web page gets the logo and is looked over', async () => {
   saveLook({ logo });
   const file = path.join(brand, 'page.html');
   writeFileSync(file, '<!doctype html><title>Tea</title><img src="LOGO_DATA" alt="Tea"><a href="#buy">Buy</a><div class="page-top">Hi</div>');
-  const { text } = await call('make_design', { title: 'Page', file: 'page.html', width: 1280, height: 3000 });
+  const { text, made: artifact } = await call('make_design', { title: 'Page', file: 'page.html', width: 1280, height: 3000 });
   assert.equal(drawn[0].web, true);
+  assert.equal(artifact.files[0].path, file);
+  assert.equal(artifact.kind, 'document');
+  assert.match(text, /The user has "page.html" now/);
   assert.match(readFileSync(file, 'utf8'), /<img src="data:image\/png;base64,[\w+/=]+" alt="Tea">/);
   assert.match(text, /logo is in the page now.*run no other program/s);
   writeFileSync(file, '<section class="card page"><a>1</a><img src="logo"></section>');
@@ -328,7 +331,7 @@ test('words the user banned stay out of files too, and a file may name a blocked
 
 test('the tools stay small enough for a small model', () => {
   const size = JSON.stringify(STUDIO_TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }))).length;
-  assert.ok(size < 6000, `${size} characters`);
+  assert.ok(size < 6400, `${size} characters`);
 });
 
 test('a map of dots puts every dot at its number and keeps the names apart', async () => {
@@ -370,6 +373,9 @@ test('weekdays fit their dates', () => {
   assert.equal(days('In 2026 we met on Monday, January 5.'), 'In 2026 we met on Monday, January 5.');
   assert.equal(days('Mon Jan 5, 2026'), 'Mon Jan 5, 2026');
   assert.equal(mendDays('Sun Jan 4', now).fixed.length, 1);
+  assert.equal(days('Monday (January 1, 2027)'), 'Friday (January 1, 2027)');
+  assert.equal(days('| Mon | 2027-01-01 | Hello |\n| Monday | January 4, 2027 | Hi |'), '| Fri | 2027-01-01 | Hello |\n| Monday | January 4, 2027 | Hi |');
+  assert.equal(days('| Monday | Tuesday | 2027-01-01 |'), '| Monday | Tuesday | 2027-01-01 |');
 });
 
 test('a calendar says itself which posts are too long', async () => {

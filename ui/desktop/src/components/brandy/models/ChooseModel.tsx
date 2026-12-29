@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { madeBy, modelLogo, ToolLogo } from '../ToolLogo';
-import { Btn, Icon } from '../ui';
+import { Btn, Icon, Logo } from '../ui';
 import { LOCAL_PROVIDER } from '../modelNames';
 import { CLOUD, openPage, useCloud } from './cloud';
 import { useModelGroups, type ModelGroup, type Pick } from './modelList';
@@ -91,7 +91,8 @@ function Group({
 export function ChooseModel({
   current,
   first,
-  onlyHere,
+  about,
+  onSameAsBrandy,
   onPick,
   onAddService,
   onDownload,
@@ -99,7 +100,10 @@ export function ChooseModel({
   current: Chosen | null;
   /** The service that was just connected, which then comes first. */
   first?: string;
-  onlyHere: boolean;
+  /** What changes with a pick. */
+  about: string;
+  /** For an agent, which has no model of its own until the user gives it one. */
+  onSameAsBrandy?: () => void;
   onPick: (pick: Pick, service: string) => void;
   onAddService: () => void;
   onDownload: () => void;
@@ -126,11 +130,7 @@ export function ChooseModel({
   return (
     <>
       <h2 className="b-h2">Choose a model</h2>
-      <p className="b-sheet-p">
-        {onlyHere
-          ? 'Only this thread changes. The main chat sets the model for new threads.'
-          : 'New threads start with this model.'}
-      </p>
+      <p className="b-sheet-p">{about}</p>
       {groups.length > 0 && (
         <label className="b-searchbox">
           <Icon name="search" />
@@ -146,6 +146,20 @@ export function ChooseModel({
         </label>
       )}
       <div className="b-sheet-scroll b-tallest">
+        {onSameAsBrandy && !words && (
+          <ul className="b-hits b-tall b-flat">
+            <li>
+              <button type="button" aria-current={!current} onClick={onSameAsBrandy}>
+                <Logo />
+                <span>
+                  <b>Same as Brandy</b>
+                  <small>The model of the main chat</small>
+                </span>
+                {!current && <Icon name="check" />}
+              </button>
+            </li>
+          </ul>
+        )}
         {groups.map((group) => (
           <Group
             key={group.id}

@@ -7,10 +7,10 @@ name: Windows
 on:
   push:
     branches: [main]
-    paths-ignore: ['skills/**', '.github/ISSUE_TEMPLATE/**', '*.md']
+    paths-ignore: ['skills/**', '.github/ISSUE_TEMPLATE/**', '*.md', 'docs/**']
   pull_request:
     # A skill is only text and has its own check.
-    paths-ignore: ['skills/**', '.github/ISSUE_TEMPLATE/**', '*.md']
+    paths-ignore: ['skills/**', '.github/ISSUE_TEMPLATE/**', '*.md', 'docs/**']
   workflow_dispatch:
     inputs:
       release:

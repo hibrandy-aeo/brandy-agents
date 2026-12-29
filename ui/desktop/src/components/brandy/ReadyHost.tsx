@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { keep } from './kept';
+import { rememberClaudeNames } from './models/claude';
 import { listSkills } from './skills/skills';
 
 const AFTER_START_MS = 2500;
@@ -9,6 +10,7 @@ export function ReadyHost() {
   useEffect(() => {
     const { plugins, skills } = window.electron.brandy;
     const get = async () => {
+      await rememberClaudeNames();
       const readers: [string, () => Promise<unknown>][] = [
         ['plugins', plugins.list],
         ['markets', plugins.markets],

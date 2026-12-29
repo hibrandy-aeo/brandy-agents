@@ -38,6 +38,14 @@ const withValue = (block: string, field: string, value: string | number) =>
     (_line, start: string) => `${start}${JSON.stringify(value)}`
   );
 
+/** A little early, so that a key doesn't end on the way. */
+const hasEnded = (block: string) => {
+  const [from, seconds] = ['token_received_at', 'expires_in'].map((it) =>
+    Number(valueOf(block, it))
+  );
+  return from > 0 && seconds > 0 && Date.now() / 1000 > from + seconds - 60;
+};
+
 interface Tokens {
   access_token: string;
   expires_in?: number;
@@ -58,6 +66,7 @@ export class SignIns {
   private readonly notes: string;
   private known = new Map<string, string>();
   private readonly trying = new Set<string>();
+  private readonly renewing = new Map<string, Promise<string | undefined>>();
 
   constructor(
     configDir: string,
@@ -88,6 +97,31 @@ export class SignIns {
     } catch {
       return [];
     }
+  }
+
+  /** The address that the user connected under this name. Its key goes nowhere else. */
+  addressOf = (name: string): string | undefined => this.tool(name)?.address;
+
+  /** The key to a connected tool, a new one when it has ended or the tool `refused` it. */
+  async keyOf(name: string, refused?: string): Promise<string | undefined> {
+    const block = this.now().get(name);
+    const key = block && valueOf(block, 'access_token');
+    if (!key || (key !== refused && !hasEnded(block))) return key;
+    // Many services take a renewal only once, and an agent asks for several things side by side.
+    const renewal = this.renewing.get(name) ?? this.renewNow(name, block);
+    this.renewing.set(name, renewal);
+    return renewal.finally(() => this.renewing.delete(name));
+  }
+
+  private async renewNow(name: string, block: string): Promise<string | undefined> {
+    const tool = this.tool(name);
+    if (!tool) return undefined;
+    const renewed = await this.renew(tool, block);
+    if (renewed) this.known.set(name, renewed);
+    else this.known.delete(name);
+    this.save(name, renewed);
+    if (!renewed) this.note([...new Set([...this.ended(), name])]);
+    return renewed ? valueOf(renewed, 'access_token') : undefined;
   }
 
   async look(): Promise<void> {
@@ -124,7 +158,7 @@ export class SignIns {
       const renewed = await this.renew(tool, block).catch(() => block);
       if (!this.tool(name) || this.now().has(name)) return;
       if (!renewed) return this.note([...new Set([...this.ended(), name])]);
-      this.putBack(renewed);
+      this.save(name, renewed);
       this.known.set(name, renewed);
     } finally {
       this.trying.delete(name);
@@ -168,12 +202,13 @@ export class SignIns {
     return withValue(next, 'token_received_at', Math.floor(Date.now() / 1000));
   }
 
-  private putBack(block: string): void {
-    const text = read(this.secrets);
+  private save(name: string, block: string | null): void {
+    const others = [...entriesOf(read(this.secrets))]
+      // Without any key the engine writes an empty map.
+      .filter(([entry]) => entry !== PREFIX + name && entry !== '{}')
+      .map(([, text]) => text);
     const temp = `${this.secrets}.brandy`;
-    // Without any key the engine writes an empty map.
-    const others = text.trim() === '{}' ? '' : text;
-    fs.writeFileSync(temp, `${others}${block}`, { mode: 0o600 });
+    fs.writeFileSync(temp, `${others.join('')}${block ?? ''}`, { mode: 0o600 });
     fs.renameSync(temp, this.secrets);
     this.onPutBack();
   }
