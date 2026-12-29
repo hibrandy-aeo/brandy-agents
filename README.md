@@ -30,6 +30,8 @@ If Windows blocks the app and shows no **Run anyway**, your PC has Smart App Con
 
 **Mix models in one team.** One model for Brandy, another for each agent, also from different companies. Brandy can lead on your ChatGPT plan while a writer works on your Claude plan and a small job runs on a free model. On the Agents page, press **Same as Brandy** on an agent and choose its model. It counts for new threads and scheduled tasks, and you can still switch any chat or thread in its message box. The ring in the message box shows how much of your ChatGPT or Claude limit is left.
 
+![One job, two models: Brandy works on GPT-6.3-Astra in the main chat, the social agent on Claude Opus 5.6 in its thread](docs/two-models.jpg)
+
 The app itself is free, and you can start without an account. Steps that need extra care, such as connecting a tool, adding a plugin or saving a login, ask for a free Brandy account with two-step sign-in.
 
 ## What is in it
