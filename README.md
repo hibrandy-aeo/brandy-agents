@@ -53,6 +53,8 @@ The app itself is free, and you can start without an account. Steps that need ex
 - **App lock.** Lock the app with Windows Hello, and keep logins encrypted by Windows.
 - **Free marketing checks.** Page and site checks, AI readiness, dead links that AI assistants invent, wasted ad spend and more. They run on your computer.
 
+![A website open in the browser beside the chat. The key fills in a saved login](docs/browser.jpg)
+
 ![The Agents page: Brandy leads ten agents, from the SEO Specialist to the Market Researcher](docs/agents.png)
 
 ## You stay in charge
