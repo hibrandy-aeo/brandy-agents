@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AppEvents } from '../../../constants/events';
 import type { ShowThinking } from '../../../utils/settings';
+import { openGuide } from '../guide';
 import { HELP, writeToUs } from '../mail';
 import { Btn, Choice, Toggle } from '../ui';
 import { saveYourName, useYourName } from '../you';
@@ -70,6 +71,11 @@ export function GeneralSection() {
         </Row>
       </Rows>
       <Rows title="Help">
+        <Row title="Guide" help="How to use Brandy Agents, step by step. Opens in your browser.">
+          <Btn icon="book" onClick={openGuide}>
+            Open the guide
+          </Btn>
+        </Row>
         <Row title="Something is wrong, or missing" help={`Write to ${HELP}. A person answers.`}>
           <Btn onClick={() => writeToUs()}>Report a problem</Btn>
           <Btn onClick={() => writeToUs('An idea')}>Send an idea</Btn>

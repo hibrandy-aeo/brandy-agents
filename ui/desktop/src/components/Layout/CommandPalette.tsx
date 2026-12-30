@@ -13,6 +13,7 @@ import { useMade, type MadeKind } from '../brandy/space/made';
 import { showTab, type PanelTab } from '../brandy/space/panel';
 import { useEveryThread } from '../brandy/threads/useThreads';
 import { useAgents } from '../brandy/useAgents';
+import { openGuide } from '../brandy/guide';
 import { writeToUs } from '../brandy/mail';
 import type { IconName } from '../brandy/marks';
 import { Face, Icon, Sheet, Spark } from '../brandy/ui';
@@ -216,6 +217,14 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           askForSchedule();
           navigate('/');
         },
+      },
+      {
+        id: 'guide',
+        label: 'Open the guide',
+        kind: 'Action',
+        mark: <Icon name="book" />,
+        words: 'help how to use manual documentation docs tutorial start learn steps',
+        go: openGuide,
       },
       {
         id: 'help',

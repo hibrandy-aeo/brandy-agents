@@ -1,4 +1,5 @@
 import {
+  CircleQuestionMark,
   CircleUserRound,
   Gauge,
   Lock,
@@ -229,6 +230,7 @@ export const ICONS = {
   link: LinkIcon,
   key: KeyRound,
   book: BookOpen,
+  help: CircleQuestionMark,
   bell: Bell,
   globe: Globe,
   more: Ellipsis,

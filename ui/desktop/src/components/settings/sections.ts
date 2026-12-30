@@ -38,7 +38,8 @@ export const SETTINGS_GROUPS: SettingsSection[][] = [
       id: 'general',
       label: 'General',
       icon: 'settings',
-      words: 'your name thinking cost price help problem idea privacy licenses version',
+      words:
+        'your name thinking cost price help guide manual how to use problem idea privacy licenses version',
     },
     {
       id: 'appearance',

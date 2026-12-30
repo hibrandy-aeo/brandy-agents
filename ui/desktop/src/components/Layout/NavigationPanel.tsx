@@ -3,8 +3,10 @@ import { useLocation, useNavigate } from 'react-router';
 import type { Brand } from '../../brandy/api';
 import { brandOfProject } from '../../brandy/projects';
 import { cn } from '../../utils';
+import { openGuide } from '../brandy/guide';
 import { writeToUs } from '../brandy/mail';
 import type { IconName } from '../brandy/marks';
+import { MoreMenu } from '../brandy/menu';
 import { useDownloads } from '../brandy/models/downloads';
 import { percentOf } from '../brandy/models/progress';
 import { iconOf } from '../brandy/projects/icons';
@@ -232,10 +234,21 @@ export function Navigation({ onFind }: { onFind: () => void }) {
         {SETUP_PAGES.map((page) => (
           <PageRow key={page.path} page={page} />
         ))}
-        <button type="button" className="b-nav" onClick={() => writeToUs()}>
-          <Icon name="mail" />
-          <span>Help and feedback</span>
-        </button>
+        <MoreMenu
+          label="Help and feedback"
+          align="start"
+          side="top"
+          button={
+            <button type="button" className="b-nav">
+              <Icon name="help" />
+              <span>Help and feedback</span>
+            </button>
+          }
+          items={[
+            { icon: 'book', label: 'Guide', onSelect: openGuide },
+            { icon: 'mail', label: 'Write to us', onSelect: () => writeToUs() },
+          ]}
+        />
         <UpdateRow />
         <ModelRow />
       </div>
