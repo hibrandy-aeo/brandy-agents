@@ -95,9 +95,10 @@ Object.defineProperty(window, 'electron', {
       notify: vi.fn(() => Promise.resolve()),
       setTitleBar: vi.fn(() => Promise.resolve()),
       files: { give: vi.fn(() => Promise.resolve()) },
-      account: {
-        look: vi.fn(() => Promise.resolve({ open: false })),
-        onChange: vi.fn(() => () => {}),
+      mailingList: {
+        email: vi.fn(() => Promise.resolve('')),
+        join: vi.fn((email: string) => Promise.resolve(email)),
+        leave: vi.fn(() => Promise.resolve()),
       },
       sharedToolsRun: vi.fn(() => Promise.resolve(false)),
       ram: {

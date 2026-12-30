@@ -1,6 +1,6 @@
 import {
   CircleQuestionMark,
-  CircleUserRound,
+  Gift,
   Gauge,
   Lock,
   AppWindow,
@@ -299,7 +299,7 @@ export const ICONS = {
   palette: Palette,
   plug: Plug,
   lock: Lock,
-  account: CircleUserRound,
+  gift: Gift,
   usage: Gauge,
 } satisfies Record<string, LucideIcon>;
 

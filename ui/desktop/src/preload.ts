@@ -381,16 +381,10 @@ const brandyAPI: BrandyApi = {
     drew: (id, upTo) => ipcRenderer.invoke('brandy-terminal-drew', id, upTo),
     close: (id) => ipcRenderer.invoke('brandy-terminal-close', id),
   },
-  account: {
-    state: () => ipcRenderer.invoke('brandy-account-state'),
-    look: () => ipcRenderer.invoke('brandy-account-look'),
-    onChange: listen('brandy-account-changed'),
-    connect: (need) => ipcRenderer.invoke('brandy-account-connect', need),
-    openAgain: () => ipcRenderer.invoke('brandy-account-open-again'),
-    cancel: () => ipcRenderer.invoke('brandy-account-cancel'),
-    refresh: () => ipcRenderer.invoke('brandy-account-refresh'),
-    setUpdates: (updates) => ipcRenderer.invoke('brandy-account-updates', updates),
-    signOut: () => ipcRenderer.invoke('brandy-account-sign-out'),
+  mailingList: {
+    email: () => ipcRenderer.invoke('brandy-mailing-email'),
+    join: (email) => ipcRenderer.invoke('brandy-mailing-join', email),
+    leave: () => ipcRenderer.invoke('brandy-mailing-leave'),
   },
   background: {
     get: () => ipcRenderer.invoke('brandy-background-get'),

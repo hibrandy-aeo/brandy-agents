@@ -14,8 +14,7 @@ import { LocalModels } from '../models/LocalModels';
 import { ModelSheet } from '../models/ModelSheet';
 import { BuiltInTab } from '../tools/BuiltInTab';
 import { closeSheets, Icon, IconBtn, Page, Sheet } from '../ui';
-import { useAccount } from '../account/account';
-import { AccountSection } from './AccountSection';
+import { BonusSection } from './BonusSection';
 import { AdvancedSection } from './AdvancedSection';
 import { AppearanceSection } from './AppearanceSection';
 import { BackupSection } from './BackupSection';
@@ -50,7 +49,6 @@ export function SettingsWindow({ location, behind }: { location: Location; behin
   const { localInference } = useFeatures();
   const [connecting, setConnecting] = useState(false);
   const [words, setWords] = useState('');
-  const account = useAccount();
   const leaving = useRef(false);
 
   // A sheet with a link to the settings would stay on top of them.
@@ -80,7 +78,7 @@ export function SettingsWindow({ location, behind }: { location: Location; behin
 
   const content: Record<Exclude<SettingsSectionId, 'memory' | 'guardrails'>, ReactNode> = {
     general: <GeneralSection />,
-    account: <AccountSection />,
+    bonus: <BonusSection />,
     security: <SecuritySection />,
     appearance: <AppearanceSection />,
     notifications: <NotificationsSection />,
@@ -132,9 +130,7 @@ export function SettingsWindow({ location, behind }: { location: Location; behin
                   >
                     <Icon name={icon} className="b-s" />
                     {label}
-                    {(soon || (id === 'account' && account?.step === 'out' && !account.open)) && (
-                      <Soon short />
-                    )}
+                    {soon && <Soon short />}
                   </button>
                 </li>
               ))}

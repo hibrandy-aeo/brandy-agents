@@ -1,0 +1,361 @@
+{
+  "brandyPack": 1,
+  "version": 1,
+  "name": "Brandy bonus pack",
+  "workflows": [
+    {
+      "id": "pack-customer-story",
+      "name": "Customer story kit",
+      "description": "Turns notes or a call with a happy customer into a one-page case study, a quote post and an email your sales side can use.",
+      "category": "Content",
+      "inputs": [
+        {
+          "key": "customer",
+          "label": "Customer",
+          "placeholder": "Name, what they do, their website"
+        },
+        {
+          "key": "notes",
+          "label": "What they told you",
+          "placeholder": "Paste the call, the email or your notes, or give a file path",
+          "long": true
+        },
+        {
+          "key": "website",
+          "label": "Your website",
+          "placeholder": "example.com",
+          "optional": true
+        }
+      ],
+      "steps": [
+        {
+          "title": "Pull out the story",
+          "agent": "Market Researcher",
+          "task": "Customer: {{customer}}. Material: {{notes}}. If the material is a file path, open it. Pull out four things: the life before, what made them look for help, what they did, and what is different now. Copy the customer's best sentences word for word, each with where it stands in the material. List every number with what it measures. Then list what is missing for a strong story, as questions the user can send to the customer.",
+          "approve": true
+        },
+        {
+          "title": "Write the case study",
+          "agent": "Content Writer",
+          "task": "Write a one-page case study from step 1. The title says the result. If there is no number, use the change in the customer's own words, and never make a number up. Start with their strongest sentence, exactly as they said it, with their name. Say in one line without a heading who the customer is. Then three short sections: before, what changed, after. Read {{website}} if it is given, so that the product is described correctly. Make it with make_document in the format \"both\", 1 page. Do not paste it in the chat.",
+          "approve": true
+        },
+        {
+          "title": "Make the quote post",
+          "agent": "Social and Engagement",
+          "task": "Make one image from the strongest exact quote of step 1 with make_post_images, for instagram and x, with the customer's name under it. Then write one LinkedIn post and one X post that tell the story in short, checked with the check post tool. Drafts only.",
+          "approve": false
+        },
+        {
+          "title": "Prepare it for sales",
+          "agent": "Email Marketer",
+          "task": "Write a short email that a salesperson can send to a prospect with the same problem: the problem, what this customer did, the result as it stands in the case study, one easy question. Then write the message that asks {{customer}} to approve the story, their name and the quote before anything is published. End with what is still open from step 1.",
+          "approve": false
+        }
+      ]
+    },
+    {
+      "id": "pack-recording-to-content",
+      "name": "One recording, two weeks of content",
+      "description": "Takes the transcript of a webinar, podcast or call and makes an article, a carousel, a short video, posts and an email from it.",
+      "category": "Content",
+      "inputs": [
+        {
+          "key": "recording",
+          "label": "Transcript",
+          "placeholder": "A file path, a page address, or paste the text",
+          "long": true
+        },
+        {
+          "key": "audience",
+          "label": "Who it is for",
+          "placeholder": "Owners of small online shops",
+          "optional": true
+        },
+        {
+          "key": "link",
+          "label": "Where people can watch or listen",
+          "placeholder": "example.com/webinar",
+          "optional": true
+        }
+      ],
+      "steps": [
+        {
+          "title": "Find the best moments",
+          "agent": "Market Researcher",
+          "task": "Transcript: {{recording}}. If it is a file path or an address, open it and read all of it, going on with the start value when it is long. The reader is: {{audience}}. Pick the eight strongest moments: a clear lesson, a surprising number, a story, a disagreement or a sentence worth quoting. For each: a working title, the exact words and who said them. Rank them and say which one should lead.",
+          "approve": true
+        },
+        {
+          "title": "Write the article",
+          "agent": "Content Writer",
+          "task": "Write one article of 700 to 1,000 words from the top moments of step 1. Open with the most useful point, not with the event. Quote speakers exactly and by name. Add nothing that was not said. Where people can watch: {{link}}. Make it with make_document in the format \"both\". Do not paste it in the chat.",
+          "approve": false
+        },
+        {
+          "title": "Make a carousel and a short video",
+          "agent": "Social and Engagement",
+          "task": "Take two different moments from step 1. Make a carousel of 5 to 7 slides from the first with make_post_images, for instagram and linkedin. Make a video of about 20 seconds from the second with make_video. Give the caption for each, ready to copy.",
+          "approve": false
+        },
+        {
+          "title": "Write the posts",
+          "agent": "Social and Engagement",
+          "task": "Write three LinkedIn posts and five X posts from the moments that are not used yet, one idea per post. Check all of them in one call with the check post tool. Put the link in a first reply, not in the post. Drafts only.",
+          "approve": false
+        },
+        {
+          "title": "Write the email",
+          "agent": "Email Marketer",
+          "task": "Write one email to people who know the brand: the most useful lesson, told so that it helps without a click, then one link to {{link}}. If no link is given, leave a clear [link here]. Give three subject lines with preview text.",
+          "approve": false
+        },
+        {
+          "title": "Plan the two weeks",
+          "agent": "",
+          "task": "Put every piece from the steps above on a two-week plan that starts tomorrow: date, channel, piece, and its first line. No more than one piece per channel on a day. Make it with make_document, format excel, with the full text of each post in its row.",
+          "approve": false
+        }
+      ]
+    },
+    {
+      "id": "pack-welcome-emails",
+      "name": "Welcome emails for new sign-ups",
+      "description": "Plans and writes five emails that take a new subscriber or customer from hello to the first real step, with timing and exit rules.",
+      "category": "Social and email",
+      "inputs": [
+        {
+          "key": "website",
+          "label": "Your website",
+          "placeholder": "example.com"
+        },
+        {
+          "key": "signup",
+          "label": "What people sign up for",
+          "placeholder": "A free trial, a newsletter, a first order"
+        },
+        {
+          "key": "action",
+          "label": "The one step you want them to take",
+          "placeholder": "Import their first project"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Learn what a newcomer needs",
+          "agent": "Market Researcher",
+          "task": "Read {{website}}: the home page and up to four pages that explain the offer, help or common questions. People sign up for: {{signup}}. Write down what they were promised, what they need to know before they can do this: {{action}}, and the three worries that could stop them. Give the page behind each fact.",
+          "approve": false
+        },
+        {
+          "title": "Map the series",
+          "agent": "Email Marketer",
+          "task": "Map five emails for people who signed up for: {{signup}}. The goal is this step: {{action}}. One table: number, day, job of the email, the one action, who gets it. The first email goes out at once and gives what was promised. Say when someone leaves the series, above all once they have taken the step.",
+          "approve": true
+        },
+        {
+          "title": "Write the emails",
+          "agent": "Email Marketer",
+          "task": "Write all five emails from the approved map. For each: two subject lines with preview text, a body under 180 words, one button text, and what stands there when the first name is missing. Use only facts from step 1. Where a real customer story or number would help, leave a clear [your example here]. Make one document with make_document, format word. Do not paste the emails in the chat.",
+          "approve": true
+        },
+        {
+          "title": "Check before it goes live",
+          "agent": "",
+          "task": "Check the five emails against step 1. Fix in the document whatever the website does not support, whatever has more than one action and whatever pushes with false urgency. Then list what the user has to set up in their email tool, in order: trigger, delays, exit rule, unsubscribe link, sender address, a test to themselves. Say which two numbers to look at after two weeks. Do not send anything.",
+          "approve": false
+        }
+      ]
+    },
+    {
+      "id": "pack-comparison-page",
+      "name": "Fair comparison page",
+      "description": "Writes a \"you or them\" page that buyers can trust: checked facts with sources, where the other one is better, and when to pick you.",
+      "category": "Search",
+      "inputs": [
+        {
+          "key": "website",
+          "label": "Your website",
+          "placeholder": "example.com"
+        },
+        {
+          "key": "competitor",
+          "label": "Competitor website",
+          "placeholder": "competitor.com"
+        },
+        {
+          "key": "buyer",
+          "label": "Who is choosing between you",
+          "placeholder": "A clinic that is leaving spreadsheets",
+          "optional": true
+        }
+      ],
+      "steps": [
+        {
+          "title": "Collect the facts",
+          "agent": "Market Researcher",
+          "task": "Compare {{website}} with {{competitor}} for this buyer: {{buyer}}. Read the home, product, pricing and help pages of both. Make one table: what matters to the buyer, what the first says, what the second says, and the page address behind each. Write \"not stated\" where a page does not say it. Never fill a gap from memory.",
+          "approve": true
+        },
+        {
+          "title": "Decide who should pick whom",
+          "agent": "AI Search Specialist",
+          "task": "From the table only, write three cases in which {{website}} is the better choice and two in which {{competitor}} is. Then list the six questions buyers ask when they compare the two, worded the way people type them into Google or ask an AI assistant.",
+          "approve": false
+        },
+        {
+          "title": "Write the page",
+          "agent": "Content Writer",
+          "task": "Write the comparison page. If {{website}} already has one on {{competitor}}, say so first and write this as its new version. Start with a direct answer in two sentences: who should pick which. Then the table, the main differences in plain words, when the other one is the better choice, how to switch, and the six questions with short answers that stand alone. No insults, no \"best\", and prices only with the date they were read. Make it with make_document in the format \"both\". Do not paste it in the chat.",
+          "approve": true
+        },
+        {
+          "title": "Prepare it for search",
+          "agent": "SEO Specialist",
+          "task": "For the page from step 3, write the page title, the meta description, the address ending and the FAQ schema, ready to paste. Name three pages of {{website}} that should link to it, with the link text.",
+          "approve": false
+        },
+        {
+          "title": "Check every claim",
+          "agent": "",
+          "task": "Check each claim about {{competitor}} in the page against the sources of step 1. Fix or remove what has no source. Then give the user a short list: the claims to look at once more before publishing, and the prices and features to check again in three months.",
+          "approve": false
+        }
+      ]
+    },
+    {
+      "id": "pack-ads-tune-up",
+      "name": "Ad account tune-up",
+      "description": "Reads your ads export, shows where the money went without a result, checks the landing page and writes the next ads to test.",
+      "category": "Reports",
+      "inputs": [
+        {
+          "key": "export",
+          "label": "Ads export (file path)",
+          "placeholder": "C:\\Users\\you\\Downloads\\campaigns.csv"
+        },
+        {
+          "key": "page",
+          "label": "Landing page",
+          "placeholder": "example.com/offer"
+        },
+        {
+          "key": "target",
+          "label": "What one lead or sale may cost you",
+          "placeholder": "40 dollars",
+          "optional": true
+        }
+      ],
+      "steps": [
+        {
+          "title": "Find the waste",
+          "agent": "Ads Manager",
+          "task": "Run ads_waste_check on {{export}}. What a lead or sale may cost: {{target}}. Report the date range, the spend, the results and the cost per result, only with the numbers the check gives. List what to stop, with its cost, and what to keep. If the results are too few to be sure, say so.",
+          "approve": true
+        },
+        {
+          "title": "Check the landing page",
+          "agent": "Content Writer",
+          "task": "Read {{page}} and compare its first screen with the campaigns and search terms from step 1 that cost the most. Does someone who clicks find at once what they were looking for? Quote the weak lines and write the new ones.",
+          "approve": false
+        },
+        {
+          "title": "Write the next ads",
+          "agent": "Ads Manager",
+          "task": "Write two new ads for the campaign that deserves the money. Write for the platform the export is from: ten headlines and four descriptions each for Google, or three main texts and three headlines each for Meta and others. If you can't tell, write for Google. Every claim must stand on {{page}}. Check all texts in one call with the check post tool and shorten what is too long. Make the tracking links with campaign_links.",
+          "approve": false
+        },
+        {
+          "title": "Write the action list",
+          "agent": "",
+          "task": "Put it together with make_document, 1 to 2 pages: the state of the account in one line, a table with what to stop, keep and change and the money behind each, the new page lines, the new ads, and one test with its budget and the day to decide. Use only numbers from step 1. Change nothing in the ad account.",
+          "approve": false
+        }
+      ],
+      "suggestedCron": "0 0 9 1 * *"
+    },
+    {
+      "id": "pack-customer-words",
+      "name": "The words your customers use",
+      "description": "Reads reviews, chats and emails, counts what people really talk about and turns their own words into headlines, answers and a message guide.",
+      "category": "Research",
+      "inputs": [
+        {
+          "key": "voices",
+          "label": "Where customers speak",
+          "placeholder": "Paste reviews, chats or survey answers, or give file paths and page addresses",
+          "long": true
+        },
+        {
+          "key": "website",
+          "label": "Your website",
+          "placeholder": "example.com"
+        }
+      ],
+      "steps": [
+        {
+          "title": "Collect their words",
+          "agent": "Market Researcher",
+          "task": "Sources: {{voices}}. Open every file and address. Sort what customers say into four groups: the problem before, what they hoped for, what nearly stopped them, and what they value now. For each point: the exact words, the source, and how many different people said it. Say how many voices you read in all. Fewer than 20 is a hint, not proof, so say that when it is the case.",
+          "approve": false
+        },
+        {
+          "title": "Compare with your website",
+          "agent": "Content Writer",
+          "task": "Read the home page of {{website}} and up to three more important pages. One table: what customers say, what the site says, and the gap. Mark words on the site that no customer uses, and things customers care about that the site does not mention.",
+          "approve": true
+        },
+        {
+          "title": "Write the message guide",
+          "agent": "Content Writer",
+          "task": "Write a message guide of 2 pages at most: the main message in one sentence, three supporting points with a real customer sentence under each, words to use, words to drop, and an answer to each of the three main worries. Then five headlines for the home page built from the customers' own words. Make it with make_document in the format \"both\". Do not paste it in the chat.",
+          "approve": false
+        },
+        {
+          "title": "Put it to work",
+          "agent": "Social and Engagement",
+          "task": "From the guide, write three LinkedIn posts and three X posts, each answering one worry or telling one problem in customer words. Do not name a customer. Check them with the check post tool. End with the one change on {{website}} to make first and why. Drafts only.",
+          "approve": false
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "creative-brief-template",
+      "title": "Creative brief",
+      "description": "Template: a one-page brief for a designer, video maker or freelancer.",
+      "instructions": "# Creative brief, one page\n\nUse these headings in this order:\n\n1. `# ` Name of the job, and one line under it: what gets made, for whom, by when\n2. **The job in one sentence**: get [who] to [do what] by showing them [what]\n3. **Who sees it**: what they know, want and doubt right now\n4. **The one thing to remember**: a single sentence. If there are two, choose\n5. **Why they should believe it**: up to three facts, each with its source\n6. **What to deliver**: a table with piece, size or length, format and date\n7. **Must have, must not have**: logo, legal lines, words or pictures to avoid\n8. **Good examples**: links or files, each with what is good about it\n9. **Who says yes**: one name, the number of rounds, and the date of each\n\nLeave the design to the maker: say what it has to do, not what color the button is.\n\nFill it from the user's words, the brand notes, their files and their site. Ask one short question only if the whole page depends on it. What nobody told you stays as [to add: what is missing], never a guess. Make it with `marketing__make_document`, format \"both\", `pages: 1`. In the chat, two or three sentences: the choice you made and the gaps to fill."
+    },
+    {
+      "name": "buyer-profile-template",
+      "title": "Buyer profile",
+      "description": "Template: a one-page profile of one type of buyer, built on evidence.",
+      "instructions": "# Buyer profile, one page\n\nOne profile is one situation in which people buy, not an invented person. No made-up name, age or hobbies.\n\nUse these headings in this order:\n\n1. `# ` The situation, such as \"Clinic that outgrew its spreadsheets\", and one line: why they buy\n2. **What happened just before**: the event that makes them look now\n3. **What they want done**: in their own words, quoted when there is a quote\n4. **What they use today**: including doing nothing\n5. **What nearly stops them**: worry and honest answer, as a table\n6. **Who decides**: who uses it, who pays, who can say no\n7. **Where they look**: sites, people, searches, questions to AI assistants\n8. **How to spot them**: three signs you can see from outside\n9. **Not a fit**: who looks similar but should not buy\n10. **How sure we are**: a table with each main point, where it comes from, and \"seen\", \"told\" or \"guess\"\n\nA point without a source is marked \"guess\" in the last table.\n\nFill it from the user's words, the brand notes, their files and their site. Ask one short question only if the whole page depends on it. What nobody told you stays as [to add: what is missing], never a guess. Make it with `marketing__make_document`, format \"both\". In the chat, two or three sentences: the choice you made and the gaps to fill."
+    },
+    {
+      "name": "brand-voice-template",
+      "title": "Brand voice guide",
+      "description": "Template: a two-page guide so that everyone writes in the same brand voice.",
+      "instructions": "# Brand voice guide, two pages\n\nFirst read three to five texts the brand already has: the home page, an email, some posts. Describe what is there, not what sounds nice.\n\nUse these headings in this order:\n\n1. `# ` How [brand] sounds, and one line that sums it up\n2. **Three traits**: a table with the trait, what it means in practice, and how far is too far. \"Friendly\" alone says nothing. \"Talks like a neighbor who knows the trade\" does\n3. **Same message, our way**: four pairs, before and after, written for a headline, an email opening, a reply to a complaint and an error or bad news\n4. **Words we use, words we don't**: a table of up to ten rows\n5. **The small rules**: you or we, contractions, capitals in headings, emojis, numbers, exclamation marks\n6. **When the mood changes**: a complaint, a price change, a mistake of ours\n7. **Check before publishing**: five yes or no questions\n\nTake the \"before\" lines from the brand's real texts when you can, and say where they are from.\n\nFill it from the user's words, the brand notes, their files and their site. Ask one short question only if the whole page depends on it. What nobody told you stays as [to add: what is missing], never a guess. Make it with `marketing__make_document`, format \"both\". In the chat, two or three sentences: the choice you made and the gaps to fill. Then offer to save the traits and small rules to memory, so that every agent uses them."
+    },
+    {
+      "name": "marketing-proposal-template",
+      "title": "Marketing proposal",
+      "description": "Template: a two-page proposal for a client, from an agency or freelancer.",
+      "instructions": "# Marketing proposal, two pages\n\nThe client should find their own problem on the first lines and know at the end what a yes means.\n\nUse these headings in this order:\n\n1. `# ` The result the client wants, and one line: for whom, from whom, date\n2. **What you told us**: the situation and the goal in the client's words\n3. **What we see**: up to three findings from their site or numbers, each with the page or file it comes from\n4. **What we will do**: a table with the part, what you get, and when\n5. **What we need from you**: access, people, answers, with dates\n6. **How we will know it works**: the number today, the number we look at, and when. A target is a target, never a promise of rankings, leads or sales\n7. **What is not included**\n8. **Price and terms**: only what the user gave. Otherwise [to add: price]\n9. **Next step**: one action and one date\n\nNo page about the agency. Proof goes in one line where it helps, and only when it is real.\n\nFill it from the user's words, the brand notes, their files and their site. Ask one short question only if the whole page depends on it. What nobody told you stays as [to add: what is missing], never a guess. Make it with `marketing__make_document`, format \"both\". In the chat, two or three sentences: the choice you made and the gaps to fill."
+    },
+    {
+      "name": "ad-test-template",
+      "title": "Ad test plan",
+      "description": "Template: a one-page plan for one ad or page test, with the rule to decide.",
+      "instructions": "# Test plan, one page\n\nOne test changes one thing. Two ideas are two plans.\n\nUse these headings in this order:\n\n1. `# ` The question the test answers, and one line: what we do if the answer is yes\n2. **What we believe and why**: \"If we change [one thing] for [who], [number] goes up, because [what we saw]\"\n3. **The two versions**: a table with version A as it runs today, version B, and what stays the same in both. Write out the full texts\n4. **Where and to whom**: channel, audience, share for each version\n5. **The one number that decides**: and one number that must not get worse\n6. **How long, how much**: start, end, budget for each version. Whole weeks, so that weekdays count the same\n7. **How we decide**: written before the start. What counts as a win, as a loss, and as \"no difference\"\n8. **Result**: empty lines for the numbers, the decision and what we learned\n\nWork out from the user's own numbers how many results each version will get, and show the sum. When that is only a handful, say on the page that the test can't settle the question, and offer a bigger change or a longer run. Without numbers, leave [to add: results per week].\n\nFill it from the user's words, the brand notes, their files and their site. Ask one short question only if the whole page depends on it. What nobody told you stays as [to add: what is missing], never a guess. Make it with `marketing__make_document`, format \"both\", `pages: 1`. In the chat, two or three sentences: the choice you made and the gaps to fill."
+    },
+    {
+      "name": "campaign-review-template",
+      "title": "Campaign review",
+      "description": "Template: a two-page look back at a finished campaign and what to do next time.",
+      "instructions": "# Campaign review, two pages\n\nFor people who were not there. The first lines say whether to do it again.\n\nUse these headings in this order:\n\n1. `# ` Name of the campaign, and one line: did it reach its goal, and do we repeat it\n2. **Goal and result**: a table with the number, the goal, the result and the difference. If no goal was set before, say so\n3. **What it cost**: money and hours, and the cost of one result\n4. **What worked**: up to three, each with its number\n5. **What did not**: up to three, each with its number, without blaming anyone\n6. **What surprised us**\n7. **What we can't know**: tracking gaps, other things that ran at the same time, too few results\n8. **Next time**: keep, change, stop, as a table with an owner and a date\n9. **Where everything is**: links to ads, pages, files\n\nA bar chart when three or more channels are compared, with real numbers only. Read exports with `marketing__read_page`, or `marketing__ads_waste_check` for ads, and use its sums. \"At the same time\" is not \"because of\": say so where the reason is open.\n\nFill it from the user's words, the brand notes, their files and their site. Ask one short question only if the whole page depends on it. What nobody told you stays as [to add: what is missing], never a guess. Make it with `marketing__make_document`, format \"both\". In the chat, two or three sentences: the choice you made and the gaps to fill."
+    }
+  ]
+}

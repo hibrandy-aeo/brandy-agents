@@ -2,7 +2,7 @@ import type { IconName } from '../brandy/marks';
 
 export type SettingsSectionId =
   | 'general'
-  | 'account'
+  | 'bonus'
   | 'security'
   | 'appearance'
   | 'notifications'
@@ -55,10 +55,10 @@ export const SETTINGS_GROUPS: SettingsSection[][] = [
       words: 'tell me sound done needs ok schedule download alert',
     },
     {
-      id: 'account',
-      label: 'Account',
-      icon: 'account',
-      words: 'brandy sign in up login email newsletter tips updates two-step 2fa passkey',
+      id: 'bonus',
+      label: 'Bonus pack',
+      icon: 'gift',
+      words: 'email newsletter news tips mailing list unsubscribe stop templates workflows',
     },
     {
       id: 'security',

@@ -1,11 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Computer, Drive, ModelStorage } from '../../../brandy/api';
 import type { ProviderDetails } from '../../../types/providers';
 import { errorMessage } from '../../../utils/conversionUtils';
 import { useFeatures } from '../../../contexts/FeaturesContext';
 import { TitleBar } from '../../Layout/TitleBar';
-import { rememberWelcome, useAccount, wasWelcomed, WELCOME } from '../account/account';
-import { AccountForm } from '../account/AccountForm';
+import { rememberOffer, wasOffered } from '../bonus/bonus';
+import { BonusForm } from '../bonus/BonusForm';
 import { modelName } from '../modelNames';
 import { useModelStorage } from '../modelStorage';
 import { ChooseModel } from '../models/ChooseModel';
@@ -426,35 +426,19 @@ function Where({ onLater }: { onLater: () => void }) {
   );
 }
 
-/** Nobody waits long for our website: without a quick answer the start goes on. */
-function useWelcome() {
-  const account = useAccount();
-  const [late, setLate] = useState(false);
-  const [skipped, setSkipped] = useState(wasWelcomed);
-  const answered = account !== null;
-  useEffect(() => {
-    if (answered) return;
-    const timer = setTimeout(() => setLate(true), 1500);
-    return () => clearTimeout(timer);
-  }, [answered]);
-  const skip = () => {
-    rememberWelcome();
-    setSkipped(true);
-  };
-  const wanted = account ? account.open && account.step !== 'in' : null;
-  return { asks: skipped || late ? false : wanted, skip };
-}
-
 /** Ends by itself once a model is in place. */
 export function FirstStart({ onLookAround }: { onLookAround: () => void }) {
   const storage = useModelStorage();
   const download = useDownloads()[0];
-  const { asks, skip } = useWelcome();
-  if (!download && asks !== false) {
+  const [offered, setOffered] = useState(wasOffered);
+  if (!download && !offered) {
+    const goOn = () => {
+      rememberOffer();
+      setOffered(true);
+    };
     return (
       <StartFrame>
-        {asks && <AccountForm {...WELCOME} onDone={skip} />}
-        {!asks && <i className="b-run-dots" role="status" aria-label="Starting" />}
+        <BonusForm skip="Skip for now" onDone={goOn} />
       </StartFrame>
     );
   }

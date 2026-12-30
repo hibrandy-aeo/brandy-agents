@@ -1185,13 +1185,23 @@ button.b-row-main:hover b {
   -webkit-app-region: no-drag;
 }
 
-/* Brandy account */
-.b-accountbox {
+/* Bonus pack */
+.b-bonusbox {
   max-width: 520px;
 }
-.b-setup .b-account .b-h2 {
-  margin: 0 0 8px;
-  font-size: 26px;
+.b-list > .b-note {
+  margin: 0;
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--b-line);
+}
+.b-setup .b-bonus .b-h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  word-spacing: 0.08em;
 }
 .b-sheet form > .b-h2 + .b-form {
   margin-top: 16px;

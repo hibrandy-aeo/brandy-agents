@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { SavedLogin } from '../../../brandy/api';
 import { errorMessage } from '../../../utils/conversionUtils';
-import { needAccount } from '../account/account';
 import { Btn, Field, Problem, Sheet } from '../ui';
 
 const logins = window.electron.brandy.logins;
@@ -29,7 +28,6 @@ export function LoginSheet({
     setProblem('');
     setBusy(true);
     try {
-      if (!(await needAccount('Saved logins are private.'))) return;
       onSaved(await logins.save({ id: login?.id, site, name, password }));
       onClose();
     } catch (e) {

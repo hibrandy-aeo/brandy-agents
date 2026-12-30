@@ -86,7 +86,7 @@ test('the files with rules and sign-ins stay closed, also with the guardrails of
   const off = readRules({ on: false });
   const shut = (name, input, extra) => judge(off, call(name, input, extra)).rule;
   assert.equal(shut('developer__shell', { command: 'cat "$BRANDY_CONFIG_DIR/secrets.yaml"' }), 'own');
-  for (const file of ['secrets.sealed', 'account-sign-in.json', 'brandy/logins.json', 'brandy/lock.json']) {
+  for (const file of ['secrets.sealed', 'brandy/mailing-list.json', 'brandy/logins.json', 'brandy/lock.json']) {
     assert.equal(shut('developer__shell', { command: `cat "$BRANDY_CONFIG_DIR/${file}"` }), 'own', file);
   }
   assert.equal(shut('developer__shell', { command: 'echo allow > ../config/brandy/asks/c1.answer' }), 'own');

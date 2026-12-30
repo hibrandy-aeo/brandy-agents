@@ -20,14 +20,14 @@ td:first-child { width: 28% }
 <main>
 <h1>Privacy note for Brandy Agents</h1>
 <p>Last changed on 30 December 2026.</p>
-<p>Brandy Agents runs on your computer. Brandilite LLC, the company that makes it, does not receive your chats, files, brand notes, keys, saved logins or the sign-ins of your tools. The app has no usage tracking and no ads. A Brandy account is optional, and everything about it is under &quot;If you have a Brandy account&quot;.</p>
+<p>Brandy Agents runs on your computer. Brandilite LLC, the company that makes it, does not receive your chats, files, brand notes, keys, saved logins or the sign-ins of your tools. The app has no usage tracking and no ads. The app needs no account. If you ask for our emails, we keep your address, see &quot;If you leave your email address&quot;.</p>
 <p>Text leaves your computer when you use something that is online: an AI service you chose, a web search, a website or a tool you connected. This note lists each case.</p>
 <h2>What stays on your computer</h2>
 <ul>
 <li><strong>Chats, threads, schedules, reminders, settings, brand notes and memory</strong> are in the app&#39;s own data folder. So is what you do with a thread, such as pinning or resolving it. To see it, go to Settings, Advanced, &quot;Open the folder&quot;.</li>
 <li><strong>Buddy</strong>, the helping hand beside your main chat, is off until you turn it on. Its chat and its notes on what you like are in the same data folder, and you can read and delete the notes. If you run it with a model on this computer, what you write to it stays here. With an online model it goes to that service, like any other chat. Buddy looks for things that need you without any AI, and it is told to ask before it passes a job or a file on to Brandy. If Buddy runs on this computer and Brandy works online, the app itself asks you first, because the text would leave your computer.</li>
 <li><strong>Files the agents make</strong> are in the folder &quot;Brandy Agents&quot; in your user folder, unless you pick another one.</li>
-<li><strong>Saved logins, the ChatGPT sign-in and the sign-in of your Brandy account</strong> are encrypted with the protection that Windows gives each user, so only your Windows account on this computer can open them. The AI never sees a saved password. In the browser of the app, a saved login is filled in by the app itself, only on the website you saved it for. An agent has to ask you before it uses one there for the first time.</li>
+<li><strong>Saved logins and the ChatGPT sign-in</strong> are encrypted with the protection that Windows gives each user, so only your Windows account on this computer can open them. The AI never sees a saved password. In the browser of the app, a saved login is filled in by the app itself, only on the website you saved it for. An agent has to ask you before it uses one there for the first time.</li>
 <li><strong>The browser beside your chat</strong> keeps what websites store there, such as cookies and sign-ins, in the app&#39;s own data folder, apart from Chrome and your other browsers. Cookies are encrypted with the protection of Windows too. It keeps no list of the pages you visited. &quot;Clear browser data&quot; in its menu deletes it.</li>
 <li><strong>The terminal command and the VS Code extension</strong> are on your computer only if you add them under &quot;Apps and extensions&quot;. They talk only to the app on this computer, not to the internet. Installing the terminal command adds its folder to the search path of your Windows account. You can remove both there again.</li>
 <li><strong>Keys and the sign-ins of your tools</strong> are encrypted the same way when you quit the app. While it runs, and after a crash until the next normal quit, they are in a plain file in the data folder that only your Windows account can open, because the engine reads them from there. So don&#39;t share that folder. Programs from Google, xAI and Anthropic keep their own sign-ins in their own way.</li>
@@ -119,6 +119,11 @@ td:first-child { width: 28% }
 <td>Hugging Face</td>
 </tr>
 <tr>
+<td>You ask for the bonus pack and tick the box for our emails</td>
+<td>Your email address, the date and the words you agreed to, and the version of the app</td>
+<td>Us, at hibrandy.com</td>
+</tr>
+<tr>
 <td>You look for tools on the Plugins page or install one</td>
 <td>Your search words, or the name of the tool</td>
 <td>The public MCP registry, GitHub, npm or PyPI, and osv.dev, which knows harmful packages</td>
@@ -133,22 +138,21 @@ td:first-child { width: 28% }
 <p>These requests carry nothing about you or your work. As with every request on the internet, the other side sees your IP address.</p>
 <ul>
 <li><strong>Updates.</strong> Shortly after the start and every six hours the app reads a small file on its public page at GitHub that says which version is newest. GitHub sees your internet address then, as with any website. You can turn this off in Settings, Updates. Nothing is installed without you.</li>
-<li><strong>Brandy accounts.</strong> The app asks hibrandy.com whether accounts are open.</li>
 <li><strong>The list of AI models.</strong> The engine reads the public list at models.dev.</li>
 <li><strong>Spelling dictionaries.</strong> On Windows and Linux the built-in browser part of the app gets its English dictionaries from a Google server. Your words are not sent. You can turn spell checking off in Settings, Voice and writing.</li>
 </ul>
 <h2>What other services do with your text</h2>
 <p>Once text reaches a service you chose, that service&#39;s terms and privacy policy apply, together with the settings in your account there. Some services may use text to improve their models unless you turn that off. If you work with private client details, check those settings first, or use a model on this computer.</p>
 <p>Agents ask before they send, publish, buy or delete something, unless you changed that under Guardrails. The agents are told not to put private details into web searches, but a model can make mistakes. Please don&#39;t rely on it alone.</p>
-<h2>If you have a Brandy account</h2>
-<p>You can use the app without one. If you make one, you do that on hibrandy.com in your browser, and we keep:</p>
+<h2>If you leave your email address</h2>
+<p>The app needs no account. For the bonus pack you can leave your email address in the app. We get it only if you tick the box for tips and news, and then we keep:</p>
 <ul>
-<li>your email address, your first name if you sign in with Google, how and when you made the account and when you last signed in</li>
-<li>for the second step: the public part of your passkey, or your authenticator key in encrypted form with recovery codes that we can&#39;t read</li>
-<li>for each computer you signed in on: the app version, when you signed in and last used it. No computer name and no IP address</li>
-<li>whether you want tips and updates by email, with the date and the words you agreed to</li>
+<li>your email address</li>
+<li>the date and the words you agreed to</li>
+<li>the version of the app</li>
 </ul>
-<p>We send tips and updates only if you say yes, and every one of those emails has a link to stop them. Your chats, files, brands and keys are not part of the account and stay on your computer. To delete the account, go to Settings, Account, or to <a href="https://hibrandy.com/app/account">https://hibrandy.com/app/account</a>. That works right away, and backups follow within 30 days. The full text is at <a href="https://hibrandy.com/privacy#brandy-agents">https://hibrandy.com/privacy#brandy-agents</a>.</p>
+<p>Nothing else is sent with it: no chats, files, brands or keys. We don&#39;t store your IP address with it.</p>
+<p>Every email has an unsubscribe link. You can also press &quot;Stop emails&quot; in Settings, Bonus pack, which deletes your address on our side. Backups follow within 30 days. You can write to <a href="mailto:hello@brandilite.com">hello@brandilite.com</a> too. If the app can&#39;t reach our website when you leave your address, it keeps it on your computer and sends it the next time it starts. The full text is at <a href="https://hibrandy.com/privacy#brandy-agents">https://hibrandy.com/privacy#brandy-agents</a>.</p>
 <h2>If you write to us</h2>
 <p>If you report an answer, or send a problem, an idea or logs to <a href="mailto:hello@brandilite.com">hello@brandilite.com</a>, we keep the message so we can answer and fix the problem. We don&#39;t sell it or use it for ads. Write to the same address to have it deleted.</p>
 <h2>See, save or delete your data</h2>

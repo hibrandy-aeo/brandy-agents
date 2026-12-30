@@ -7,6 +7,8 @@ import { MoreMenu } from '../menu';
 import { useRouteAsk } from '../routeAsk';
 import { BackToList, Btn, Confirm, Icon, IconBtn, Tabs, Trail } from '../ui';
 import { useAgents } from '../useAgents';
+import { offerBonus, useMember } from '../bonus/bonus';
+import { hasPack, IN_THE_PACK } from '../bonus/pack';
 import { AutomationDialog } from './AutomationDialog';
 import { parseWorkflow } from './compile';
 import { exportableWorkflow } from './files';
@@ -137,6 +139,7 @@ export default function WorkflowsView() {
   const navigate = useNavigate();
   const all = useWorkflows();
   const { agents } = useAgents();
+  const member = useMember();
   const [kind, setKind] = useState<Kind>('All');
   const [query, setQuery] = useState('');
   const [picked, pick] = useState<string | null>(null);
@@ -234,6 +237,14 @@ export default function WorkflowsView() {
               </li>
             ))}
           </ul>
+          {member === '' && !hasPack(all) && (
+            <p className="b-note">
+              Want more? The bonus pack has {IN_THE_PACK}.{' '}
+              <button type="button" className="b-link" onClick={offerBonus}>
+                Get it for your email
+              </button>
+            </p>
+          )}
         </section>
         {open ? (
           <Detail

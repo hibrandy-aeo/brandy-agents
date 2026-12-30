@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { Market } from '../../../brandy/api';
 import { errorMessage } from '../../../utils/conversionUtils';
-import { needAccount } from '../account/account';
 import { Btn, Field, Problem, Sheet } from '../ui';
 
 const KNOWN = ['anthropics/skills', 'coreyhaines31/marketingskills'];
@@ -21,7 +20,6 @@ export function AddMarket({
   const more = KNOWN.filter((known) => !markets.some((market) => market.source === known));
 
   const add = async () => {
-    if (!(await needAccount('A marketplace brings plugins from other people.'))) return;
     setBusy(true);
     setProblem('');
     try {

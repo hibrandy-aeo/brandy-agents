@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
@@ -284,6 +285,7 @@ describe('App Component - Brand New State', () => {
       expect(mockElectron.reactReady).toHaveBeenCalled();
     });
 
+    await userEvent.click(await screen.findByRole('button', { name: 'Skip for now' }));
     expect(await screen.findByText('Where should the AI run?')).toBeInTheDocument();
   });
 

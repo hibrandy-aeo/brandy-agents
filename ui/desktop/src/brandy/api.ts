@@ -125,25 +125,6 @@ export interface LockState extends LockSettings {
   lost: boolean;
 }
 
-export type AccountNeed = 'account' | '2fa';
-export type AccountProblem = 'declined' | 'too-late' | 'ended' | 'unreachable';
-
-/** The free Brandy account, one for this app and hibrandy.com. */
-export interface AccountState {
-  step: 'out' | 'connecting' | 'in';
-  email: string;
-  name: string;
-  twoFactor: 'none' | 'passkey' | 'totp';
-  /** A passkey or an authenticator code was used here lately. */
-  confirmed: boolean;
-  /** The user wants news and tips by email. */
-  updates: boolean;
-  /** Whether people can have an account yet. */
-  open: boolean;
-  accountPage: string;
-  problem: AccountProblem | null;
-}
-
 /** One thing an agent wants to do that waits for the user. */
 export interface Ask {
   id: string;
@@ -1028,19 +1009,14 @@ export interface BrandyApi {
     unlock: () => Promise<LockState>;
     openWindowsSettings: () => Promise<void>;
   };
-  account: {
-    state: () => Promise<AccountState>;
-    /** Also finds out whether people can have an account yet. */
-    look: () => Promise<AccountState>;
-    onChange: (listener: (state: AccountState) => void) => () => void;
-    /** Opens our page in the browser. Answers when the user is done there. */
-    connect: (need: AccountNeed) => Promise<AccountState>;
-    /** The same page once more, while the app waits for the user there. */
-    openAgain: () => Promise<void>;
-    cancel: () => Promise<void>;
-    refresh: () => Promise<AccountState>;
-    setUpdates: (updates: boolean) => Promise<AccountState>;
-    signOut: () => Promise<boolean>;
+  /** Our mailing list, which people join for the bonus pack. */
+  mailingList: {
+    /** Empty for people who are not on it. */
+    email: () => Promise<string>;
+    /** Throws when that is no address. Without the internet it is sent later. */
+    join: (email: string) => Promise<string>;
+    /** Our server deletes the address. */
+    leave: () => Promise<void>;
   };
   background: {
     get: () => Promise<BackgroundSettings>;

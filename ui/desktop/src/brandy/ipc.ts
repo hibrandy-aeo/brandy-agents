@@ -16,7 +16,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type {
-  AccountNeed,
   AppPart,
   Ask,
   AskKind,
@@ -38,7 +37,6 @@ import type {
   ResultDocument,
   TeamReply,
 } from './api';
-import { ACCOUNT_PLACE, BrandyAccount } from './account';
 import { Artifacts } from './artifacts';
 import { Asks } from './asks';
 import { ChatGptAccount } from './chatgptAccount';
@@ -115,6 +113,7 @@ import { sealFile, unsealFile, sealWith } from './sealed';
 import { keyRefusal } from './serviceKeys';
 import { SignIns } from './signIns';
 import { SkillFiles } from './skillFiles';
+import { MAILING_PLACE, MailingList } from './mailingList';
 import { createSource, type NewSource } from './sources';
 import { readStore, writeStore } from './store';
 import { startStudio } from './studio';
@@ -314,14 +313,14 @@ const lock = new AppLock(
     outside.lockChanged(state.locked);
   }
 );
-const account = new BrandyAccount(
-  (!app.isPackaged && process.env.BRANDY_ACCOUNT_PLACE) || ACCOUNT_PLACE,
+const mailingList = new MailingList(
+  (!app.isPackaged && process.env.BRANDY_MAILING_PLACE) || MAILING_PLACE,
   app.getVersion(),
   configDir,
-  fetchUrl,
-  openPage,
-  (state) => toAllWindows('brandy-account-changed', state)
+  fetchUrl
 );
+// Before 0.8.7 people could sign in to a Brandy account.
+fs.rmSync(path.join(configDir, 'account-sign-in.json'), { force: true });
 const chrome = new ChromeLink({
   configDir,
   dataRoot,
@@ -965,18 +964,10 @@ export function registerBrandyIpc(
   handle('brandy-lock-unlock', (window) => lock.unlock(handleOf(window)));
   handle('brandy-lock-windows-settings', () => shell.openExternal('ms-settings:signinoptions'));
   void app.whenReady().then(() => powerMonitor.on('lock-screen', () => lock.lock()));
-  handle('brandy-account-state', () => account.state());
-  handle('brandy-account-look', () => account.look());
-  handle('brandy-account-connect', async (window, need: AccountNeed) => {
-    const state = await account.connect(need);
-    if (!window.isDestroyed() && state.step === 'in') show(window);
-    return state;
-  });
-  handle('brandy-account-open-again', () => account.openAgain());
-  handle('brandy-account-cancel', () => account.cancel());
-  handle('brandy-account-refresh', () => account.refresh());
-  handle('brandy-account-updates', (_w, updates: boolean) => account.setUpdates(updates));
-  handle('brandy-account-sign-out', () => account.signOut());
+  handle('brandy-mailing-email', () => mailingList.email());
+  handle('brandy-mailing-join', (_w, email: string) => mailingList.join(email));
+  handle('brandy-mailing-leave', () => mailingList.leave());
+  void app.whenReady().then(() => mailingList.send());
   handle('brandy-background-get', () => background.get());
   handle('brandy-background-set', (_w, settings: BackgroundSettings) => {
     background.set(settings);

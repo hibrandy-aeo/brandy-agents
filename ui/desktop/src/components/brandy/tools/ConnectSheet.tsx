@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../../../utils/conversionUtils';
 import { useConfig } from '../../ConfigContext';
-import { needAccount } from '../account/account';
 import { ToolLogo } from '../ToolLogo';
 import { Btn, Field, Problem, Sheet } from '../ui';
 import {
@@ -37,7 +36,6 @@ export function ConnectSheet({ item, onClose }: { item: Connectable; onClose: ()
   const complete = target.fields.every((field) => !field.required || values[field.id]?.trim());
 
   const connect = async () => {
-    if (!(await needAccount(`Agents can work in ${item.name} once it is connected.`))) return;
     const mine = ++attempt.current;
     const current = () => attempt.current === mine;
     setState({ step: 'busy' });

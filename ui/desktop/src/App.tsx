@@ -25,7 +25,7 @@ interface PairRouteState {
 }
 import { MOVED, useBehind } from './components/brandy/settings/behind';
 import { SettingsWindow } from './components/brandy/settings/SettingsWindow';
-import { AccountHost } from './components/brandy/account/AccountHost';
+import { BonusHost } from './components/brandy/bonus/BonusHost';
 import { WriteToUs } from './components/brandy/WriteToUs';
 import { ClosingHost } from './components/brandy/ClosingHost';
 import { LockHost } from './components/brandy/LockHost';
@@ -541,7 +541,7 @@ export default function App() {
             <DownloadHost />
             <ClosingHost />
             <SignInHost />
-            <AccountHost />
+            <BonusHost />
             <WriteToUs />
             <LockHost />
             <TeamHost />

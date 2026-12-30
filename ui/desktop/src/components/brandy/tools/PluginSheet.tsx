@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { PluginPreview, PluginServer } from '../../../brandy/api';
 import { errorMessage } from '../../../utils/conversionUtils';
-import { needAccount } from '../account/account';
 import { Btn, Field, Problem, Sheet } from '../ui';
 import { ToolLogo } from '../ToolLogo';
 import { fromServer, type Connectable } from './connect';
@@ -67,7 +66,6 @@ export function PluginSheet({
   }, []);
 
   const install = async () => {
-    if (!(await needAccount('Agents follow what is written in a plugin.'))) return;
     setBusy('Adding…');
     setProblem('');
     try {

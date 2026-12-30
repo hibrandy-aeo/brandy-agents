@@ -32,7 +32,7 @@ If Windows blocks the app and shows no **Run anyway**, your PC has Smart App Con
 
 ![One job, two models: Brandy works on GPT-6.3-Astra in the main chat, the social agent on Claude Opus 5.6 in its thread](docs/two-models.jpg)
 
-The app itself is free, and you can start without an account. Steps that need extra care, such as connecting a tool, adding a plugin or saving a login, ask for a free Brandy account with two-step sign-in.
+The app itself is free, needs no account and has no locked features. If you want a bonus pack of extra workflows and templates, say yes to our emails in the app.
 
 ## What is in it
 
@@ -65,7 +65,7 @@ The app itself is free, and you can start without an account. Steps that need ex
 
 Agents ask before they send, publish, buy or delete anything. In Settings, under Guardrails, you decide what they may do alone, what needs your OK and what is off limits. The check runs on your computer before each step, so it does not depend on the model behaving well.
 
-There is no usage tracking. Your chats, files and keys stay on your computer. When you use an online AI service, your text goes there under your own account there. If you make a Brandy account, we keep what the account needs, such as your email address and when you signed in. You can [delete the account](https://hibrandy.com/app/account) at any time. The [privacy page](https://hibrandy.com/privacy#brandy-agents) lists every case.
+There is no usage tracking. Your chats, files and keys stay on your computer. When you use an online AI service, your text goes there under your own account there. If you leave your email address for the bonus pack, we keep that address and what you agreed to. You can unsubscribe at any time. The [privacy page](https://hibrandy.com/privacy#brandy-agents) lists every case.
 
 ![Guardrails in Settings: for each kind of step you choose Let them, Ask me or Never](docs/guardrails.png)
 

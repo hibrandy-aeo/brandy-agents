@@ -74,7 +74,7 @@ const EXPORTS = new Set(['ads_waste_check', 'search_console_opportunities', 'gho
 /** Our tools that put the agent's words into a file for others to read. */
 const MAKE = new Set(['make_document', 'make_post_images', 'make_video', 'make_design']);
 /** The app keeps the user's rules, answers and sign-ins in these. No agent has a reason to open them. */
-const OWN_FILES = /\b(?:guardrails\.json|guard-log\.jsonl|secrets\.(?:yaml|sealed)|permission\.yaml|(?:chatgpt|cloud|account)-sign-in\.json|brandy[\\/]+(?:logins\.json|(?:outside|terminal)\.json|lock\.json|asks|chrome(?![-\w])|plans(?![\\/]+(?:grok|gemini[\\/]+config)[\\/]+skills\b))|plugins[\\/]+guardrails)\b/i;
+const OWN_FILES = /\b(?:guardrails\.json|guard-log\.jsonl|secrets\.(?:yaml|sealed)|permission\.yaml|(?:chatgpt|cloud)-sign-in\.json|brandy[\\/]+(?:(?:logins|mailing-list)\.json|(?:outside|terminal)\.json|lock\.json|asks|chrome(?![-\w])|plans(?![\\/]+(?:grok|gemini[\\/]+config)[\\/]+skills\b))|plugins[\\/]+guardrails)\b/i;
 
 /** The file on this computer that a picture is read from, or '' for one from the web. */
 function pictureFile(source = '') {

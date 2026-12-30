@@ -67,6 +67,7 @@ const RULES: [string, DataKind][] = [
   ['config/brandy/connections', 'keys'],
   ['config/brandy/logins', 'keys'],
   ['config/brandy/signed-out', 'keys'],
+  ['config/brandy/mailing-list', 'keys'],
   ['config/brandy', 'settings'],
   ['config/permission', 'settings'],
   ['config/prompts', 'settings'],
