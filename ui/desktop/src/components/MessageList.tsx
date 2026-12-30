@@ -31,6 +31,7 @@ import { troubleOf, wasOvercome } from './brandy/job/trouble';
 import { TroubleNote } from './brandy/job/TroubleNote';
 import { engineGaveUp } from './brandy/job/unanswered';
 import { parseUpdate } from './brandy/threads/update';
+import { useThreadNotes } from './brandy/workflows/store';
 import { agentLabel, parseStepMessage } from './brandy/workflows/compile';
 import { getModelDisplayName } from './settings/models/predefinedModelsUtils';
 import {
@@ -291,6 +292,7 @@ export default function MessageList({
   submitElicitationResponse,
 }: MessageListProps) {
   const intl = useIntl();
+  const stopped = useThreadNotes()[sessionId]?.stopped;
   const [showAllMessages, setShowAllMessages] = useState(false);
   const visibleMessages = useMemo(
     () =>
@@ -390,7 +392,11 @@ export default function MessageList({
         work: null,
         node: (
           <div key={`${key}-steps`} className="b-row">
-            <ChecklistCard checklist={checklist} live={live} />
+            <ChecklistCard
+              checklist={checklist}
+              live={live}
+              finished={turn.answered && !live && !(last && stopped)}
+            />
           </div>
         ),
       });

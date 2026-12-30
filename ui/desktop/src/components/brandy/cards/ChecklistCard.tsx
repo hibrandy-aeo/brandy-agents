@@ -5,10 +5,17 @@ import type { Checklist } from './cards';
 const STATE = { done: 'Done', now: 'Now', next: 'Not started' } as const;
 
 /** The steps of the work, ticked off while the agent goes through them. */
-export function ChecklistCard({ checklist, live }: { checklist: Checklist; live: boolean }) {
-  const { steps } = checklist;
-  // Agents answer right after the last step, without saying that it is finished too.
-  const done = !live && checklist.done === steps.length - 1 ? steps.length : checklist.done;
+export function ChecklistCard({
+  checklist: { steps, done: told },
+  live,
+  finished,
+}: {
+  checklist: Checklist;
+  live: boolean;
+  /** Agents answer without saying that the last steps are done too. */
+  finished: boolean;
+}) {
+  const done = finished ? steps.length : told;
   return (
     <ol className="b-checklist" aria-label="Steps">
       {steps.map((step, index) => {

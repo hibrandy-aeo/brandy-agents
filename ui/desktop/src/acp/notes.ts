@@ -39,6 +39,12 @@ export async function giveRole(sessionId: string, text: string): Promise<void> {
   roles.set(sessionId, text);
 }
 
+/** The engine gives the id of a deleted chat to the next new one, which has to hear its own role. */
+export function forgetRole(sessionId: string): void {
+  roles.delete(sessionId);
+  told.delete(sessionId);
+}
+
 /**
  * Such a program gets no instructions from the engine, and its tools don't say which job they work
  * for. So each message brings the name of the job, and the first one what the agent has to know.

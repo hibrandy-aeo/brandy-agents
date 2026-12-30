@@ -157,8 +157,7 @@ export const PairRouteWrapper = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialMessage, resumeSessionId, setSearchParams, extensionsList]);
 
-  // Add resumed session to active sessions if not already there
-  useEffect(() => {
+  const openResumed = useEffectEvent(() => {
     if (resumeSessionId && !activeSessions.some((s) => s.sessionId === resumeSessionId)) {
       window.dispatchEvent(
         new CustomEvent(AppEvents.ADD_ACTIVE_SESSION, {
@@ -169,7 +168,10 @@ export const PairRouteWrapper = ({
         })
       );
     }
-  }, [resumeSessionId, activeSessions, initialMessage]);
+  });
+  // Not when the list changes: a thread that was just deleted is still in the address then, and
+  // would come back empty.
+  useEffect(() => openResumed(), [resumeSessionId, initialMessage]);
 
   return null;
 };

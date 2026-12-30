@@ -115,8 +115,15 @@ test('linked folders and attached files are free, others are asked for', async (
   const save = (name, value) => writeFileSync(path.join(config, 'brandy', name), JSON.stringify(value));
   save('brands.json', { brands: [{ dir, folders: ['/data/tea'] }, { dir: '/x', folders: ['/data/other'] }] });
   save('given.json', ['/home/me/brief.pdf']);
-  const logo = await check(call('read_image', { source: path.join(config, 'brandy', 'studio', 'logos', 'a.png') }, { working_dir: dir }), config, 50);
-  assert.equal(logo.decision, 'allow');
+  // The temporary folder is free too, and this test works in there.
+  const temp = process.env.TMPDIR;
+  process.env.TMPDIR = '/elsewhere';
+  const pictureIn = (folder) => check(call('read_image', { source: path.join(config, 'brandy', 'studio', folder, 'a.png') }, { working_dir: dir }), config, 20);
+  assert.equal((await pictureIn('logos')).decision, 'allow');
+  assert.equal((await pictureIn('previews')).decision, 'allow');
+  assert.equal((await pictureIn('drafts')).kind, 'outside');
+  if (temp === undefined) delete process.env.TMPDIR;
+  else process.env.TMPDIR = temp;
   const kindFor = async (command) => (await check(call('developer__shell', { command }), config, 20)).kind;
   assert.equal(await kindFor('ls /data/tea/photos'), 'command');
   assert.equal(await kindFor('cat "/home/me/brief.pdf"'), 'command');

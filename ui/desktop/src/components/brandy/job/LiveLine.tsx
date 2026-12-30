@@ -52,6 +52,7 @@ export function LiveLine({
   messages,
   message,
   writing = false,
+  online = false,
 }: {
   sessionId: string;
   chatState: ChatState;
@@ -59,10 +60,12 @@ export function LiveLine({
   message?: string;
   /** The answer goes to the page beside the conversation. */
   writing?: boolean;
+  /** A model on this computer can still be loading for what was asked before the model was changed. */
+  online?: boolean;
 }) {
   const searching = useSearching(sessionId);
   const now = useLocalLive();
-  const local = now?.session === sessionId ? now : null;
+  const local = !online && now?.session === sessionId ? now : null;
   // It reads the request, then writes the first tool call without a word of it here.
   const [hadModel, setHadModel] = useState(false);
   if (local && !hadModel) setHadModel(true);

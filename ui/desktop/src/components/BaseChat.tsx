@@ -45,6 +45,7 @@ import { ThreadHead } from './brandy/space/ThreadHead';
 import { useMail } from './brandy/threads/mail';
 import { lastAnswer } from './brandy/job/retry';
 import { isFromTeam } from './brandy/threads/role';
+import { isOnThisComputer } from './brandy/modelNames';
 import { forgetNews, noteStopped, useNewSince } from './brandy/threads/status';
 import { parseUpdate } from './brandy/threads/update';
 import { useRole } from './brandy/threads/useRole';
@@ -564,6 +565,7 @@ export default function BaseChat({
                         messages={messages}
                         message={progressMessage}
                         writing={page.writing && isLong(page.document!.text)}
+                        online={!!sessionProvider && !isOnThisComputer(sessionProvider)}
                       />
                     )}
                     <StandIn sessionId={sessionId} busy={busy} />

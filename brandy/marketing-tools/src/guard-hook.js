@@ -41,8 +41,8 @@ const skillFolders = (configDir) => [
 /** Claude Code keeps long results of its own tools here and reads them again. */
 const scratchFolders = () => [path.join(homedir(), '.claude', 'projects'), tmpdir()];
 
-/** The app keeps the logos of the brands here, so every agent may look at them. */
-const logoFolder = (root) => path.join(root, 'studio', 'logos');
+/** The app keeps the logos of the brands and small pictures of finished work here, for every agent to look at. */
+const studioFolders = (root) => ['logos', 'previews'].map((name) => path.join(root, 'studio', name));
 
 /** What the user gave to the agents of this folder: linked folders, and files attached to a message. */
 function givenPaths(root, dir) {
@@ -101,7 +101,7 @@ export async function check(call, configDir, waitMs = ASK_MINUTES * 60_000) {
   const { root, asks, log } = folders(configDir);
   const rules = readRules(readJson(path.join(root, 'guardrails.json')));
   const skills = skillFolders(configDir);
-  let result = judge(rules, { ...call, free: [...skills, ...scratchFolders(), logoFolder(root), ...givenPaths(root, call.working_dir)], scripts: scriptsOf(call, skills) }, rules.sendLimit ? sentToday(log) : 0);
+  let result = judge(rules, { ...call, free: [...skills, ...scratchFolders(), ...studioFolders(root), ...givenPaths(root, call.working_dir)], scripts: scriptsOf(call, skills) }, rules.sendLimit ? sentToday(log) : 0);
   if (result.decision === 'ask') {
     const said = await askUser(asks, call, result.kind, waitMs);
     result =

@@ -8,7 +8,7 @@ import {
 } from '@agentclientprotocol/sdk/unstable';
 import type { GooseExtension, SessionExportFormat } from '@aaif/goose-acp-client';
 import { getAcpClient } from './acpConnection';
-import { worksByItself } from './notes';
+import { forgetRole, worksByItself } from './notes';
 import { forChat, shareTools } from './sharedTools';
 import { rememberThinking } from './thinking';
 import { rememberSessionAccess } from '../components/brandy/permissions';
@@ -308,6 +308,7 @@ export async function acpDeleteSession(sessionId: string): Promise<void> {
   await client.connection.agent.request(methods.agent.session.delete, { sessionId });
   // The next new chat can get the same id, and that one must show up in the lists.
   hiddenSessions.delete(sessionId);
+  forgetRole(sessionId);
 }
 
 export async function acpCloseSession(sessionId: string): Promise<void> {

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { Session } from '../../types/session';
-import { giveRole, isNoteForAgent, noteForAgent, notesForClaude } from '../notes';
+import { forgetRole, giveRole, isNoteForAgent, noteForAgent, notesForClaude } from '../notes';
 
 const set = vi.hoisted(() => vi.fn());
 vi.mock('../acpConnection', () => ({
@@ -35,4 +35,13 @@ it('gives a chat its role once', async () => {
   await giveRole('b', 'Lead the team');
   expect(set).toHaveBeenCalledTimes(1);
   expect(texts('b', session('claude-acp'))[1]).toContain('Lead the team');
+});
+
+it('tells the role again to a new chat with the id of a deleted one', async () => {
+  await giveRole('c', 'Lead the team');
+  notesForClaude('c', session('claude-acp'));
+  forgetRole('c');
+  await giveRole('c', 'Lead the team');
+  expect(set).toHaveBeenCalledTimes(2);
+  expect(texts('c', session('claude-acp'))).toHaveLength(2);
 });

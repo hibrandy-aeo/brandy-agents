@@ -28,6 +28,14 @@ describe('mail between chats', () => {
     expect(hasMail('a')).toBe(false);
   });
 
+  it('drops the mail of a chat that is deleted, as the next one can get its id', () => {
+    sendMail('d', letter('old'));
+    window.dispatchEvent(
+      new CustomEvent(AppEvents.SESSION_DELETED, { detail: { sessionId: 'd' } })
+    );
+    expect(hasMail('d')).toBe(false);
+  });
+
   it('leaves the mail of other chats alone', () => {
     const submit = vi.fn();
     sendMail('b', letter('for b'));

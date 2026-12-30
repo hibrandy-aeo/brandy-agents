@@ -11,6 +11,7 @@ import { AppInner, PairRouteWrapper, resolveSessionInitialMessage } from './App'
 import { IntlTestWrapper } from './i18n/test-utils';
 import { FeaturesProvider } from './contexts/FeaturesContext';
 import { reconnectAcpAfterSystemResume } from './acp/acpConnection';
+import { AppEvents } from './constants/events';
 import { createSession } from './sessions';
 import { acpChatSessionActions, acpChatSessionStore } from './acp/chatSessionStore';
 import type { Session } from './types/session';
@@ -318,6 +319,22 @@ describe('App Component - Brand New State', () => {
         state: { draft: 'Write a post' },
       });
     });
+  });
+
+  it('does not bring back a thread that is deleted while it is on screen', () => {
+    mockSearchParams.set('resumeSessionId', 'gone');
+    const added = vi.fn();
+    window.addEventListener(AppEvents.ADD_ACTIVE_SESSION, added);
+    const wrapped = (open: { sessionId: string }[]) => (
+      <PairRouteWrapper activeSessions={open} setActiveSessions={vi.fn()} />
+    );
+    const { rerender } = render(wrapped([]), { wrapper: AppInnerTestWrapper });
+    expect(added).toHaveBeenCalledOnce();
+    rerender(wrapped([{ sessionId: 'gone' }]));
+    rerender(wrapped([]));
+    expect(added).toHaveBeenCalledOnce();
+    window.removeEventListener(AppEvents.ADD_ACTIVE_SESSION, added);
+    mockSearchParams.delete('resumeSessionId');
   });
 
   it('opens a new thread when the main process emits new-chat', async () => {

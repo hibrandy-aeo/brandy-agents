@@ -47,6 +47,13 @@ it.each([
   );
 });
 
+it('leaves out the model on this computer once the chat uses an online one', () => {
+  render(<LiveLine sessionId="job" messages={[]} chatState={ChatState.Thinking} online />, {
+    wrapper: MemoryRouter,
+  });
+  expect(screen.getByText('Thinking')).toBeInTheDocument();
+});
+
 it('says when the graphics card is not used, and tries it again', () => {
   vi.useFakeTimers();
   Object.assign(local, { model: 'prism-ml/Ternary-Bonsai-2.5-27B-GGUF:Q2_0', offCard: true });

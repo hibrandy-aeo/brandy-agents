@@ -1,5 +1,7 @@
 // Minimal MCP server over stdio: newline-delimited JSON-RPC, no dependencies.
 import { createInterface } from 'node:readline';
+import { reminder } from './checklist.js';
+import { jobOf } from './job.js';
 import { forThisBrand } from './studio/tools.js';
 import { WRITE_TO_THREAD } from './team.js';
 import { TOOLS } from './tools.js';
@@ -50,7 +52,8 @@ export async function handle(msg, server = MARKETING) {
         const result = await t.run(args, params._meta);
         if (result.content) return ok(result);
         const { text, artifact, picture, show = artifact && { brandyArtifact: artifact } } = typeof result === 'string' ? { text: result } : result;
-        const content = [{ type: 'text', text }, ...(picture ? [{ type: 'image', data: picture, mimeType: 'image/jpeg' }] : [])];
+        const behind = t.name === 'checklist' ? '' : reminder(jobOf(params._meta));
+        const content = [{ type: 'text', text: behind ? `${text}\n\n${behind}` : text }, ...(picture ? [{ type: 'image', data: picture, mimeType: 'image/jpeg' }] : [])];
         // The app draws its cards from this part. The engine keeps it out of what the model reads.
         // Claude Code would read that part instead of the text and drop it, so there it travels as marked text.
         if (show && params._meta?.['claudecode/toolUseId'])

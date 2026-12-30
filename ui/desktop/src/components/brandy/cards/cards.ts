@@ -32,6 +32,8 @@ export interface TurnCards {
   /** Made in other threads, by id. */
   fromThreads: string[];
   offer: Offer | null;
+  /** It ends with an answer, and not with a question or in the middle of the work. */
+  answered: boolean;
 }
 
 export interface ChatCards {
@@ -48,6 +50,7 @@ const noCards = (): TurnCards => ({
   artifacts: [],
   fromThreads: [],
   offer: null,
+  answered: false,
 });
 
 export const onlyToolResponses = (message: Message) =>
@@ -120,6 +123,12 @@ function add(cards: TurnCards, call: Call, shown: Shown): boolean {
   return true;
 }
 
+function endsWithAnswer({ role, content }: Message): boolean {
+  const last = content.findLast(({ type }) => type === 'text' || type.startsWith('tool'));
+  const text = last?.type === 'text' ? last.text.trim() : '';
+  return role === 'assistant' && text !== '' && !text.endsWith('?');
+}
+
 export function chatCards(messages: Message[]): ChatCards {
   const results = new Map(
     messages.flatMap(getToolResponses).map(({ id, toolResult }) => [
@@ -144,6 +153,7 @@ export function chatCards(messages: Message[]): ChatCards {
       if (!call || result?.status === 'error' || result?.value?.isError) continue;
       if (add(cards, call, result?.value?.structuredContent ?? {})) covered.add(id);
     }
+    cards.answered = endsWithAnswer(message);
     return cards;
   });
   return { turns, covered };

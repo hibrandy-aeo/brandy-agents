@@ -30,6 +30,13 @@ describe('withChat', () => {
     expect(withChat(open, { sessionId: 'a' }, () => false)).toEqual([open[1], open[0]]);
   });
 
+  it('sends the message to a chat that is open already', () => {
+    const initialMessage = { msg: 'Write the plan', images: [] };
+    expect(withChat([{ sessionId: 'a' }], { sessionId: 'a', initialMessage }, () => false)).toEqual(
+      [{ sessionId: 'a', initialMessage }]
+    );
+  });
+
   it('lets go of the chat that was used longest ago', () => {
     expect(ids(withChat(chats(10), { sessionId: 'new' }, () => false))).toEqual([
       ...ids(chats(10)).slice(1),

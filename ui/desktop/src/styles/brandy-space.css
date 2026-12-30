@@ -899,6 +899,11 @@
 .b-sheetlike {
   overflow-x: auto;
 }
+/* As wide as its texts need, or a long one makes its row as high as a tower. */
+.b-sheetlike .b-table {
+  width: max-content;
+  min-width: 100%;
+}
 .b-sheetlike :is(th, td) {
   min-width: 72px;
   max-width: 44ch;

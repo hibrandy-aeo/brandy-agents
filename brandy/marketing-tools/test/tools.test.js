@@ -4,6 +4,7 @@ import { writeFileSync, mkdtempSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { isPrivateIp, assertPublic } from '../src/guard.js';
+import { reminder } from '../src/checklist.js';
 import { TOOLS, num, pageText, postLength, slugName } from '../src/tools.js';
 import { handle, MARKETING } from '../src/server.js';
 
@@ -130,4 +131,27 @@ test('a messy ads export is cleaned before it is added up', async () => {
   assert.equal(kept.split('\n').length, 6);
   const two = file('two.csv', 'Campaign,Cost,Conversions\nA,$10,1\nB,€10,1\n');
   assert.match(await run('ads_waste_check', { file: two }), /MORE THAN ONE CURRENCY.*USD in 1 rows, EUR in 1 rows/);
+});
+
+test('a tool reminds of a list of steps that stands still, a few times and only in its own job', async () => {
+  const use = async (name, args, job = 'job-1') => {
+    const { result } = await handle({ id: 1, method: 'tools/call', params: { name, arguments: args, _meta: { 'agent-session-id': job } } });
+    return result.content[0].text;
+  };
+  const other = (job) => use('check_post', { posts: [{ text: 'Fresh coffee', platform: 'x' }] }, job);
+  await use('checklist', { steps: ['Read', 'Write', 'Check'], done: 0 });
+  assert.doesNotMatch(await other(), /still shows/);
+  assert.match(await other(), /still shows "Read"/);
+  assert.doesNotMatch(await other(), /still shows/);
+  await use('checklist', { steps: ['Read', 'Write', 'Check'], done: 1 });
+  await other();
+  assert.doesNotMatch(await other('job-2'), /still shows/);
+  assert.match(await other(), /still shows "Write"/);
+  await use('checklist', { steps: ['Read', 'Write', 'Check'], done: 3 });
+  await other();
+  assert.doesNotMatch(await other(), /still shows/);
+
+  await use('checklist', { steps: ['Read', 'Write'], done: 0 });
+  assert.equal(reminder('job-1', Date.now() + 11 * 60_000), '');
+  assert.equal(reminder('job-1'), '');
 });

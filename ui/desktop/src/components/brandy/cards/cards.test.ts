@@ -43,6 +43,16 @@ describe('chatCards', () => {
     expect([...covered]).toEqual(['a', 'b']);
   });
 
+  it('knows whether a turn ended with an answer', () => {
+    const text = (words: string) => says([{ type: 'text', text: words }]);
+    const ends = (...messages: Parameters<typeof chatCards>[0]) =>
+      chatCards([asks('Go'), checklist('a', 0), answers('a'), ...messages]).turns[0].answered;
+    expect(ends()).toBe(false);
+    expect(ends(text('Here is the reel.'))).toBe(true);
+    expect(ends(text('Which photo should I use?'))).toBe(false);
+    expect(ends(text('Now the caption.'), calls('b', 'marketing__check_post'))).toBe(false);
+  });
+
   it('keeps one card for a file that was made again', () => {
     const made = (title: string) => ({ brandyArtifact: { id: 'x', title, files: [] } });
     const { turns } = chatCards([

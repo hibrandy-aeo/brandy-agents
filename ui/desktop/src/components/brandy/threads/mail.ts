@@ -19,6 +19,13 @@ export function sendMail(sessionId: string, input: UserInput): void {
   window.dispatchEvent(new CustomEvent(AppEvents.ADD_ACTIVE_SESSION, { detail: { sessionId } }));
 }
 
+if (typeof window !== 'undefined') {
+  window.addEventListener(AppEvents.SESSION_DELETED, (event) => {
+    const { sessionId } = (event as CustomEvent<{ sessionId: string }>).detail;
+    if (boxes.has(sessionId)) put(sessionId, []);
+  });
+}
+
 export const hasMail = (sessionId: string) => boxes.has(sessionId);
 
 const subscribe = (listener: () => void) => {

@@ -22,5 +22,8 @@ export function withChat(
   const kept = others.filter(
     ({ sessionId }) => tooMany <= 0 || isBusy(sessionId) || tooMany-- <= 0
   );
-  return [...kept, known ?? chat];
+  return [
+    ...kept,
+    { ...known, ...chat, initialMessage: chat.initialMessage ?? known?.initialMessage },
+  ];
 }

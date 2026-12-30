@@ -116,9 +116,11 @@ function onStatus(event: Event) {
 }
 
 function onDeleted(event: Event) {
+  const { sessionId } = (event as CustomEvent<{ sessionId: string }>).detail;
   const next = new Map(statuses);
-  next.delete((event as CustomEvent<{ sessionId: string }>).detail.sessionId);
+  next.delete(sessionId);
   statuses = next;
+  forgetNews(sessionId);
   listeners.forEach((listener) => listener());
 }
 
