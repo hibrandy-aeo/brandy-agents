@@ -640,7 +640,9 @@ export default function BaseChat({
           />
         )}
 
-        {place === 'lead' && !busy && !opening && <DueReminders submit={appendToChat} />}
+        {!busy && !opening && (
+          <DueReminders submit={appendToChat} chat={place === 'thread' ? sessionId : undefined} />
+        )}
 
         <Question sessionId={sessionId} agent={agent} messages={messages} />
 

@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { check } from '../src/guard-hook.js';
+import { check, OLDER } from '../src/guard-hook.js';
 import { bannedIn, blockedSiteIn, judge, kindsOf, readRules, secretIn } from '../src/rules.js';
 
 const dir = '/home/me/Brandy Agents';
@@ -164,4 +164,27 @@ test('asking waits for the answer and keeps a log', async () => {
   assert.match((await check(call('gmail__send_email'), config, 300)).reason, /not there/);
   assert.equal(readdirSync(asks).length, 0);
   assert.equal(readFileSync(path.join(config, 'brandy', 'guard-log.jsonl'), 'utf8').trim().split('\n').length, 3);
+});
+
+test('a file that an agent writes over is kept', async () => {
+  const work = mkdtempSync(path.join(tmpdir(), 'work-'));
+  const config = mkdtempSync(path.join(tmpdir(), 'config-'));
+  const write = (file, content, key = 'file_path') => check(call('write', { [key]: file, content }, { working_dir: work }), config, 20);
+  const kept = () => readdirSync(path.join(work, OLDER));
+  assert.equal((await write('box.svg', 'new')).decision, 'allow');
+  assert.deepEqual(readdirSync(work), []);
+  writeFileSync(path.join(work, 'box.svg'), 'mine');
+  await write('box.svg', 'mine');
+  assert.deepEqual(readdirSync(work), ['box.svg']);
+  await write('box.svg', 'new');
+  await write(path.join(work, 'box.svg'), 'new', 'path');
+  assert.equal(kept().length, 1);
+  assert.match(kept()[0], /^box \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.svg$/);
+  assert.equal(readFileSync(path.join(work, OLDER, kept()[0]), 'utf8'), 'mine');
+  mkdirSync(path.join(work, 'app', '.git'), { recursive: true });
+  mkdirSync(path.join(work, 'app', 'src'));
+  writeFileSync(path.join(work, 'app', 'src', 'a.js'), 'mine');
+  await write('app/src/a.js', 'new');
+  assert.deepEqual(readdirSync(path.join(work, 'app', 'src')), ['a.js']);
+  assert.equal((await write(work, 'a folder')).decision, 'allow');
 });

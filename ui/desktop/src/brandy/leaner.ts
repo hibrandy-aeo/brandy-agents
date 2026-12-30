@@ -109,7 +109,7 @@ const NOT_OFFERED = new Set(['load']);
 
 /** What a specialist who works for another agent has no use for. */
 const NOT_FOR_HELPERS =
-  /^(apps__|chatrecall__|extensionmanager__|delegate$|marketing__(offer_connection|checklist|write_to_thread|save_\w+)$)/;
+  /^(apps__|chatrecall__|extensionmanager__|delegate$|marketing__(offer_connection|checklist|write_to_thread|\w+_reminders?|save_\w+)$)/;
 const HELPER = 'You are a specialist marketing agent inside Brandy Agents.';
 /** An agent in a thread does the work itself: one more agent would read everything again. */
 const NOT_FOR_THREADS = /^(apps__|chatrecall__|delegate$)/;

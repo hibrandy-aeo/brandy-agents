@@ -11,7 +11,7 @@ import { useLocalModels } from '../models/downloads';
 import { labelOf } from '../models/labels';
 import { onThisComputer, type Pick } from '../models/modelList';
 import { ModelSheet } from '../models/ModelSheet';
-import { bestFor } from '../models/suggested';
+import { bestFor, isLight } from '../models/suggested';
 import type { Chosen } from '../models/useChangeModel';
 import type { IconName } from '../marks';
 import { Btn, Face, Icon } from '../ui';
@@ -57,14 +57,19 @@ export function Meet() {
   const brandys: Chosen | null =
     currentModel && currentProvider ? { model: currentModel, provider: currentProvider } : null;
   const known = own ?? brandys;
+  const light = locals
+    ?.filter(({ size }) => !computer || isLight(size, computer))
+    .sort((a, b) => b.size - a.size)[0];
   const here =
     known?.provider === LOCAL_PROVIDER
       ? known.model
-      : (locals?.find(({ awake }) => awake) ?? locals?.[0])?.id;
+      : (locals?.find(({ awake }) => awake) ?? light ?? locals?.[0])?.id;
+  const size = locals?.find(({ id }) => id === here)?.size ?? 0;
+  const heavy = !!computer && !isLight(size, computer);
   const online = other ?? [own, brandys].find((one) => !!one && !staysHere(one.provider)) ?? null;
   const fits = !computer || !!bestFor(computer);
-  // What was chosen before wins. A model that is already here comes next, because it is private and free.
-  const atHome = fits && (!!here || !brandys);
+  // What was chosen before wins. A light model that is already here comes next, because it is private and free.
+  const atHome = fits && ((!!here && !heavy) || !brandys);
   const first = own ? (staysHere(own.provider) ? 'here' : 'online') : atHome ? 'here' : 'online';
   const way = picked ?? first;
   const ready = way === 'here' ? !!here : !!online;
@@ -128,7 +133,10 @@ export function Meet() {
             <Icon name="lock" />
             <b>This computer</b>
             <span>{here ? modelName(here) : fits ? 'No model yet' : 'Slow on this computer'}</span>
-            <p>Private and free. Nothing you write to Buddy leaves this computer.</p>
+            <p>
+              Private and free. Nothing you write to Buddy leaves this computer.
+              {heavy && ' This model takes a lot of its memory.'}
+            </p>
           </button>
           <button
             type="button"

@@ -84,7 +84,8 @@ main img{max-width:100%;max-height:120mm;border-radius:2mm;display:block;margin:
 .one .side:nth-of-type(even):not(.act){grid-template-columns:1fr 62mm}
 .one .side:nth-of-type(even):not(.act)>p{order:2}
 .one .side>p{height:100%;min-height:36mm;position:relative}
-.one .side img{position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:3mm}
+.one .side div img{max-height:34mm}
+.one .side>p img{position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:3mm}
 .one .side h2{font-size:18pt;margin-bottom:2mm}
 .one .side p,.one .side li,.tile p,.tile li{font-size:11.4pt;line-height:1.5}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:5mm;flex:1 0 auto}
@@ -103,7 +104,7 @@ main img{max-width:100%;max-height:120mm;border-radius:2mm;display:block;margin:
 .tile,.act{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* its first picture stands large beside the title */
 .hero{display:flex;flex-direction:column;min-height:104mm;padding-right:98mm}
-.hero>p:first-child{position:absolute;inset:0 0 0 auto;width:90mm;max-width:none;margin:0}
+.hero>p:first-child{position:absolute;inset:-.4mm -.4mm -.4mm auto;width:90.4mm;max-width:none;margin:0}
 .hero img:not(.logo){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero .who{margin-bottom:auto}
 .hero h1{font-size:37pt;line-height:1.02;margin-top:8mm}
@@ -114,14 +115,23 @@ main img{max-width:100%;max-height:120mm;border-radius:2mm;display:block;margin:
 .cards{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-rows:1fr auto;gap:4mm 7mm;flex:1 0 auto}
 .card{display:grid;grid-row:span 2;grid-template-rows:subgrid;break-inside:avoid}
 .card>p{min-height:34mm;margin:0;position:relative}
-.card img{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0;object-fit:cover;border-radius:3mm}
+.card div img{max-height:34mm}
+.card>p img{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0;object-fit:cover;border-radius:3mm}
 .card>p::after,.one .side:not(.act)>p::after{content:"";position:absolute;inset:0;border:.3mm solid rgb(0 0 0/.14);border-radius:3mm}
 .one .card h2{font-size:17pt;margin-bottom:1.6mm}
 .card p,.card li{font-size:11pt;line-height:1.5}
 .one .card>p{min-height:46mm}
 .tight.one .card>p{min-height:34mm}
+/* Three stand narrow: their pictures are no taller than the drawing in them. */
+.cards:has(.card:nth-child(3)){grid-template-rows:auto auto;flex:0 0 auto}
+.one .cards:has(.card:nth-child(3)) .card>p{min-height:0;aspect-ratio:1/.84}
+.one main:has(.card:nth-child(3)){justify-content:space-between}
 .hero~main .act{background:var(--rib);color:var(--onrib)}
 .hero~main .act a{color:inherit;font-weight:700}
+.hero~main .tile{background:var(--tint);color:inherit}
+.hero~main .tile:first-child:nth-last-child(odd) h2{font-size:16pt}
+.hero~main .tile:first-child:nth-last-child(odd) p{font-size:11.4pt;max-width:none}
+.hero~main .tiles{flex:0 0 auto}
 /* a few facts stand in a row */
 .one table.facts,.one .facts tbody{display:block;margin:0}
 .one table.facts:not(:last-child){margin-bottom:5mm}

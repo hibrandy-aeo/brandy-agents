@@ -3,6 +3,7 @@ import type { Card, Computer } from '../../../brandy/api';
 import {
   bestFor,
   fasterThan,
+  isLight,
   needs,
   paceOf,
   paceWord,
@@ -72,3 +73,11 @@ it('says what to expect, in words', () => {
   expect(fasterThan('my-own-model', mine)).toBeNull();
   expect(needs(named('Muse'))).toBe('Needs about 32 GB of memory.');
 });
+
+it.each([
+  ['the small one on 16 GB', 16, 'Qwen 3.5 4B', true],
+  ['the 9B one on 16 GB', 16, 'Qwen 3.5 9B', false],
+  ['the 9B one on 32 GB', 32, 'Qwen 3.5 9B', true],
+])('knows what may stay in memory all day: %s', (_, memory, name, light) =>
+  expect(isLight(named(name).model, computer(memory))).toBe(light)
+);

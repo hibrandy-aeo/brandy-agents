@@ -79,7 +79,7 @@ h1 b,h2 b,h1 em,h2 em{font-weight:inherit;font-style:normal;color:var(--hi)}
 .scene{left:0;bottom:0;width:100%;height:var(--scene);object-fit:contain;object-position:50% 100%}
 /* where the drawing is narrower than the post, its edges go on to the sides */
 .sides{left:0;bottom:0;box-sizing:border-box;width:100%;height:var(--scene)}
-.has-scene .in{justify-content:flex-start;top:calc(var(--top) + var(--u)*9);bottom:calc(var(--scene)*.575)}
+.has-scene .in{justify-content:flex-start;top:calc(var(--top) + var(--u)*10);bottom:calc(var(--scene)*.565)}
 .has-scene h1{font-size:calc(var(--u)*12.4*var(--k))}
 .has-scene p{max-width:none}
 .wide .scene{left:50%;width:50%;height:100%;object-fit:cover}

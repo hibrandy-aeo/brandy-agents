@@ -1,7 +1,7 @@
 // The few tools of Buddy, the user's helper beside the main chat. None of them goes to the internet:
 // it keeps notes, looks at the work in the app, reads a file and passes things on to Brandy.
 import { secretIn } from './rules.js';
-import { ask, text, tool } from './team.js';
+import { ask, remindersFor, text, tool } from './team.js';
 import { readFileText } from './tools.js';
 
 const LONGEST_NOTE = 200;
@@ -47,6 +47,7 @@ export const buddyServer = (configDir, patience) => ({
         return ask(configDir, item.name, args, meta, patience);
       },
     })),
+    ...remindersFor(configDir, patience),
     {
       ...tool(
         'read_file',

@@ -1,6 +1,6 @@
 // Run by the engine before every tool call, with the call as JSON on stdin. Exit 0 lets it
 // through, exit 2 stops it and gives the agent the reason on stderr.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { scriptsIn } from './commands.js';
@@ -9,6 +9,9 @@ import { judge, readRules, splitTool } from './rules.js';
 const ASK_MINUTES = 15;
 const POLL_MS = 250;
 const MAX_SCRIPT_BYTES = 500_000;
+const MAX_KEPT_BYTES = 50_000_000;
+/** Where a file goes that an agent writes over, beside the new one. */
+export const OLDER = 'Older versions';
 
 const readJson = (file) => {
   try {
@@ -97,6 +100,35 @@ async function askUser(asks, call, kind, waitMs) {
   }
 }
 
+const inRepository = (folder) => {
+  const above = path.dirname(folder);
+  return existsSync(path.join(folder, '.git')) || (above !== folder && inRepository(above));
+};
+
+/** An agent may pick a name that a file of the user has. The old file is kept, and never holds up the work. */
+function keepOlder({ tool_name = '', tool_input: input = {}, working_dir: dir }) {
+  const { source, tool } = splitTool(tool_name);
+  const name = input?.file_path ?? input?.path;
+  const text = input?.content ?? input?.file_text;
+  if (!['', 'developer'].includes(source) || !['write', 'write_file'].includes(tool) || typeof name !== 'string') return;
+  try {
+    const file = path.resolve(dir ?? '.', name);
+    const { base, dir: folder, name: stem, ext } = path.parse(file);
+    const old = statSync(file);
+    if (base.startsWith('.') || !old.isFile() || !old.size || old.size > MAX_KEPT_BYTES || path.basename(folder) === OLDER) return;
+    // Copies between the sources of a program can end up in its build, and Git keeps older versions.
+    if (readFileSync(file, 'utf8') === text || inRepository(folder)) return;
+    const at = new Date(old.mtimeMs - old.mtime.getTimezoneOffset() * 60_000).toISOString().slice(0, 19).replace('T', ' ').replaceAll(':', '.');
+    mkdirSync(path.join(folder, OLDER), { recursive: true });
+    const copy = path.join(folder, OLDER, `${stem} ${at}${ext}`);
+    copyFileSync(file, copy);
+    // With its own date it does not come first among the recent files.
+    utimesSync(copy, old.atime, old.mtime);
+  } catch {
+    // Mostly there is no such file yet.
+  }
+}
+
 export async function check(call, configDir, waitMs = ASK_MINUTES * 60_000) {
   const { root, asks, log } = folders(configDir);
   const rules = readRules(readJson(path.join(root, 'guardrails.json')));
@@ -117,6 +149,7 @@ export async function check(call, configDir, waitMs = ASK_MINUTES * 60_000) {
                 : 'The user said no to this step. Do not try it again. Ask what they want changed.',
           };
   }
+  if (result.decision === 'allow') keepOlder(call);
   if (result.kind || result.decision === 'deny') {
     const { source, tool } = splitTool(call.tool_name ?? '');
     const entry = { at: new Date().toISOString(), day: today(), sessionId: call.session_id, source, tool, kind: result.kind, rule: result.rule, decision: result.decision, asked: !!result.asked, reason: result.reason };

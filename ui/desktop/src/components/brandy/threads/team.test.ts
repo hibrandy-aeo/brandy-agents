@@ -542,6 +542,21 @@ describe('the team', () => {
     expect(reminders).toEqual([]);
   });
 
+  it('reminds in the chat itself when it leads no brand', async () => {
+    reminders = [];
+    await answerLead(
+      {
+        id: 'r2',
+        until: 0,
+        session: 'loose',
+        tool: 'set_reminder',
+        args: { about: 'Call the printer', in_minutes: 5 },
+      },
+      []
+    );
+    expect(reminders).toMatchObject([{ place: 'none', thread: 'loose' }]);
+  });
+
   it('says so when a thread does not exist', async () => {
     await expect(ask('read_thread', { thread: 'Nothing' })).rejects.toThrow('no thread "Nothing"');
   });

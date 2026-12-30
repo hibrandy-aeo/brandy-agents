@@ -163,6 +163,9 @@ export const wordsOf = (tokens: number): number => tokens * 0.75;
 /** Under this, a job of a few steps takes so long that people give up on it. */
 const PLEASANT = 9;
 
+/** Something that stays at hand all day leaves most of the memory to the other programs. */
+export const isLight = (size: number, computer: Computer): boolean => size <= computer.memory / 4;
+
 /** The strongest model that still works at a pleasant pace here. */
 export function bestFor(computer: Computer): Suggested | null {
   const possible = SUGGESTED.filter((model) => runsHere(model, computer));

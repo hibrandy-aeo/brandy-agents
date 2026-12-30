@@ -117,8 +117,8 @@ test('a file that can not be read says what to do instead', async () => {
 });
 
 test('a path is told from an address', () => {
-  for (const file of ['C:\\Work\\Q4 report.pdf', 'c:/a', '/home/sam/a.pdf', '~/a.md', './a', '../b.csv', 'Q4 report.xlsx', 'reports/week 1.docx', '"a.pdf"', 'My.Shop.csv']) assert.ok(pathOf(file), file);
-  for (const url of ['https://example.com/report.pdf', 'example.com', 'www.example.com/a.pdf', 'example.com/files/report.xlsx', 'mailto:a@example.com', '']) assert.equal(pathOf(url), '', url);
+  for (const file of ['C:\\Work\\Q4 report.pdf', 'c:/a', '/home/sam/a.pdf', '~/a.md', './a', '../b.csv', 'Q4 report.xlsx', 'reports/week 1.docx', '"a.pdf"', 'My.Shop.csv', 'math.js', 'src/app.tsx', 'index.html', 'app.py']) assert.ok(pathOf(file), file);
+  for (const url of ['https://example.com/report.pdf', 'example.com', 'www.example.com/a.pdf', 'example.com/files/report.xlsx', 'example.com/index.html', 'www.example.com.py', 'mailto:a@example.com', '']) assert.equal(pathOf(url), '', url);
   assert.equal(pathOf('file:///tmp/a%20b.pdf'), '/tmp/a b.pdf');
 });
 

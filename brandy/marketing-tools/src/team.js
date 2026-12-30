@@ -53,6 +53,25 @@ const WHEN = {
 };
 const SCHEDULE = text('The title or the id of the schedule');
 
+/** Any chat may be the one in which the user asks for a reminder. */
+const REMINDERS = [
+  tool(
+    'set_reminder',
+    'Reminds the user of something at a time they name, or changes a reminder. The app asks them in this chat when it is time. Use it only when the user wants to be reminded. It does no work by itself.',
+    {
+      about: text('What to remind them of, short, in their words'),
+      at: text('The day and time on this computer, such as "2027-01-31 09:00"'),
+      in_minutes: { type: 'number', description: 'Instead of a day and time: how many minutes from now' },
+      repeat: text('Only when it comes again', { enum: ['never', 'day', 'weekday', 'week', 'month'] }),
+      thread: text('The title of the thread it is about, if there is one'),
+      reminder: text('To change one that exists: its id or its text'),
+      remove: { type: 'boolean', description: 'True to delete that reminder' },
+    },
+    [],
+  ),
+  tool('list_reminders', 'Shows what the user wants to be reminded of, and when.', {}, []),
+];
+
 const TOOLS = [
   tool(
     'start_thread',
@@ -112,21 +131,7 @@ const TOOLS = [
     },
     ['thread'],
   ),
-  tool(
-    'set_reminder',
-    'Reminds the user of something at a time they name, or changes a reminder. The app asks them in this chat when it is time. Use it only when the user wants to be reminded. For work that an agent should do by itself, use schedule_task.',
-    {
-      about: text('What to remind them of, short, in their words'),
-      at: text('The day and time on this computer, such as "2027-01-31 09:00"'),
-      in_minutes: { type: 'number', description: 'Instead of a day and time: how many minutes from now' },
-      repeat: text('Only when it comes again', { enum: ['never', 'day', 'weekday', 'week', 'month'] }),
-      thread: text('The title of the thread it is about, if there is one'),
-      reminder: text('To change one that exists: its id or its text'),
-      remove: { type: 'boolean', description: 'True to delete that reminder' },
-    },
-    [],
-  ),
-  tool('list_reminders', 'Shows what the user wants to be reminded of, and when.', {}, []),
+  ...REMINDERS,
   tool('delete_schedule', 'Deletes something that is scheduled, for good. Only when the user asks for that. To stop it for a while, pause it with change_schedule.', { schedule: SCHEDULE }, ['schedule']),
 ];
 
@@ -144,6 +149,9 @@ export const WRITE_TO_THREAD = {
   ),
   run: (args, meta) => ask(process.env.BRANDY_CONFIG_DIR, 'write_to_thread', args, meta),
 };
+
+export const remindersFor = (configDir, patience) =>
+  REMINDERS.map((item) => ({ ...item, run: (args, meta) => ask(configDir, item.name, args, meta, patience) }));
 
 export const threadsServer = (configDir, patience) => ({
   name: 'threads',

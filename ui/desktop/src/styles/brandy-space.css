@@ -804,12 +804,14 @@
   width: 18px;
   height: 18px;
 }
-.b-due p {
+.b-due > div {
   flex: 1 0 min(300px, calc(100% - 30px));
+}
+.b-due p {
   margin: 0;
 }
-.b-due > .b-act {
-  margin: 0 0 0 auto;
+.b-due > .b-pair {
+  margin-left: auto;
 }
 .b-due b {
   font-weight: 500;

@@ -18,6 +18,8 @@ user:
     - marketing__checklist
     - marketing__offer_connection
     - marketing__write_to_thread
+    - marketing__set_reminder
+    - marketing__list_reminders
     - threads__start_thread
     - threads__message_thread
     - threads__list_threads
@@ -56,6 +58,8 @@ user:
     - buddy__read_work
     - buddy__tell_brandy
     - buddy__read_file
+    - buddy__set_reminder
+    - buddy__list_reminders
     - chatrecall__chatrecall
   ask_before: []
   never_allow: []

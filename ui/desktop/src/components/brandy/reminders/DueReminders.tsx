@@ -17,22 +17,25 @@ const ABOUT_AN_HOUR = 3600_000;
 export const goOnText = (text: string) =>
   `You reminded me of this: ${text}\n\nLet's go on with it.`;
 
-/** Brandy asks in the main chat about what the user wanted to be reminded of. It costs nothing. */
-export function DueReminders({ submit }: { submit: (text: string) => void }) {
+/**
+ * Brandy asks in the chat about what the user wanted to be reminded of. It costs nothing.
+ * With `chat`, only about that one.
+ */
+export function DueReminders({ submit, chat }: { submit: (text: string) => void; chat?: string }) {
   const navigate = useNavigate();
   const { places, placeId } = useHere();
   const { threads } = useEveryThread();
   const [other, setOther] = useState<Reminder | null>(null);
   // What belongs to no brand has no main chat of its own, so any of them may ask.
-  const due = useDue().filter(
-    ({ place }) => place === placeId || !places.some(({ id }) => id === place)
+  const due = useDue().filter(({ place, thread }) =>
+    chat ? thread === chat : place === placeId || !places.some(({ id }) => id === place)
   );
   const [reminder] = due;
   if (!reminder && !other) return null;
 
   const goOn = async () => {
     await finishReminder(reminder.id);
-    if (reminder.thread) navigate(threadPath(reminder.thread));
+    if (reminder.thread && !chat) navigate(threadPath(reminder.thread));
     else submit(goOnText(reminder.text));
   };
   const thread = threads.find(({ id }) => id === reminder?.thread);
@@ -48,7 +51,7 @@ export function DueReminders({ submit }: { submit: (text: string) => void }) {
               You asked me to remind you: <b>{reminder.text}</b>
             </p>
             <small>
-              {thread && thread.title !== reminder.text && `In “${thread.title}”. `}
+              {thread && !chat && thread.title !== reminder.text && `In “${thread.title}”. `}
               {late &&
                 `That was for ${momentOf(reminder.at).replace(/^(Today|Yesterday)/, (day) => day.toLowerCase())}. `}
               Would you like to go on with it now?

@@ -3,14 +3,14 @@ import { createInterface } from 'node:readline';
 import { reminder } from './checklist.js';
 import { jobOf } from './job.js';
 import { forThisBrand } from './studio/tools.js';
-import { WRITE_TO_THREAD } from './team.js';
+import { remindersFor, WRITE_TO_THREAD } from './team.js';
 import { TOOLS } from './tools.js';
 
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const INSTRUCTIONS =
-  'Marketing tools that run on this computer: checks for websites, exported files and posts, and makers of documents, images and videos.';
+  'Marketing tools that run on this computer: checks for websites, exported files and posts, and makers of documents, images and videos. When the user wants to be reminded of something, use marketing__set_reminder.';
 
-export const MARKETING = { name: 'marketing', title: 'Marketing tools', version: '0.4.0', instructions: INSTRUCTIONS, tools: [...TOOLS, WRITE_TO_THREAD] };
+export const MARKETING = { name: 'marketing', title: 'Marketing tools', version: '0.4.0', instructions: INSTRUCTIONS, tools: [...TOOLS, WRITE_TO_THREAD, ...remindersFor(process.env.BRANDY_CONFIG_DIR)] };
 
 /** Claude Code reads a tool only when it looks for it, and each such look is a whole extra round. */
 const IN_MOST_JOBS = new Set(['read_page', 'make_document', 'checklist', 'remember', 'start_thread', 'message_thread', 'make_design', 'make_post_images']);

@@ -476,9 +476,21 @@ test('the rows of a data file become a table without being written out', async (
 test('a tall drawing covers the whole post and gives it its background, in every size', () => {
   const svg = '<svg viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#f62"/></svg>';
   assert.deepEqual(sceneOf(svg), { color: '#ff6622', ratio: 0.8 });
+  assert.equal(sceneOf(svg.replace('#f62', 'white')).color, '#ffffff');
+  assert.equal(sceneOf(svg.replace('width="1080"', 'width="300"')), undefined);
   assert.equal(sceneOf('<svg viewBox="0 0 1080 770"><rect fill="#f62"/></svg>'), undefined);
   const page = (size) => slidesPage({ slides: [{ title: 'Tea', text: '', image: 'a.svg', scene: sceneOf(svg) }], size: SIZES[size], look: { color: '#111111', accent: '#ff6622' }, files: (f) => f });
   assert.match(page('instagram'), /has-scene" style="--bg:#ff6622.*--scene:1350px/);
   assert.doesNotMatch(page('instagram'), /class="sides"/);
   assert.match(page('square'), /class="sides".*border-width:0 109px/);
+});
+
+test('a picture joined to its words by a single line break still gets its place', () => {
+  const page = (text) =>
+    documentPage(readDocument(text), { look: readLook(), files: (href) => href, date: '', one: true }).replace(/\s*([<>])\s*/g, '$1');
+  const loose = page('# Tea\n\nHello\n\n## Fresh\n\n![](a.png)\n\nEvery day.\n\n## Near\n\n![](b.png)\n\nBy the sea.\n\n## Warm\n\n![](c.png)\n\nAll year.\n\n## Come by\n\nWe open at nine.');
+  assert.equal(page('# Tea\nHello\n## Fresh\n![](a.png)\nEvery day.\n## Near\n![](b.png)\nBy the sea.\n## Warm\n![](c.png)\nAll year.\n## Come by\nWe open at nine.'), loose);
+  assert.equal(page('# Tea\nHello\n## Fresh\nEvery day.\n![](a.png)\n## Near\n![](b.png) By the sea.\n## Warm\nAll year.\n\n![](c.png)\n## Come by\nWe open at nine.'), loose);
+  assert.match(loose, /<header class="head s hero"><p><img src="a.png"/);
+  assert.equal(loose.match(/<section class="card">/g).length, 2);
 });

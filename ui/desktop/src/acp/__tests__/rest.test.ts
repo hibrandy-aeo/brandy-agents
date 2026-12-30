@@ -20,6 +20,7 @@ function fakeEngine() {
     asked.push([method, params]);
     if (method === 'session/new') return { sessionId: 'new' };
     const { sessionId } = params;
+    if (method === 'session/delete') return {};
     if (method === INFO) {
       const meta = { sessionType: types[sessionId], goose: { activeRunId: runs[sessionId] } };
       return { session: { cwd: `/work/${sessionId}`, _meta: meta } };
@@ -139,6 +140,25 @@ describe('chats that wake up', () => {
     engine.closed.add('gone');
     await expect(engine.agent.request(TOOLS, { sessionId: 'gone' })).rejects.toThrow('not found');
     expect(engine.methods()).toEqual([TOOLS]);
+  });
+
+  it('answers in a new chat that got the id of a chat deleted while it rested', async () => {
+    await engine.load('new');
+    await restQuiet(now);
+    await engine.agent.request('session/delete', { sessionId: 'new' });
+    await engine.agent.request('session/new', { sessionId: '' });
+    engine.asked.length = 0;
+
+    const saying = engine.say('new');
+    await vi.waitFor(() => engine.working.new());
+    await expect(saying).resolves.toEqual({ answered: 'new' });
+    expect(engine.methods()).toEqual(['session/prompt', INFO, 'session/load', 'session/prompt']);
+
+    await engine.agent.request('session/delete', { sessionId: 'new' });
+    await engine.agent.request('session/new', { sessionId: '' });
+    engine.asked.length = 0;
+    await wake('new');
+    expect(engine.asked).toEqual([]);
   });
 
   it('leaves a chat closed that was closed for good', async () => {

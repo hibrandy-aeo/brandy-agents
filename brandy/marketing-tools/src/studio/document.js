@@ -45,6 +45,26 @@ function renderer(files) {
 }
 
 const isPicture = (token) => token?.type === 'paragraph' && token.tokens?.length === 1 && token.tokens[0].type === 'image';
+
+/** Markdown joins a picture and the words right above or below it to one paragraph. Here each stands for itself. */
+function splitPictures(tokens, one) {
+  const isGap = (part) => part && (part.type === 'br' || !part.raw.trim());
+  const alone = (image) => ({ type: 'paragraph', raw: image.raw, text: image.raw, tokens: [image] });
+  return tokens.flatMap((token) => {
+    if (token.type !== 'paragraph' || !token.tokens?.some(({ type }) => type === 'image')) return [token];
+    const rest = [...token.tokens];
+    const before = [];
+    const after = [];
+    while (rest.length && (rest[0].type === 'image' || isGap(rest[0]))) before.push(rest.shift());
+    while (rest.length && (rest.at(-1).type === 'image' || isGap(rest.at(-1)))) after.unshift(rest.pop());
+    // A page to hand out has no room for a picture in the middle of a sentence.
+    if (one) for (let i = rest.length - 1; i >= 0; i--) if (rest[i].type === 'image') after.unshift(...rest.splice(i, 1));
+    const pictures = (list) => list.filter(({ type }) => type === 'image').map(alone);
+    const raw = rest.map((part) => part.raw).join('').trim();
+    return [...pictures(before), ...(raw ? [{ ...token, raw, text: raw, tokens: rest }] : []), ...pictures(after)];
+  });
+}
+
 const PLAIN = new Set(['heading', 'paragraph', 'list', 'text']);
 
 /**
@@ -53,14 +73,16 @@ const PLAIN = new Set(['heading', 'paragraph', 'list', 'text']);
  */
 function sections(tokens, website, one) {
   const groups = [[]];
-  for (const token of tokens) {
+  for (const token of splitPictures(tokens, one)) {
     if (token.type === 'heading' && token.depth === 2) groups.push([]);
     groups.at(-1).push(token);
   }
   const host = String(website ?? '').replace(/^https?:\/\/(www\.)?|\/$/g, '');
   return groups.filter((group) => group.length).map((group, i, all) => {
-    const picture = isPicture(group[1]) && group.length > 2 ? group[1] : undefined;
-    const own = picture ? [group[0], ...group.slice(2)] : group;
+    const pictures = group.filter(isPicture);
+    // On one page a picture may also stand under its words.
+    const picture = group.length > 2 && group[0].type === 'heading' && (isPicture(group[1]) ? group[1] : one && pictures.length === 1 ? pictures[0] : undefined);
+    const own = picture ? group.filter((token) => token !== picture) : group;
     const words = own.map((token) => token.raw).join('');
     const isShort = own.length > 1 && own[0].type === 'heading' && words.length < 420 && own.every(({ type }) => PLAIN.has(type));
     const leads = (host && words.includes(host)) || /\S@\S+\.\w|https?:/.test(words);

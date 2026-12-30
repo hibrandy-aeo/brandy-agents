@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.8.6",
+    "date": "2026-12-30",
+    "items": [
+      "When an agent writes over a file that exists, the old one is kept in a folder \"Older versions\" beside it.",
+      "The first message of a new chat could get lost after an older chat was deleted. Fixed."
+    ]
+  },
+  {
+    "version": "0.8.5",
+    "date": "2026-12-30",
+    "items": [
+      "Reminders work in every chat now, also with Buddy.",
+      "PDFs and posts made with ChatGPT have a cleaner layout and better drawings.",
+      "Agents open code files of your folder by their name."
+    ]
+  },
+  {
     "version": "0.8.4",
     "date": "2026-12-30",
     "items": [

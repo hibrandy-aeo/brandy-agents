@@ -82,8 +82,13 @@ export function sceneOf(svg) {
   const [tag = ''] = /<svg[^>]*>/i.exec(svg) ?? [];
   const [, , width, height] = (/viewBox\s*=\s*["']([^"']+)/i.exec(tag)?.[1] ?? '').trim().split(/[\s,]+/).map(Number);
   if (!(height > width * 1.1)) return;
-  const back = /<rect\b[^>]*\bfill\s*[=:]\s*["']?\s*(#[\da-f]{3,6})\b/i.exec(svg)?.[1] ?? '';
-  const color = /^#[\da-f]{3}$/i.test(back) ? back.replace(/[\da-f]/gi, '$&$&') : back;
+  const ground = /<rect\b[^>]*>/i.exec(svg)?.[0] ?? '';
+  const wide = /\bwidth\s*=\s*["']?\s*([\d.]+)(%?)/i.exec(ground);
+  // A white label is not the background, so only a rectangle over the whole width counts.
+  if (!wide || Number(wide[1]) < (wide[2] ? 100 : width)) return;
+  const back = /\bfill\s*[=:]\s*["']?\s*(#[\da-f]{3,6}|white|black)\b/i.exec(ground)?.[1] ?? '';
+  const named = { white: '#ffffff', black: '#000000' }[back.toLowerCase()];
+  const color = named ?? (/^#[\da-f]{3}$/i.test(back) ? back.replace(/[\da-f]/gi, '$&$&') : back);
   return color.length === 7 ? { color, ratio: width / height } : undefined;
 }
 
@@ -275,7 +280,7 @@ export function slidesPage({ slides, size, look, style = 'bold', files, film = f
       const middle = ['cover', 'cta', 'quote'].includes(kind) ? '' : ' split';
       return `<section class="s s-${kind}${middle}${photo ? ' has-photo' : scene ? ' has-scene' : art ? ' has-art' : ''}" style="${vars}">${
         art ? `${free > 0 ? `<div class="sides" style="border:0 solid transparent;border-width:0 ${free + 1}px;border-image:url('${files(slide.image)}') 0 1% stretch"></div>` : ''}<img class="${scene ? 'scene' : 'art'}" data-in="zoom" src="${files(slide.image)}" alt="">` : photo ? `<img class="photo" data-in="zoom" src="${files(slide.image)}" alt=""><div class="shade" data-in="still"></div>` : ribbon(index, count, width, height, film || kind === 'cover' || kind === 'cta')
-      }<div class="top"${photo ? ' data-in="still"' : ''}>${who}${art ? `<span>${esc(takeAct(lines(slide.text)).act)}</span>` : count > 1 && !film ? placeOf(index, count, shape) : ''}</div><div class="in">${inner(kind, slide, { files, look, count })}</div></section>`;
+      }<div class="top"${photo ? ' data-in="still"' : ''}>${who}${art ? `<span>${esc(takeAct(lines(slide.text)).act || (count === 1 ? bare(look.website ?? '').replace(/^https?:\/\/(www\.)?|\/$/g, '') : ''))}</span>` : count > 1 && !film ? placeOf(index, count, shape) : ''}</div><div class="in">${inner(kind, slide, { files, look, count })}</div></section>`;
     })
     .join('\n');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/studio/base.css"><link rel="stylesheet" href="/studio/slides.css"><style>@page{size:${width}px ${height}px;margin:0}:root{--w:${width}px;--h:${height}px;--u:${unit}px}</style></head><body class="${shape} ${look.headline}">${body}<script src="/studio/page.js"></script></body></html>`;

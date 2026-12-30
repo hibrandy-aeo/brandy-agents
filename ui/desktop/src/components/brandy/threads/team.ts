@@ -50,10 +50,13 @@ const snapshotOf = (id: string) => acpChatSessionStore.getSnapshot(id);
 export const leadsHere = (session: string | null) =>
   !!session && !!snapshotOf(session)?.activePromptAttemptId;
 
-async function brandOf(lead: string): Promise<string> {
+async function placeLedBy(chat: string): Promise<string | undefined> {
   const { chats } = await readSpace();
-  const main = Object.entries(chats).find(([, id]) => id === lead);
-  return main?.[0] ?? (await readThreadNotes())[lead]?.brand ?? NO_BRAND;
+  return Object.entries(chats).find(([, id]) => id === chat)?.[0];
+}
+
+async function brandOf(lead: string): Promise<string> {
+  return (await placeLedBy(lead)) ?? (await readThreadNotes())[lead]?.brand ?? NO_BRAND;
 }
 
 const providerOf = (id: string) => snapshotOf(id)?.session?.provider_name;
@@ -461,6 +464,14 @@ async function readThread(lead: string, args: TeamRequest['args']): Promise<Team
   return { text: `State: ${stateOf(id, note)}\n\n${(await outcomeOf(id, note)).outcome}` };
 }
 
+/** The main chats and Buddy ask about whatever is due. Any other chat asks only about its own. */
+async function threadToRemindOf(chat: string, wanted: string): Promise<string | undefined> {
+  if (wanted) return (await findThread(chat, wanted))[0];
+  const speaksForAll =
+    (await placeLedBy(chat)) !== undefined || (await readThreadNotes())[chat]?.assistant;
+  return speaksForAll ? undefined : chat;
+}
+
 async function resolveThread(lead: string, args: TeamRequest['args']): Promise<TeamReply> {
   const wanted = text(args.thread)
     .split('\n')
@@ -512,11 +523,12 @@ export async function answerLead(
       return dropSchedule(await brandOf(lead), args);
     case 'resolve_thread':
       return resolveThread(lead, args);
-    case 'set_reminder': {
-      const about = text(args.thread);
-      const thread = about ? (await findThread(lead, about))[0] : undefined;
-      return setReminder(await brandOf(lead), args, thread);
-    }
+    case 'set_reminder':
+      return setReminder(
+        await brandOf(lead),
+        args,
+        await threadToRemindOf(lead, text(args.thread))
+      );
     case 'list_reminders':
       return listReminders();
   }

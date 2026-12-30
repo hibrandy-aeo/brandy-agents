@@ -24,6 +24,11 @@ const open = new Map<string, OpenChat>();
 const resting = new Set<string>();
 const waking = new Map<string, Promise<void>>();
 const talking = new Set<string>();
+/**
+ * The engine refuses the id of a closed chat until that chat is loaded, also after it was deleted.
+ * It gives the id of a deleted chat to the next new one, which is then refused from the start.
+ */
+const refused = new Set<string>();
 let ask: Ask;
 
 /** The engine sends the end of the conversation again, which is on screen already. */
@@ -50,6 +55,7 @@ async function openAgain(id: string): Promise<void> {
     _meta: { replayTail: 1 },
   })) as { _meta?: { extensionResults?: ExtensionLoadResult[] } };
   resting.delete(id);
+  refused.delete(id);
   touch(id);
   toastMissingTools(answer._meta?.extensionResults);
 }
@@ -76,6 +82,7 @@ export async function restQuiet(patience: (id: string) => number): Promise<numbe
     if (!isQuiet(id, chat) || (await hasWork(id, chat)) || !isQuiet(id, chat)) return 0;
     open.delete(id);
     resting.add(id);
+    refused.add(id);
     await ask(close, { sessionId: id });
     return 1;
   });
@@ -89,18 +96,21 @@ export function withRest(agent: GooseAgent): GooseAgent {
   ask = send;
   resting.clear();
   waking.clear();
+  refused.clear();
 
   const request: Ask = async (method, params, options) => {
     const { sessionId } = (params ?? {}) as { sessionId?: string };
     if (method === start) {
       const answer = (await send(method, params, options)) as { sessionId: string };
       touch(answer.sessionId);
+      if (refused.has(answer.sessionId)) resting.add(answer.sessionId);
       return answer;
     }
     if (!sessionId || method === INFO) return send(method, params, options);
     if (method === close || method === remove) {
       open.delete(sessionId);
       resting.delete(sessionId);
+      if (method === close) refused.add(sessionId);
       return send(method, params, options);
     }
 
@@ -109,7 +119,10 @@ export function withRest(agent: GooseAgent): GooseAgent {
     chat.requests++;
     try {
       const answer = await send(method, params, options);
-      if (method === load) resting.delete(sessionId);
+      if (method === load) {
+        resting.delete(sessionId);
+        refused.delete(sessionId);
+      }
       return answer;
     } catch (error) {
       if (!resting.has(sessionId) || !isAcpNotFound(error)) throw error;
