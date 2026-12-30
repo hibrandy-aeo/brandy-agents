@@ -45,9 +45,13 @@ The app itself is free, and you can start without an account. Steps that need ex
 - **Attach anything.** Files, whole folders, screenshots or your voice. Give a picture and say "make it like this".
 - **Memory.** Agents remember what you tell them. It stays on your computer, and you can read, change or turn it off.
 - **Schedules.** Let a report or a check run every week. The app has to run for that, and it can do so in the background.
+- **Reminders.** "Remind me tomorrow at 9 to check the ads." When it is time, Brandy asks if you want to go on with it now.
+- **Buddy.** A helper beside your main chat. Buddy tells you when something needs your OK, helps you plan and decide, and passes jobs and files on to Brandy. It keeps short notes on how you like to work, which you can read and delete. It is off until you turn it on, and it can run on a free model on your computer.
 - **A browser beside your chat.** Open websites in the side panel and stay signed in there. Agents can work in it too, in tabs of their own while you watch, and they ask before each new site.
 - **Saved logins.** Save a login once and the app fills it in, only on the site it was saved for. An agent asks before it signs in with one, and the AI never sees the password.
 - **A terminal beside your chat.** It opens in the folder of your brand or project. Agents don't see it unless you press "Ask about this".
+- **In your terminal.** Add the `brandy` command under "Apps and extensions" in the app. Then type `brandy` in any folder to give your team a job.
+- **In VS Code.** Add the extension from the same page and chat with Brandy beside your code, with the lines you selected added. Your computer needs the app for both, and it starts by itself.
 - **Work in Chrome.** Agents can also work in your own Chrome. They use tabs of their own while you keep yours. The extension is not in the Chrome Web Store yet, so you add it by hand. The app shows you how.
 - **More than 200 tools to connect,** plus any MCP server.
 - **App lock.** Lock the app with Windows Hello, and keep logins encrypted by Windows.
