@@ -37,7 +37,7 @@ The app itself is free, and you can start without an account. Steps that need ex
 ## What is in it
 
 - **Ten agents:** SEO, AI search, content, social, email, outreach, PR, reviews, ads and research. Change them or make your own.
-- **One chat for each brand.** It knows the brand's voice, colors, facts and files. Big jobs run side by side in threads, and agents ask each other for help.
+- **One chat for each brand.** It knows the brand's voice, colors, facts and files. Agents on one job share a thread and build on each other's work. Different jobs run side by side.
 - **Projects inside a brand.** Each has its own chat, files and instructions, and still knows the brand.
 - **Real files.** Agents read and make PDF, Word and Excel, build web pages with a live preview, and make carousels and short videos. Files open next to the chat and are saved in a normal folder on your computer. The Library lists every file and chat.
 - **Workflows.** 13 ready jobs in several steps, such as a weekly search report, or a brief that becomes an article and a week of posts.
