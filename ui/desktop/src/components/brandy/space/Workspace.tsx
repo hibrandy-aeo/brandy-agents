@@ -2,11 +2,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject }
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useChatContext } from '../../../contexts/ChatContext';
 import type { LiveVoiceController } from '../../../liveVoice/useLiveVoice';
+import type { UserInput } from '../../../types/message';
 import { cn } from '../../../utils';
 import ChatSessionsContainer, { type ActiveSession } from '../../ChatSessionsContainer';
 import { setShownChats } from '../threads/status';
 import { openPlace } from '../workflows/store';
 import { Composer } from './Composer';
+import { useIsGeneral } from './general';
 import { useHere } from './here';
 import { CHAT_MIN, PANEL_MIN, setNarrow, setPanel, usePanel } from './panel';
 import { PanelTabs } from './PanelTabs';
@@ -68,10 +70,16 @@ export function Workspace({
   const staged = !!exhibit || (!!front && papers.has(front));
   const panelOpen = inThread || (narrow ? panel.peek : panel.open);
   const showPanel = panelOpen && !(staged && (narrow || !inThread));
+  const fromElsewhere =
+    inThread && !threadId
+      ? (state as { initialMessage?: UserInput } | null)?.initialMessage
+      : undefined;
+  const [opening, setOpening] = useState(!!fromElsewhere);
   /** A new chat has the whole room until its first message. */
-  const fresh = inThread && !threadId;
+  const fresh = inThread && !threadId && !opening;
+  const alone = useIsGeneral(threadId);
   const showMain =
-    !fresh && (staged ? !narrow && !inThread : !(panelOpen && (narrow || panel.wide)));
+    !fresh && !alone && (staged ? !narrow && !inThread : !(panelOpen && (narrow || panel.wide)));
 
   useLayoutEffect(() => setNarrow(narrow), [narrow]);
 
@@ -106,8 +114,6 @@ export function Workspace({
   const resize = (next: number) =>
     setPanel({ width: Math.max(PANEL_MIN, Math.min(next, width - CHAT_MIN)) });
   const beside = [staged, showMain, showPanel].filter(Boolean).length > 1;
-  const starting =
-    inThread && !threadId && !!(state as { initialMessage?: unknown } | null)?.initialMessage;
 
   return (
     <StageRoom value={stageRoom}>
@@ -180,7 +186,8 @@ export function Workspace({
               place="thread"
               draftRef={threadDraft}
               liveVoice={liveVoice}
-              opening={starting}
+              opening={fromElsewhere}
+              onOpening={setOpening}
             />
           )}
           {/* Stays behind an open thread, so that the list is where it was on the way back. */}

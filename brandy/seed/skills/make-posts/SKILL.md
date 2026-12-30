@@ -18,7 +18,12 @@ description: "Images for social media: a carousel, a static post, a quote card, 
 6. To change a post, or when the tool says that a slide has too much text, call it again with the same title. It replaces the old one. Do not work on the files with commands.
 7. In the chat: the caption for each platform, ready to copy. Check only what is near a limit, such as X at 280 characters, with `marketing__check_post`, all texts in one call. Do not describe the images.
 
-A post with a drawing beats one with words alone. Write all drawings as .svg files in one go and give each as `image`: `viewBox="0 0 1080 770"`, the background filled from edge to edge with one of the brand's colors, one large object that shows the point, simple solid shapes, no text, 60 units of air at the edges. The drawing takes the upper part of the post, the words stand below it. Several posts: another background color for each, and no `style`.
+A post with a drawing beats one with words alone. Write all drawings as .svg files in one go and give each as `image`: `viewBox="0 0 1080 1350"`, first a `<rect>` over all of it in one of the brand's colors, no text. The drawing fills the whole post, and the words stand on its empty top: nothing above y=600.
+- One idea that a reader gets in a second, best made of two things in one: a key whose teeth are the houses of a street, a light bulb that is a flower pot, an umbrella that is a slice of lemon. Start from what this post says and from the brand's own sign. Not a row of objects, not a plain icon, and each post another idea.
+- One big thing, 700 to 1000 wide, in the middle of the space below the words or standing on the bottom edge. At most two small things that belong to it.
+- Clean geometry: 6 to 16 solid shapes from circles, rectangles and simple paths, whole numbers, the same line weight everywhere, parts that meet exactly. Only the brand's colors, black and white. What stands on a dark ground is light, and the other way round.
+- No people with arms and hands: they come out broken. A face that looks over an edge works.
+Several posts: another background color for each, and no `style`.
 Photos: use files the user has, or a web address from a photo tool that is on. If the post needs a photo and there is none, load the photos-and-footage skill.
 For a layout these slides cannot do, such as a flyer, an infographic, a chart or an ad with its own design, use `marketing__make_design`. It gets the brand's logo from you: `<img src="logo">`, or `<image href="LOGO_DATA">` in an .svg file.
 

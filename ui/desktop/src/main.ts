@@ -2,7 +2,9 @@ import { backendEnv, defaultWorkingDir, erased, uninstalling } from './brandy/bo
 import { background, prepareBrandy, registerBrandyIpc, serveBrandFiles } from './brandy/ipc';
 import { announceFileServer } from './brandy/fileServer';
 import { englishFor } from './brandy/locale';
+import { startedForTerminal } from './brandy/background';
 import { fromStore } from './brandy/microsoftStore';
+import { FOR_TERMINAL } from './brandy/outside/shared';
 import { titleBarOverlay, zoomOf, zoomTo } from './brandy/titleBar';
 import { uninstall } from './brandy/uninstall';
 import type { IpcMainInvokeEvent, OpenDialogOptions, OpenDialogReturnValue } from 'electron';
@@ -305,6 +307,7 @@ if (process.platform !== 'darwin') {
     app.quit();
   } else {
     app.on('second-instance', (_event, commandLine) => {
+      if (commandLine.includes(FOR_TERMINAL)) return;
       const protocolUrl = commandLine.find((arg) => arg.startsWith('brandyagents://'));
       if (protocolUrl) {
         const parsedUrl = new URL(protocolUrl);
@@ -1165,7 +1168,10 @@ const openChatWindow = async (
   let formattedUrl = formatUrl(url);
   log.info('Opening URL: ', formattedUrl);
   mainWindow.once('ready-to-show', () => {
-    if (!mainWindow.isDestroyed() && !background.startsHidden(tray !== null)) {
+    if (
+      !mainWindow.isDestroyed() &&
+      !background.startsHidden(startedForTerminal ? ensureTray() : tray !== null)
+    ) {
       mainWindow.show();
     }
   });

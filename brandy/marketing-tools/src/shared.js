@@ -3,6 +3,7 @@
 // Needs BRANDY_CONFIG_DIR and BRANDY_TOOLS_KEY, takes BRANDY_TOOLS_PORT when it is free, and prints its port.
 import { timingSafeEqual } from 'node:crypto';
 import http from 'node:http';
+import { buddyServer } from './buddy.js';
 import { chromeServer } from './chrome/server.js';
 import { installGuard } from './guard.js';
 import { workingIn } from './here.js';
@@ -27,6 +28,7 @@ function serversOf(configDir) {
     chrome: () => chrome,
     search: () => searchServer(configDir),
     threads: () => threadsServer(configDir),
+    buddy: () => buddyServer(configDir),
     memory(folder, begins) {
       // A chat keeps what it was told at its start, and a new one begins with what is known by now.
       if (begins || !memories.has(folder)) memories.set(folder, memoryServer(configDir, folder));

@@ -54,7 +54,28 @@ export function ArtifactFace({ artifact, className }: { artifact: Artifact; clas
   );
 }
 
-const TEXTS = /\.(md|markdown|csv)$/i;
+const TEXTS = /\.(md|markdown|csv|txt)$/i;
+const WORDS = /\.(md|markdown|txt|csv|docx?|pdf|xlsx)$/i;
+
+/** A file of a thread: a sheet of paper for documents, a wide one for everything seen on a screen. */
+export function ArtifactCard({ artifact }: { artifact: Artifact }) {
+  const [first] = artifact.files;
+  const name = first?.name ?? '';
+  const picture = artifact.preview || artifact.files.some(({ path }) => isPicture(path));
+  const kind = /\.([^.]{1,5})$/.exec(name)?.[1].toUpperCase();
+  const paper = WORDS.test(name) && !artifact.files.some(({ path }) => isPicture(path));
+  return (
+    <span className={cn('b-card-face', paper && 'b-is-paper')}>
+      {!picture && TEXTS.test(name) ? (
+        <TextFace path={first.path} name={name} version={artifact.madeAt} />
+      ) : (
+        <ArtifactFace artifact={artifact} />
+      )}
+      {paper && picture && kind && <i aria-hidden="true">{kind}</i>}
+    </span>
+  );
+}
+
 /** As much of a text as a card has room for. */
 const GLIMPSE = 700;
 const glimpses = new Map<string, Promise<string>>();

@@ -15,6 +15,11 @@ const KINDS: { kind: NoticeKind; title: string; help: string }[] = [
     title: 'A schedule had a problem',
     help: 'It did not start, or stopped on the way.',
   },
+  {
+    kind: 'reminders',
+    title: 'A reminder is due',
+    help: 'Something you asked Brandy to remind you of.',
+  },
   { kind: 'downloads', title: 'A model is downloaded', help: 'You can use it from then on.' },
 ];
 

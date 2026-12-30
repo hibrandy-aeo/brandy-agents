@@ -50,6 +50,18 @@ test('a request carries only what a marketing job can use', () => {
   sessions.close();
 });
 
+test('the main chat leads, so it carries no tools for making files', () => {
+  const { config, work } = setUp();
+  const sessions = new Sessions(config);
+  const threads = { name: 'threads', command: 'brandy-tools', args: ['threads'], env: [] };
+  const { params } = sessions.prepare({ method: 'session/new', params: { cwd: work, mcpServers: [threads] } });
+  assert.deepEqual(params._meta.claudeCode.options.tools, ['Read', 'Skill', 'ToolSearch', 'WebFetch']);
+  const { text } = params.systemPrompt.content[0];
+  assert.match(text, /Name them in "guides"/);
+  assert.doesNotMatch(text, /Your team is behind the Agent tool/);
+  sessions.close();
+});
+
 test('a specialist answers in the same turn, because the app shows nothing that comes later', () => {
   const { config, work } = setUp();
   const sessions = new Sessions(config);
@@ -162,11 +174,13 @@ test('the way to a connected tool leads through the app, which signs in there', 
   assert.deepEqual(open(tool), {
     type: 'http',
     name: 'mytool',
-    url: 'http://127.0.0.1:99/connected/My%20Tool?to=https%3A%2F%2Ftool.test%2Fmcp',
+    url: `http://127.0.0.1:99/connected/My%20Tool?to=https%3A%2F%2Ftool.test%2Fmcp&chat=${sessions.chat}`,
     headers: [{ name: 'Authorization', value: 'Bearer k' }],
   });
   const withKey = { ...tool, name: 'crm', headers: [{ name: 'Authorization', value: 'Bearer own' }] };
   assert.deepEqual(open(withKey), withKey);
+  // Turning on its tools needs no question, but only where the app is the one that answers.
+  assert.deepEqual([...sessions.openers], ['mcp__mytool__open_tools']);
   sessions.close();
 });
 
@@ -313,4 +327,12 @@ test('the command to sum up travels alone, or Claude takes it for a message', ()
   });
   assert.deepEqual(params.prompt, [text('/compact')]);
   sessions.close();
+});
+
+test('turning on the tools of a connected service needs no question', async () => {
+  const { config, work } = setUp();
+  const may = permission(config, { id: 'job', folder: work }, new Trust(), new Set(['mcp__notion__open_tools']));
+  const decision = async (tool_name) => (await may({ tool_name, tool_use_id: 'x', cwd: work })).hookSpecificOutput?.permissionDecision;
+  assert.equal(await decision('mcp__notion__open_tools'), 'allow');
+  assert.equal(await decision('mcp__other__open_tools'), undefined);
 });

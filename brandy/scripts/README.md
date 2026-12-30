@@ -63,3 +63,15 @@ Both values are in Partner Center under Product identity.
 it again. GitHub runs it, see `.github/workflows/windows.yml` in the public code.
 
 Needs Node 24 and pnpm 10.30.0. Sign Mac builds with `brandy/scripts/sign-mac.sh "<App.app>"`.
+
+## Terminal and VS Code
+
+`brandy/windows/brandy.c` (Windows) and `brandy/command/brandy` (Mac and Linux) are the command `brandy`. It stands
+alone in `resources/command`, because the app puts that folder on the user's PATH. It starts `brandy-tools cli`, whose
+code is in `brandy/marketing-tools/src/cli`.
+
+`brandy/vscode-extension` ships inside the app, which packs it into a `.vsix` and hands that to VS Code. Raise `version`
+in its `package.json` with each change: the app then replaces the older one at its next start.
+
+Both reach the app through a named pipe (a socket on Mac and Linux) with a random key in `brandy/outside.json` in the
+app's data folder. The app side is `ui/desktop/src/brandy/outside` and `ui/desktop/src/components/brandy/outside`.

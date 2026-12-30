@@ -17,8 +17,20 @@ export function Spark({ className }: { className?: string }) {
   );
 }
 
-/** An agent's mark. The empty name is Brandy. */
+const FACES = 3;
+
+/** The mark of an agent, or of several that share a thread. The empty name is Brandy. */
 export function Face({ agent, className }: { agent: string; className?: string }) {
+  const team = agent.split(', ');
+  if (team.length > 1) {
+    return (
+      <span className={cn('b-faces', className)} title={agent}>
+        {team.slice(0, FACES).map((one) => (
+          <Face key={one} agent={one} className={className} />
+        ))}
+      </span>
+    );
+  }
   const { tone, shape } = markOf(agent);
   return (
     <span className={cn('b-face', `b-t-${tone}`, className)} title={agent || 'Brandy'}>

@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import type { Artifact, Library } from '../../../brandy/api';
 import { languageOfFile } from '../../../utils/codeFiles';
+import { NO_BRAND } from '../workflows/store';
+import { useGeneralFolder } from './general';
 import { useHere } from './here';
 import { ownerOf, useArtifacts, useLibrary } from './library';
 import { exhibitOfArtifact, exhibitOfFile, type Exhibit } from './stage';
@@ -71,12 +73,18 @@ export function madeFrom(
 
 /** Everything in the folders of all brands and projects that the app can show, newest first. */
 export function useMade(): Made[] {
-  const { places } = useHere();
+  const { brand, places } = useHere();
+  const general = useGeneralFolder();
   const artifacts = useArtifacts();
   const { library } = useLibrary();
   return useMemo(
-    () => madeFrom(artifacts, library?.files ?? [], places),
-    [artifacts, library, places]
+    () =>
+      madeFrom(
+        artifacts,
+        library?.files ?? [],
+        brand && general ? [...places, { id: NO_BRAND, dir: general }] : places
+      ),
+    [artifacts, library, places, brand, general]
   );
 }
 

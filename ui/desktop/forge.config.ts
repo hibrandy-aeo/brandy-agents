@@ -12,12 +12,14 @@ let cfg = {
     'Copyright 2026 Brandilite LLC. Contains Goose, Copyright the Goose contributors, Apache-2.0.',
   extraResource: [
     'src/bin',
+    'src/command',
     'src/images',
     'src/app-update.yml',
     '../../brandy/seed',
     '../../brandy/studio',
     '../../brandy/legal',
     '../../brandy/chrome-extension',
+    '../../brandy/vscode-extension',
   ],
   icon: 'src/images/icon',
   // Windows specific configuration

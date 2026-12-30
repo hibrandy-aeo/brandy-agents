@@ -100,7 +100,7 @@ export async function saveConversation(title: string, text: string): Promise<voi
   }
 }
 
-export async function saveJob(job: SessionListItem): Promise<void> {
+export async function saveJob(job: Pick<SessionListItem, 'id' | 'name'>): Promise<void> {
   try {
     const { conversation } = JSON.parse(await acpExportSession(job.id)) as Pick<
       Session,

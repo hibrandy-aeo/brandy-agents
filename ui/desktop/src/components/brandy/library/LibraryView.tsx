@@ -5,6 +5,7 @@ import { cn } from '../../../utils';
 import { errorMessage } from '../../../utils/conversionUtils';
 import { MoreMenu, type MenuItem } from '../menu';
 import { ProjectSheet } from '../projects/ProjectSheet';
+import { GENERAL } from '../space/general';
 import { useHere } from '../space/here';
 import { useMade, type Made, type MadeKind } from '../space/made';
 import { MadeFace } from '../space/Preview';
@@ -13,6 +14,7 @@ import { useFoundSessions } from '../threads/sessions';
 import { useEveryThread, type ThreadItem } from '../threads/useThreads';
 import type { IconName } from '../marks';
 import { Btn, Face, Icon, IconBtn, Page, Tabs } from '../ui';
+import { NO_BRAND } from '../workflows/store';
 import { timeAgo } from '../workflows/text';
 import { MakeRow, MAKEABLE, useMake } from './make';
 import { inLibrary, type LibraryItem } from './items';
@@ -163,9 +165,12 @@ export default function LibraryView() {
     [show, made, threads, words, found, kind, placeId]
   );
 
-  const names = new Map(places.map(({ id, name }) => [id, name]));
+  const names = new Map([
+    [NO_BRAND, GENERAL],
+    ...places.map(({ id, name }) => [id, name] as const),
+  ]);
   const placeName = (id?: string) =>
-    places.length > 1 && !placeId && id ? (names.get(id) ?? '') : '';
+    places.length > 0 && !placeId && id ? (names.get(id) ?? '') : '';
   const pickLayout = (next: Layout) => {
     setLayout(next);
     localStorage.setItem(LAYOUT_KEY, next);
@@ -227,7 +232,7 @@ export default function LibraryView() {
                 ]}
               />
             )}
-            {places.length > 1 && (
+            {places.length > 0 && (
               <MoreMenu
                 label="Brand or project"
                 button={
@@ -247,6 +252,11 @@ export default function LibraryView() {
                     label: place.name,
                     onSelect: () => setPlaceId(place.id),
                   })),
+                  {
+                    icon: placeId === NO_BRAND ? 'check' : 'chat',
+                    label: GENERAL,
+                    onSelect: () => setPlaceId(NO_BRAND),
+                  },
                 ]}
               />
             )}

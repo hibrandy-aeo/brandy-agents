@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { useAsks } from '../asks';
+import { useDue } from '../reminders/reminders';
 import { useAutomationRows } from '../workflows/automationRows';
 import { useRuns, useThreadNotes } from '../workflows/store';
 import { useBrandNews } from './needs';
@@ -10,8 +11,10 @@ vi.mock('../asks', () => ({ useAsks: vi.fn(() => []) }));
 vi.mock('../workflows/automationRows', () => ({
   useAutomationRows: vi.fn(() => ({ results: [] })),
 }));
+vi.mock('../reminders/reminders', () => ({ useDue: vi.fn(() => []) }));
 vi.mock('./status', () => ({ useStatuses: vi.fn(() => new Map()) }));
 vi.mock('../workflows/store', () => ({
+  NO_BRAND: 'none',
   useRuns: vi.fn(() => []),
   useThreadNotes: vi.fn(() => ({})),
   useSpace: () => ({ chats: { tea: 'tea-main', bikes: 'bikes-main' } }),
@@ -39,8 +42,19 @@ describe('what each brand has for the user', () => {
     returns(useStatuses, new Map([['bikes-main', { state: 'waiting' }]]));
     expect(news()).toEqual({
       bikes: { waiting: 2, unread: false },
-      tea: { waiting: 1, unread: false },
+      none: { waiting: 1, unread: false },
     });
+  });
+
+  it('counts a reminder that is due, also one whose brand is gone', () => {
+    returns(useThreadNotes, {});
+    returns(useAsks, []);
+    returns(useRuns, []);
+    returns(useStatuses, new Map());
+    returns(useDue, [{ place: 'tea' }, { place: 'sold' }]);
+    expect(news().tea).toEqual({ waiting: 1, unread: false });
+    expect(Object.values(news())).toHaveLength(2);
+    returns(useDue, []);
   });
 
   it('counts an automation that stopped, until someone looked at it', () => {
@@ -80,9 +94,9 @@ describe('what each brand has for the user', () => {
     expect(news()).toEqual({ spring: { waiting: 0, unread: true } });
   });
 
-  it('counts work from before the first brand for the brand on screen', () => {
+  it('keeps general chats apart from every brand', () => {
     returns(useAutomationRows, { results: [] });
     returns(useThreadNotes, { a: { brand: 'none', unread: true } });
-    expect(news()).toEqual({ tea: { waiting: 0, unread: true } });
+    expect(news()).toEqual({ none: { waiting: 0, unread: true } });
   });
 });

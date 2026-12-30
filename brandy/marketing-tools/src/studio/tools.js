@@ -14,7 +14,7 @@ import { readDocument } from './markdown.js';
 import { mendDays, mendTables } from './mend.js';
 import { onDisk } from './pictures.js';
 import { fileList, render } from './render.js';
-import { bare, readSlides, SIZES, slidesPage } from './slides.js';
+import { bare, readSlides, sceneOf, SIZES, slidesPage } from './slides.js';
 import { lookFromSite } from './site-look.js';
 import { sheetsOf, xlsx } from './xlsx.js';
 import { here } from '../here.js';
@@ -30,7 +30,8 @@ const seenIn = (outputs) => {
   const file = outputs.find((name) => name.endsWith(LOOK));
   return file ? { picture: readFileSync(file).toString('base64') } : {};
 };
-const JUDGE = 'The picture with this answer shows the result. Look at it: if words overlap, are cut off or hard to read, fix that and make it again with the same title. Otherwise it is done, so open no file.';
+const JUDGE = 'The picture with this answer shows the result. Look at it: if words overlap, are cut off or hard to read, fix that and make it again with the same title. When you only changed a drawing in its file, the title alone is enough, and the rest stays as it was. Otherwise it is done, so open no file.';
+const FIRST_PAGE = 'The picture with this answer shows the first page. The other pages follow the same layout, and you wrote their words, so it is done: open no file.';
 const NO_COLORS = 'The brand has no colors yet, so this has the ones of Brandy. If others fit the brand better, make it again with color and accent.';
 
 function localPath(value) {
@@ -93,7 +94,71 @@ const withData = (text) =>
     return `\n${[line(header), `|${header.map(() => '---').join('|')}|`, ...rows.map(line)].join('\n')}\n`;
   });
 
-async function makeDocument({ title, content, file, format, pages, ...colors }, meta) {
+const orders = new Map();
+const ORDERS_KEPT = 100;
+
+const orderKey = (kind, title, meta) => JSON.stringify([jobOf(meta), kind, sameWords(title)]);
+const loose = (text) => new RegExp(String(text).trim().split(/\s+/).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), 'g');
+
+/** A few words changed in a long document, without writing all of it again. */
+function changed({ changes, ...input }, meta) {
+  const list = (Array.isArray(changes) ? changes : []).filter((change) => String(change?.old ?? '').trim());
+  if (!list.length || input.content) return input;
+  const before = orders.get(orderKey('document', input.title, meta));
+  if (!before?.content) throw new Error('There is no document with this title here yet, or it was made too long ago. Give its full text in "content".');
+  let { content } = before;
+  for (const { old, new: now = '' } of list) {
+    const found = content.match(loose(old))?.length ?? 0;
+    if (found !== 1) throw new Error(`Nothing was changed: "${String(old).slice(0, 80)}" is ${found ? `there ${found} times. Take more words around it` : 'not in the text. Copy the words as you wrote them'}.`);
+    content = content.replace(loose(old), () => String(now));
+  }
+  return { ...before, ...input, content };
+}
+
+/** Made again with nothing but its title, a file keeps its words. A model that only mended a drawing need not write them again. */
+function asBefore(kind, input, words, meta) {
+  const job = jobOf(meta);
+  if (!job) return input;
+  const key = orderKey(kind, input.title, meta);
+  const isWhole = words.some((name) => input[name]?.length > 0);
+  const order = isWhole ? input : { ...orders.get(key), ...Object.fromEntries(Object.entries(input).filter(([, value]) => value?.length !== 0)) };
+  if (isWhole) {
+    orders.delete(key);
+    orders.set(key, input);
+    if (orders.size > ORDERS_KEPT) orders.delete(orders.keys().next().value);
+  }
+  return order;
+}
+
+/** What the posts of a job show, by their titles. A page to hand out on the same subject shows it as well. */
+const drawings = new Map();
+const JOBS_KEPT = 50;
+const sameWords = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+function keepDrawings(job, slides) {
+  if (!job) return;
+  const own = drawings.get(job) ?? new Map();
+  drawings.delete(job);
+  for (const { title, image } of slides) {
+    const file = image && sameWords(title).length > 7 && picture(image);
+    if (file) own.set(sameWords(title), file);
+  }
+  drawings.set(job, own);
+  if (drawings.size > JOBS_KEPT) drawings.delete(drawings.keys().next().value);
+}
+
+/** Puts the picture of a post under the heading that says the same, unless the page has pictures of its own. */
+export function withDrawings(text, own) {
+  if (/!\[[^\]]*\]\(/.test(text)) return text;
+  return text.replace(/^## +(.+)$/gm, (line, heading) => {
+    const words = sameWords(heading);
+    const [, image] = [...own].find(([title]) => words.length > 7 && (title.startsWith(words) || words.startsWith(title))) ?? [];
+    return image ? `${line}\n\n![](<${image.replace(/\\/g, '/')}>)` : line;
+  });
+}
+
+async function makeDocument(input, meta) {
+  const { title, content, file, format, pages, ...colors } = asBefore('document', changed(input, meta), ['content', 'file'], meta);
   let text = String(content ?? '');
   if (!text.trim() && file) {
     const from = localPath(file);
@@ -104,6 +169,9 @@ async function makeDocument({ title, content, file, format, pages, ...colors }, 
   const look = await lookWith(colors);
   const days = mendDays(mendTables(withData(text.replace(/\r/g, ''))));
   text = days.text;
+  const most = Math.max(0, Math.round(Number(pages)) || 0);
+  const from = most === 1 ? drawings.get(jobOf(meta)) : undefined;
+  if (from) text = withDrawings(text, from);
   const doc = readDocument(text, title);
   doc.title ||= 'Document';
   const wants = listOf(format).join(' ');
@@ -112,7 +180,6 @@ async function makeDocument({ title, content, file, format, pages, ...colors }, 
   const pdf = (!word && !excel) || /pdf|both/.test(wants);
   const sheets = excel ? sheetsOf(doc) : [];
   if (excel && !sheets.length) throw new Error('An Excel file is made of tables, and "content" has none. Put the data in one or more Markdown tables, with a ## heading above each.');
-  const most = Math.max(0, Math.round(Number(pages)) || 0);
   const { files, add } = fileList();
   const missing = [];
   const pick = (href) => {
@@ -123,8 +190,8 @@ async function makeDocument({ title, content, file, format, pages, ...colors }, 
   await fetchPictures([...text.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)/g)].map((found) => found[1]));
   // A page to hand out or to keep has no date, a report has one.
   const date = most === 1 ? '' : today();
-  const page = documentPage(doc, { look, date, files: (href) => add(href === look.logo ? href : pick(href)) });
-  const { outputs, info, clean } = await render({ kind: 'pdf', pages: [{ html: page }], files, paper: paper(), footer: documentFooter(doc.title, look), preview: true, fit: most });
+  const page = documentPage(doc, { look, date, one: most === 1, files: (href) => add(href === look.logo ? href : pick(href)) });
+  const { outputs, info, clean } = await render({ kind: 'pdf', pages: [{ html: page }], files, paper: paper(), footer: most === 1 ? '<span></span>' : documentFooter(doc.title, look), preview: true, fit: most });
   try {
     const drawn = [];
     if (pdf) drawn.push({ from: outputs[0], type: 'pdf', pages: info.pages });
@@ -141,6 +208,7 @@ async function makeDocument({ title, content, file, format, pages, ...colors }, 
     const artifact = keep({ title: called(title) || doc.title, kind: 'document', drawn, preview: outputs[1], session: jobOf(meta) });
     const size = excel ? sheets.map(({ name, rows }) => `sheet "${name}": ${rows.length} row${rows.length === 1 ? '' : 's'}`).join(', ') : `${info.pages} page${info.pages === 1 ? '' : 's'}`;
     const { count, long } = longPosts(sheets);
+    const seen = pdf ? seenIn(outputs) : {};
     return {
       text: [
         `Made ${artifact.files.map((f) => `"${f.name}"`).join(' and ')} (${size}).`,
@@ -150,8 +218,11 @@ async function makeDocument({ title, content, file, format, pages, ...colors }, 
         days.fixed.length ? `These weekdays did not fit their dates and are put right in the file: ${days.fixed.slice(0, 3).join(', ')}${days.fixed.length > 3 ? ` and ${days.fixed.length - 3} more` : ''}.` : '',
         look.own ? '' : NO_COLORS,
         `${SHOWN} Now answer in two to four short sentences: what matters most in it, and the one thing you need from the user, if any.`,
+        'For a small change give the same title and only "changes", not the whole text.',
+        seen.picture ? (info.pages > 1 ? FIRST_PAGE : JUDGE) : '',
       ].filter(Boolean).join(' '),
       artifact,
+      ...seen,
     };
   } finally {
     clean();
@@ -184,9 +255,13 @@ const notes = (missing, small, name, look) => [
   small.length ? `Too much text on ${name} ${small.join(', ')}, so it is small there. Cut it to about 30 words and make it again.` : '',
 ];
 
-async function makePostImages({ title, slides: input, sizes, style, separate, ...colors }, meta) {
+async function makePostImages(told, meta) {
+  const { title, slides: input, sizes, style, separate, ...colors } = asBefore('posts', told, ['slides'], meta);
+  // Right away, because a document on the same subject is often made at the same time.
+  keepDrawings(jobOf(meta), readSlides(input));
   const look = await lookWith(colors);
   const { slides, missing } = await slidesFrom(input, 'slides');
+  for (const slide of slides) if (/\.svg$/i.test(slide.image ?? '') && existsSync(slide.image)) slide.scene = sceneOf(readFileSync(slide.image, 'utf8'));
   const alone = yes(separate) && slides.length > 1;
   const name = called(title) || bare(slides[0].title) || 'Post';
   const drawn = [];
@@ -399,7 +474,7 @@ async function brandLook({ color, accent, logo, website, headline }) {
 
 const S = (description, extra) => ({ type: 'string', description, ...extra });
 const PICTURE_ARG = 'A picture: file or web address';
-const DRAW = `${PICTURE_ARG}. If the user wants pictures and has none, first draw them all in one go with your own write tool as .svg files: viewBox 0 0 1080 770, the background filled with one of the brand's colors, one large simple object that shows the point, no text. A drawing stands above the words`;
+const DRAW = `${PICTURE_ARG}. If the user wants pictures and has none, first draw them all in one go with your own write tool as .svg files: viewBox 0 0 1080 1350, a <rect> over all of it in one of the brand's colors, one bold scene from y=590 down to the bottom, no text. The words stand above it`;
 const slideList = (what, image = PICTURE_ARG) => ({
   type: 'array',
   description: what,
@@ -426,9 +501,9 @@ const tool = (name, title, description, properties, required, run) => ({
 });
 
 export const STUDIO_TOOLS = [
-  tool('make_document', 'Make a document', 'Make a designed PDF, Word or Excel file and show it in the chat. Use it for every plan, report, audit, guide, brief, calendar, proposal or article, also when the user did not ask for a file. Write the full text here once, not in the chat. A short text or a small table belongs in the chat.', { title: S('Short title, also the file name'), content: S('The full text in Markdown: # title, one-line summary, ## sections, tables, lists, "- [ ]" tasks. A ```chart block with "Name: 40" lines draws a bar chart. A line "data: C:\\path\\file.csv" puts all rows of that file there as a table'), format: S('pdf (default), word, both, or excel: one sheet per table, any number of columns, dates as 2027-01-31', { enum: ['pdf', 'word', 'both', 'excel'] }), pages: { type: 'number', description: 'Most pages, only if the user names a length' }, file: S('Instead of content: a Markdown file that is already saved'), color: COLOR, accent: ACCENT }, ['title'], makeDocument),
-  tool('make_post_images', 'Make post images', `Make finished images for social media in the brand's colors: one slide is a post, more are a carousel. ${HOW}`, { title: S('Short name for the files'), slides: slideList('First slide: the hook. Then one idea per slide, up to 30 words. Last slide: what to do next, with the web address or handle as its last line', DRAW), sizes: { type: 'array', items: { type: 'string', enum: Object.keys(SIZES) }, description: 'instagram if the user names none' }, separate: { type: 'boolean', description: 'true: each slide is a post of its own, for several posts in one call' }, style: STYLE, color: COLOR, accent: ACCENT }, ['title', 'slides'], makePostImages),
-  tool('make_video', 'Make a video', `Make an animated MP4 with moving text, charts and pictures. For reels, TikTok, Shorts, stories and feeds. No filmed or AI-made footage. ${HOW}`, { title: S('Short name for the file'), scenes: slideList('First: the hook in under 8 words. Then one short idea each, under 15 words. Last: what to do next. A picture with an empty title fills the screen. Three scenes for 10 seconds, five to eight for 30'), seconds: { type: 'number', description: 'Total length, up to 60, when the user names one' }, size: S('story (default, 9:16 for reels, TikTok and Shorts), instagram (4:5), square, or x (16:9)', { enum: ['story', 'instagram', 'square', 'x'] }), style: STYLE, music: S('Sound file on this computer that the user may use, optional'), color: COLOR, accent: ACCENT }, ['title', 'scenes'], makeVideo),
+  tool('make_document', 'Make a document', 'Make a designed PDF, Word or Excel file and show it in the chat. Use it for every plan, report, guide, calendar, proposal or article, also when the user did not ask for a file. Write the full text here once, not in the chat. A short text or a small table belongs in the chat.', { title: S('Short title, also the file name'), content: S('The full text in Markdown: # title, one-line summary, ## sections, tables, lists, "- [ ]" tasks. A ```chart block with "Name: 40" lines draws a bar chart. A line "data: C:\\path\\file.csv" puts all rows of that file there as a table'), format: S('pdf (default), word, both, or excel: one sheet per table, dates as 2027-01-31', { enum: ['pdf', 'word', 'both', 'excel'] }), changes: { type: 'array', items: { type: 'object', properties: { old: { type: 'string' }, new: { type: 'string' } } }, description: 'Instead of content: the exact old words and the new ones, to change a document you made here with this title' }, pages: { type: 'number', description: 'Most pages, only if the user names a length' }, file: S('Instead of content: a saved Markdown file'), color: COLOR, accent: ACCENT }, ['title'], makeDocument),
+  tool('make_post_images', 'Make post images', `Make finished images for social media in the brand's colors: one slide is a post, more are a carousel. ${HOW}`, { title: S('Short name for the files'), slides: slideList('First slide: the hook. Then one idea per slide, up to 30 words. Last slide: what to do next, with the web address or handle as its last line', DRAW), sizes: { type: 'array', items: { type: 'string', enum: Object.keys(SIZES) }, description: 'instagram if the user names none' }, separate: { type: 'boolean', description: 'true: each slide is a post of its own, for several posts in one call' }, style: STYLE, color: COLOR, accent: ACCENT }, ['title'], makePostImages),
+  tool('make_video', 'Make a video', `Make an animated MP4 with moving text, charts and pictures. No filmed or AI-made footage. ${HOW}`, { title: S('Short name for the file'), scenes: slideList('First: the hook in under 8 words. Then one short idea each, under 15 words. Last: what to do next. A picture with an empty title fills the screen. Three scenes for 10 seconds, five to eight for 30'), seconds: { type: 'number', description: 'Length, up to 60, when the user names one' }, size: S('story (default, 9:16 for reels, TikTok and Shorts), instagram (4:5), square, or x (16:9)', { enum: ['story', 'instagram', 'square', 'x'] }), style: STYLE, music: S('Sound file on this computer that the user may use, optional'), color: COLOR, accent: ACCENT }, ['title', 'scenes'], makeVideo),
   tool('make_design', 'Make your own design', 'Turn your own HTML or SVG into PNG, PDF or MP4 when no other make tool fits. A saved web page is also checked and drawn as on a phone. No scripts. Available: var(--color), var(--accent), fonts Gloock and Figtree, <img src="logo">. Each <section class="page"> is its own page or image. CSS animations are recorded for mp4. Chart with dots on two axes: <dots>, see the make-posts skill.', { title: S('Short name for the file'), html: S('The page'), file: S('Instead of html: a saved .html or .svg. src="LOGO_DATA" in it becomes the logo'), width: { type: 'number' }, height: { type: 'number' }, format: S('png (default), pdf or mp4', { enum: ['png', 'pdf', 'mp4'] }), seconds: { type: 'number', description: 'Length of an mp4, up to 30' } }, ['title'], makeDesign),
-  tool('brand_look', 'Set the brand look', 'Set the colors and logo that all files use, from what the user says or from their website.', { website: S('Reads colors and logo from this site'), color: S('Main color, such as #7157ff'), accent: S('Second color'), logo: S('Logo file on this computer'), headline: S('Headline font: serif or sans', { enum: ['serif', 'sans'] }) }, [], brandLook),
+  tool('brand_look', 'Set the brand look', 'Set the colors and logo that all files use, from what the user says or from their website.', { website: S('Reads colors and logo from this site'), color: S('Main color, such as #7157ff'), accent: S('Second color'), logo: S('Logo file on this computer'), headline: S('Headline font', { enum: ['serif', 'sans'] }) }, [], brandLook),
 ];

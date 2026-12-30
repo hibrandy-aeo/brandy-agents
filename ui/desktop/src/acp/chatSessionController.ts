@@ -30,6 +30,7 @@ import {
   acpLoadSession,
   acpNewSession,
   acpTruncateSessionConversation,
+  hiddenSessions,
   isAcpSessionLoadInFlight,
   sessionInfoToSession,
   type NewSessionOptions,
@@ -124,13 +125,25 @@ async function createSession(
   const { sessionId, sessionInfo, meta } = await acpNewSession(cwd, gooseExtensions, options);
   const session = sessionInfoToSession(sessionInfo, meta);
 
-  toastMissingTools(meta.extensionResults);
+  const tell = () => toastMissingTools(meta.extensionResults);
+  if (options?.hidden) toTellOnceUsed.set(sessionId, tell);
+  else tell();
   window.dispatchEvent(
     new CustomEvent(AppEvents.SESSION_EXTENSIONS_LOADED, { detail: { sessionId } })
   );
   acpChatSessionActions.finishSessionLoad(sessionId, session);
 
   return session;
+}
+
+/** What is wrong with a chat made ahead of time only matters to the user who then uses it. */
+const toTellOnceUsed = new Map<string, () => void>();
+
+/** Puts a chat that was made ahead of time to use. */
+export function revealSession(sessionId: string): void {
+  hiddenSessions.delete(sessionId);
+  toTellOnceUsed.get(sessionId)?.();
+  toTellOnceUsed.delete(sessionId);
 }
 
 async function loadSession(sessionId: string, options: AcpLoadSessionOptions = {}): Promise<void> {

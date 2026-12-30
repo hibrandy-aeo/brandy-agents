@@ -11,7 +11,7 @@ const NO_ANSWER = 'The app did not answer. Try it once more. If that fails too, 
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
-async function ask(configDir, tool, args, meta, patience = PATIENCE_MS) {
+export async function ask(configDir, tool, args, meta, patience = PATIENCE_MS) {
   const dir = path.join(configDir, 'brandy', 'requests');
   const id = randomUUID();
   const file = path.join(dir, `${id}.json`);
@@ -38,8 +38,8 @@ async function ask(configDir, tool, args, meta, patience = PATIENCE_MS) {
   }
 }
 
-const text = (description, more) => ({ type: 'string', description, ...more });
-const tool = (name, description, properties, required) => ({
+export const text = (description, more) => ({ type: 'string', description, ...more });
+export const tool = (name, description, properties, required) => ({
   name,
   description,
   inputSchema: { type: 'object', properties, required },
@@ -56,11 +56,12 @@ const SCHEDULE = text('The title or the id of the schedule');
 const TOOLS = [
   tool(
     'start_thread',
-    'Gives one piece of work to an agent of the team, in a thread of its own that the user can open and follow. Use it for everything that makes something or takes more than a minute. One thread takes all results that belong together. Start several in the same answer when they do not need each other: they run side by side. The result comes back to this chat by itself, so never wait for it or ask for it. The agent does not see this chat.',
+    'Gives one piece of work to an agent of the team, in a thread of its own that the user can open and follow. Use it for everything that makes something or takes more than a minute. One thread takes all results that belong together, and all agents that work on them. Start several in the same answer when they do not need each other: they run side by side. The result comes back to this chat by itself, so never wait for it or ask for it. The agent does not see this chat.',
     {
       title: text('What the thread makes, in three to six words, such as "Plan October blog posts"'),
-      agent: text('The agent that does it, by its name from the list of the team, such as "Email Marketer". Write "Brandy" for work that fits nobody.'),
+      agent: text('The agent that does it, by its name from the list of the team, such as "Email Marketer". Several agents that share one job: all names with commas. Write "Brandy" for work that fits nobody.'),
       task: text('Everything the agent needs: the goal, the audience, facts and links the user gave, the names of files to use, and the exact result to deliver.'),
+      guides: { type: 'array', items: { type: 'string' }, description: 'The names of the guides (skills) this job needs, such as ["make-posts", "make-documents"]. The agent then has them open from the start, which saves the user a step. Do not open them yourself.' },
     },
     ['title', 'agent', 'task'],
   ),
@@ -102,6 +103,30 @@ const TOOLS = [
     },
     ['schedule'],
   ),
+  tool(
+    'resolve_thread',
+    'Puts a finished thread away, or opens it again. Use it when the user is happy with the result, says it is done or asks you to tidy up. Not for a thread that works or waits for the user. Its files stay.',
+    {
+      thread: text('The title or the id of the thread. For several: all of them with a line break between.'),
+      reopen: { type: 'boolean', description: 'True to open it again' },
+    },
+    ['thread'],
+  ),
+  tool(
+    'set_reminder',
+    'Reminds the user of something at a time they name, or changes a reminder. The app asks them in this chat when it is time. Use it only when the user wants to be reminded. For work that an agent should do by itself, use schedule_task.',
+    {
+      about: text('What to remind them of, short, in their words'),
+      at: text('The day and time on this computer, such as "2027-01-31 09:00"'),
+      in_minutes: { type: 'number', description: 'Instead of a day and time: how many minutes from now' },
+      repeat: text('Only when it comes again', { enum: ['never', 'day', 'weekday', 'week', 'month'] }),
+      thread: text('The title of the thread it is about, if there is one'),
+      reminder: text('To change one that exists: its id or its text'),
+      remove: { type: 'boolean', description: 'True to delete that reminder' },
+    },
+    [],
+  ),
+  tool('list_reminders', 'Shows what the user wants to be reminded of, and when.', {}, []),
   tool('delete_schedule', 'Deletes something that is scheduled, for good. Only when the user asks for that. To stop it for a while, pause it with change_schedule.', { schedule: SCHEDULE }, ['schedule']),
 ];
 

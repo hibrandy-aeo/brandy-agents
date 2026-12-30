@@ -1,3 +1,4 @@
+import type { Reminder } from '../reminders/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CloudState, TeamTool } from '../../../brandy/api';
 import { createUserMessage, type Message } from '../../../types/message';
@@ -60,8 +61,15 @@ vi.mock('../workflows/automations', async (original) => ({
     schedules = schedules.filter(({ id }) => id !== gone);
   }),
 }));
+let reminders: Reminder[] = [];
 vi.mock('../workflows/store', () => ({
   NO_BRAND: 'none',
+  newId: (kind: string) => `${kind}-${reminders.length}`,
+  useReminderList: vi.fn(),
+  readReminders: async () => reminders,
+  changeReminders: async (change: (all: Reminder[]) => Reminder[]) => {
+    reminders = change(reminders);
+  },
   listAutomations: async () => schedules,
   readSpace: async () => ({ chats: { tea: 'lead' }, pins: {}, views: {} }),
   readThreadNotes: async () => notes,
@@ -70,7 +78,9 @@ vi.mock('../workflows/store', () => ({
     notes = { ...notes, [id]: { ...notes[id], ...note } };
   },
 }));
-vi.mock('../skills/skills', () => ({ listSkills: async () => [{ name: 'Campaign Plan' }] }));
+vi.mock('../skills/skills', () => ({
+  listSkills: async () => [{ name: 'Campaign Plan', instructions: 'Start with the goal.' }],
+}));
 vi.mock('./sessions', () => ({ loadSessions: vi.fn(async () => []) }));
 vi.mock('./status', () => ({
   isWorking: (id: string) => working.has(id),
@@ -90,7 +100,7 @@ const { createAutomation, retimeAutomation, turnAutomation } =
 const { answerLead, answerWaiting, goOnWithTeam, leaveTeam, onFinished } = await import('./team');
 const { GO_ON, isLeftOver } = await import('./leftOver');
 const { acpChatSessionController } = await import('../../../acp/chatSessionController');
-const { fromThread, parseFromLead, parseFromThread } = await import('./role');
+const { fromThread, parseFromLead, parseFromThread, sharedRole } = await import('./role');
 const { parseUpdate } = await import('./update');
 
 const says = (text: string): Message => ({
@@ -130,8 +140,8 @@ describe('the team', () => {
       messages: [],
     });
     vi.mocked(listAgents).mockResolvedValue([
-      { name: 'SEO Specialist' },
-      { name: 'Social Media Manager' },
+      { name: 'SEO Specialist', instructions: '' },
+      { name: 'Social Media Manager', instructions: '' },
     ] as MarketingAgent[]);
     Object.assign(window, {
       electron: {
@@ -160,6 +170,23 @@ describe('the team', () => {
     });
   });
 
+  it('opens a thread with the guides it needs', async () => {
+    await ask('start_thread', {
+      title: 'Plan',
+      task: 'Plan it',
+      guides: ['campaign-plan', 'none'],
+    });
+    const { instructions } = vi.mocked(createSession).mock.calls[0][1]!.agentRecipe as {
+      instructions: string;
+    };
+    expect(instructions).toContain('## Campaign Plan\n\nStart with the goal.');
+    await start('Plan again');
+    expect(
+      (vi.mocked(createSession).mock.calls[1][1]!.agentRecipe as { instructions: string })
+        .instructions
+    ).not.toContain('Guides for this job');
+  });
+
   it('starts a thread in the folder of the brand, with the agent that was asked for', async () => {
     const reply = await start('Audit', 'seo');
     expect(createSession).toHaveBeenCalledWith('/tea', expect.anything());
@@ -185,6 +212,63 @@ describe('the team', () => {
       'The team: SEO Specialist, Social Media Manager.'
     );
     expect(createSession).not.toHaveBeenCalled();
+  });
+
+  it('puts agents that do one job together in one thread, in the order they were named', async () => {
+    const reply = await start('Push', 'Social Media Manager, SEO Specialist');
+    expect(createSession).toHaveBeenCalledTimes(1);
+    expect(notes.t1.agent).toBe('Social Media Manager, SEO Specialist');
+    expect(reply).toMatchObject({
+      text: expect.stringContaining('Social Media Manager, SEO Specialist are on it.'),
+    });
+    const { agentRecipe: recipe } = vi.mocked(createSession).mock.calls[0][1]!;
+    expect(recipe!.instructions).toMatch(
+      /^You are now working as the Social Media Manager, SEO Specialist\. Answer as/
+    );
+  });
+
+  it('finds the shared thread by the name of one of its agents', async () => {
+    await start('Push', 'Social Media Manager, SEO Specialist');
+    const reply = await ask('message_thread', { thread: 'SEO Specialist', message: 'Shorter.' });
+    expect(reply).toMatchObject({ show: { brandyThread: { id: 't1' } } });
+  });
+
+  it('keeps agents with different models apart, and takes the model that all share', async () => {
+    const [one, other] = [
+      { provider: 'openai', model: 'a' },
+      { provider: 'openai', model: 'b' },
+    ];
+    models = { 'SEO Specialist': one };
+    await expect(start('Push', 'SEO Specialist, Social Media Manager')).rejects.toThrow(
+      'SEO Specialist: a, Social Media Manager: same as Brandy'
+    );
+    models = { 'SEO Specialist': one, 'Social Media Manager': other };
+    await expect(start('Push', 'SEO Specialist, Social Media Manager')).rejects.toThrow(
+      'can not share a thread'
+    );
+    expect(createSession).not.toHaveBeenCalled();
+    models = { 'SEO Specialist': one, 'Social Media Manager': one };
+    await start('Push', 'SEO Specialist, Social Media Manager');
+    expect(notes.t1.service).toBe('openai');
+  });
+
+  it('lets an agent join whose own model is the one of Brandy', async () => {
+    Object.assign(chats.get('lead')!.session!, { model_config: { model_name: 'a' } });
+    models = { 'SEO Specialist': { provider: 'openai', model: 'a' } };
+    await start('Push', 'SEO Specialist, Social Media Manager');
+    expect(createSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells agents in one thread only once what all of them have in common', () => {
+    const always = '\n\n## Always\n\n- Never invent numbers.\n';
+    const role = sharedRole([
+      { name: 'A', instructions: `You are A.${always}` },
+      { name: 'B', instructions: `You are B.${always}` },
+      { name: 'Mine', instructions: 'Be kind.\n\n## Always\n\n- Smile.' },
+    ]);
+    expect(role.split('Never invent numbers.')).toHaveLength(2);
+    expect(role).toContain('# B\n\nYou are B.');
+    expect(role).toContain('- Smile.');
   });
 
   it('runs four side by side, and the fifth when one is done', async () => {
@@ -425,6 +509,37 @@ describe('the team', () => {
     expect(notes.t1.reported).toBe(false);
     await finish('t1', 'Shorter now.');
     expect(toLead()[0]).toContain('Shorter now.');
+  });
+
+  it('resolves a thread that is done, opens it again and leaves one at work alone', async () => {
+    await start('Blog post');
+    working.add('t1');
+    expect(await ask('resolve_thread', { thread: 'Blog post' })).toMatchObject({
+      text: expect.stringContaining('stays open'),
+    });
+    expect(notes.t1.resolved).toBeFalsy();
+    working.delete('t1');
+    await finish('t1', 'The post is written.');
+    expect(await ask('resolve_thread', { thread: 'Blog post' })).toMatchObject({
+      text: expect.stringContaining('is resolved'),
+    });
+    expect(notes.t1.resolved).toBe(true);
+    await ask('resolve_thread', { thread: 'Blog post', reopen: true });
+    expect(notes.t1.resolved).toBe(false);
+  });
+
+  it('sets a reminder for the brand of the chat, moves it and takes it away', async () => {
+    reminders = [];
+    await ask('set_reminder', { about: 'Check the ads', in_minutes: 30 });
+    expect(reminders).toMatchObject([{ text: 'Check the ads', place: 'tea' }]);
+    const before = reminders[0].at;
+    await ask('set_reminder', { reminder: 'check the ads', in_minutes: 90 });
+    expect(reminders[0].at).toBeGreaterThan(before);
+    expect(await ask('list_reminders', {})).toMatchObject({
+      text: expect.stringContaining('Check the ads'),
+    });
+    await ask('set_reminder', { reminder: 'Check the ads', remove: true });
+    expect(reminders).toEqual([]);
   });
 
   it('says so when a thread does not exist', async () => {

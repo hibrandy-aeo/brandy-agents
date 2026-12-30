@@ -318,10 +318,23 @@ export async function drawJob(job: Job, dir: string, assets: string): Promise<Dr
             }
             await page.run(`document.documentElement.style.zoom = 1`);
           }
+          // What is still free goes between the sections and into their pictures.
+          for (const below of [76, 96, 116]) {
+            await page.run(FILL.replace('BELOW', String(below)));
+            const filled = await print(contents, job, width, height);
+            if (pagesOf(filled) === 1) {
+              pdf = filled;
+              break;
+            }
+            await page.run(`document.querySelector('main').style.minHeight = ''`);
+          }
         }
         await save('document.pdf', pdf);
         info.pages = pagesOf(pdf);
-        if (job.preview) await save('preview.png', smaller(await page.shot()));
+        const first = job.preview ? await page.shot() : undefined;
+        if (first) await save('preview.png', smaller(first));
+        // The model sees the first page. The rest follows the same layout.
+        if (first) show(first, { width, height });
       } else if (job.kind === 'images') {
         for (let i = 0; i < (job.count ?? 1); i++) {
           const shot = await page.shot({ y: i * height });
@@ -431,6 +444,12 @@ const EMPTY = `(() => {
 
 /** How much of a one-page document is used, from 0 to 1. The page number stands in the rest. */
 const FULLNESS = `document.querySelector('main').getBoundingClientRect().bottom / (innerHeight - 72)`;
+/** Under a zoom, a style says less than what the page measures, and the print is a little longer. */
+const FILL = `(() => {
+  const main = document.querySelector('main');
+  const zoom = Number(document.documentElement.style.zoom) || 1;
+  main.style.minHeight = Math.floor((innerHeight - BELOW - main.getBoundingClientRect().top) / zoom) + 'px';
+})()`;
 const ZOOMS = [1.36, 1.28, 1.2, 1.12, 1.06];
 
 const READY = `(async () => {

@@ -12,10 +12,10 @@ import { BRANDY, contrast, readLook, saveLook, tones, toHex } from '../src/studi
 import { chartRows, isRightToLeft, readDocument } from '../src/studio/markdown.js';
 import { documentPage } from '../src/studio/document.js';
 import { siteColors, siteLogos } from '../src/studio/site-look.js';
-import { kindOf, readSlides, SIZES, slidesPage } from '../src/studio/slides.js';
+import { kindOf, readSlides, sceneOf, SIZES, slidesPage } from '../src/studio/slides.js';
 import { logoColors } from '../src/studio/logo-colors.js';
 import { mendDays, mendTables } from '../src/studio/mend.js';
-import { STUDIO_TOOLS } from '../src/studio/tools.js';
+import { STUDIO_TOOLS, withDrawings } from '../src/studio/tools.js';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const root = mkdtempSync(path.join(tmpdir(), 'studio-'));
@@ -327,6 +327,47 @@ test('documents: charts, right to left, and no scripts', () => {
   assert.ok(docx(doc, { look: readLook(), picture: () => null, date: 'today' }).length > 2000);
 });
 
+test('a page to hand out has a design with and without pictures', () => {
+  const page = (text, one = true) => documentPage(readDocument(text), { look: readLook(), files: (href) => href, date: '', one });
+  const text = '# Tea\n\nHello\n\n## Fresh\n\nEvery day.\n\n## Near\n\nBy the sea.\n\n## Rows\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n## Come by\n\nWe open at nine.';
+  const html = page(text);
+  assert.match(html, /<body class="\w+ one">/);
+  assert.equal(html.match(/<div class="tiles">/g).length, 1);
+  assert.equal(html.match(/<section class="tile">/g).length, 2);
+  assert.match(html, /<section class="part"><h2>Rows/);
+  assert.match(html, /<section class="act"><h2>Come by/);
+  assert.match(page(text.replace('We open', '![](a.png)\n\nWe open')), /<section class="act side"><p><img src="a.png"/);
+  assert.doesNotMatch(page(text, false), /class="(tile|part|act)/);
+});
+
+test('a file made again with only its title keeps its words', async () => {
+  const meta = { 'agent-session-id': 'again-1' };
+  const tool = (name) => STUDIO_TOOLS.find((one) => one.name === name);
+  await tool('make_document').run({ title: 'Tea page', content: '# Tea\n\nFresh every day.', pages: 1 }, meta);
+  await tool('make_document').run({ title: 'Tea page' }, meta);
+  assert.match(drawn.at(-1).pages[0].html, /Fresh every day/);
+  assert.equal(drawn.at(-1).fit, 1);
+  await assert.rejects(tool('make_document').run({ title: 'Tea page' }, { 'agent-session-id': 'again-2' }), /"content" is missing/);
+  const change = (...changes) => tool('make_document').run({ title: 'Tea page', changes }, meta);
+  await change({ old: 'every  day', new: 'at $& nine' }, { old: 'Fresh', new: 'Warm' });
+  assert.match(drawn.at(-1).pages[0].html, /Warm at \$&amp; nine/);
+  await change({ old: 'nine.', new: 'ten.' });
+  assert.match(drawn.at(-1).pages[0].html, /Warm at \$&amp; ten/);
+  await assert.rejects(change({ old: 'cold', new: '' }), /not in the text/);
+  await assert.rejects(change({ old: 'e', new: '' }), /there 2 times/);
+  await tool('make_post_images').run({ title: 'Tea posts', slides: [{ title: 'Fresh tea' }] }, meta);
+  await tool('make_post_images').run({ title: 'Tea posts', slides: [] }, meta);
+  assert.match(drawn.at(-1).pages[0].html, /Fresh tea/);
+  await assert.rejects(tool('make_post_images').run({ title: 'Other' }, meta), /"slides" is empty/);
+});
+
+test('a page takes over the pictures of posts that say the same', () => {
+  const own = new Map([['filter or espresso both', 'C:\\my work\\cups.svg']]);
+  assert.equal(withDrawings('## Filter or espresso?\n\nBoth.\n\n## Price\n\nLow', own), '## Filter or espresso?\n\n![](<C:/my work/cups.svg>)\n\nBoth.\n\n## Price\n\nLow');
+  const pictured = '![](x.png)\n\n## Filter or espresso?\n\nBoth.';
+  assert.equal(withDrawings(pictured, own), pictured);
+});
+
 test('file names work on every system', () => {
   assert.equal(fileName('Plan: Q1/Q2?'), 'Plan Q1 Q2');
   assert.equal(fileName('con'), 'con file');
@@ -430,4 +471,14 @@ test('the rows of a data file become a table without being written out', async (
   const { text } = await call('make_document', { title: 'Numbers', format: 'excel', content: `# Numbers\n\n## All rows\ndata: ${csv}\n\n## Notes\nClean.` });
   assert.match(text, /sheet "All rows": 2 rows/);
   assert.match((await call('make_document', { title: 'Numbers', format: 'excel', content: 'data: C:\\no\\file.csv' })).text, /File not found/);
+});
+
+test('a tall drawing covers the whole post and gives it its background, in every size', () => {
+  const svg = '<svg viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#f62"/></svg>';
+  assert.deepEqual(sceneOf(svg), { color: '#ff6622', ratio: 0.8 });
+  assert.equal(sceneOf('<svg viewBox="0 0 1080 770"><rect fill="#f62"/></svg>'), undefined);
+  const page = (size) => slidesPage({ slides: [{ title: 'Tea', text: '', image: 'a.svg', scene: sceneOf(svg) }], size: SIZES[size], look: { color: '#111111', accent: '#ff6622' }, files: (f) => f });
+  assert.match(page('instagram'), /has-scene" style="--bg:#ff6622.*--scene:1350px/);
+  assert.doesNotMatch(page('instagram'), /class="sides"/);
+  assert.match(page('square'), /class="sides".*border-width:0 109px/);
 });

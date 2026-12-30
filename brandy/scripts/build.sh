@@ -4,7 +4,7 @@
 set -euo pipefail
 target=$1
 root=$(cd "$(dirname "$0")/../.." && pwd)
-app=$root/ui/desktop; bin=$app/src/bin
+app=$root/ui/desktop; bin=$app/src/bin; command=$app/src/command
 
 # Programs made with another version can't read what they are sent on Windows.
 bun=1.5.0
@@ -16,13 +16,15 @@ fi
 # src/bin is packaged whole, so it must only hold files for this platform.
 rm -f "$bin"/{goose,brandy-tools,cua-driver,featcode} "$bin"/llama-* "$bin"/*.exe "$bin"/*.cmd
 install -m755 "${HELPERS:?}/$target"/* "$bin/"
-rm -rf "$bin/claude"; mkdir "$bin/claude"
+rm -rf "$bin/claude" "$command"; mkdir "$bin/claude" "$command"
 bun "$root/brandy/claude-agent/build.js" "$bin/claude/claude-agent.js"
 if [ "$target" = win32-x64 ]; then
   x86_64-w64-mingw32-gcc -municode -Os -s -static -o "$bin/sh.exe" "$root/brandy/windows/sh.c"
+  x86_64-w64-mingw32-gcc -municode -Os -s -static -o "$command/brandy.exe" "$root/brandy/windows/brandy.c"
   cp "$app"/src/platform/windows/bin/*.cmd "$bin/"
   cp "$root/brandy/claude-agent/bin/claude-agent-acp.cmd" "$root"/brandy/plan-agent/bin/*.cmd "$bin/claude/"
 else
+  install -m755 "$root/brandy/command/brandy" "$command/"
   install -m755 "$root/brandy/claude-agent/bin/claude-agent-acp" "$root"/brandy/plan-agent/bin/{pi,codex}-acp "$bin/claude/"
 fi
 

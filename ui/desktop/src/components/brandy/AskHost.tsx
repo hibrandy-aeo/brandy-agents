@@ -12,7 +12,16 @@ const spaced = (name: string) =>
     .trim();
 export const toolTitle = (name: string) => spaced(name).replace(/^./, (c) => c.toUpperCase());
 
-const LOCAL_TOOLS = new Set(['', 'developer', 'marketing', 'summon', 'apps', 'memory', 'threads']);
+const LOCAL_TOOLS = new Set([
+  '',
+  'developer',
+  'marketing',
+  'summon',
+  'apps',
+  'memory',
+  'threads',
+  'buddy',
+]);
 const place = ({ source }: Pick<Ask, 'source'>) =>
   LOCAL_TOOLS.has(source) ? '' : sourceName(source);
 

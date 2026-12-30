@@ -31,8 +31,8 @@ export interface ThreadItem {
   at: number;
   group: ThreadGroup;
   unread: boolean;
-  /** The brand or project it belongs to. Undefined for one that started outside of them. */
-  placeId?: string;
+  /** The brand or project it belongs to, or `NO_BRAND` for a general chat. */
+  placeId: string;
   /** Missing until the engine has saved its first message. */
   session?: SessionListItem;
   /** What an automation did by itself. */
@@ -99,7 +99,6 @@ function whatGoesOn({
 
 const threadsOf = sameFor(
   (
-    brand: Brand | undefined,
     places: (Brand | Project)[],
     chats: Space['chats'],
     sessions: SessionListItem[] | null,
@@ -109,14 +108,13 @@ const threadsOf = sameFor(
     runs: WorkflowRun[],
     results: AutomationResult[]
   ): ThreadItem[] => {
-    // Work from before the first brand moves in with it, the main chat of that time as a thread.
-    const known = new Set([...(brand ? [] : [NO_BRAND]), ...places.map(({ id }) => id)]);
-    const leads = new Set([...known].map((id) => chats[id]));
+    const known = new Set([NO_BRAND, ...places.map(({ id }) => id)]);
+    const leads = new Set(Object.values(chats));
     const listed = new Map((sessions ?? []).map((session) => [session.id, session]));
     const placeOf = (id: string) => {
       const owner = notes[id]?.brand;
       if (owner && known.has(owner)) return owner;
-      return listed.has(id) ? placeOfJob(listed.get(id)!, places) : undefined;
+      return (listed.has(id) && placeOfJob(listed.get(id)!, places)) || NO_BRAND;
     };
     // A thread that has just begun is not in the engine's list yet.
     const begun = Object.keys(notes).filter(
@@ -124,7 +122,7 @@ const threadsOf = sameFor(
     );
 
     return [...listed.keys(), ...begun]
-      .filter((id) => !leads.has(id))
+      .filter((id) => !leads.has(id) && !notes[id]?.assistant)
       .map((id): ThreadItem => {
         const session = listed.get(id);
         const note = notes[id];
@@ -156,11 +154,10 @@ const threadsOf = sameFor(
 
 /** The threads of all brands and projects, whatever started them. The main chats are not among them. */
 export function useEveryThread() {
-  const { brand, places, chats } = useHere();
+  const { places, chats } = useHere();
   const { items: sessions, error } = useSessions();
   const { results } = useAutomationRows();
   const threads = threadsOf(
-    brand,
     places,
     chats,
     sessions,
@@ -175,15 +172,15 @@ export function useEveryThread() {
 
 /** Those of the brand or project on screen. */
 export function useThreads() {
-  const { placeId, places } = useHere();
+  const { placeId } = useHere();
+  return useThreadsOf(placeId);
+}
+
+export function useThreadsOf(placeId: string) {
   const every = useEveryThread();
   const threads = useMemo(
-    () =>
-      every.threads.filter((thread) => {
-        if (thread.placeId) return thread.placeId === placeId;
-        return !!thread.session || places.length < 2;
-      }),
-    [every.threads, placeId, places]
+    () => every.threads.filter((thread) => thread.placeId === placeId),
+    [every.threads, placeId]
   );
   return { ...every, threads };
 }

@@ -1,0 +1,4 @@
+#!/bin/sh
+# "brandy" in a terminal on a Mac or on Linux. The user's own folder for programs has a link to it.
+here=$(dirname "$(readlink -f "$0")")
+exec "$here/../bin/brandy-tools" cli "$@"

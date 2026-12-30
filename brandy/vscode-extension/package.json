@@ -1,0 +1,52 @@
+{
+  "name": "brandy-agents",
+  "displayName": "Brandy Agents",
+  "description": "Work with your Brandy Agents next to your code. Needs the free Brandy Agents app on this computer.",
+  "publisher": "brandilite",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "icon": "media/icon.png",
+  "main": "./src/extension.js",
+  "extensionKind": ["ui"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false, "description": "Agents can read and change the files of the folder." },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{ "id": "brandy", "title": "Brandy Agents", "icon": "media/glyph.svg" }]
+    },
+    "views": {
+      "brandy": [{ "id": "brandy.chat", "name": "Chat", "type": "webview", "icon": "media/glyph.svg" }]
+    },
+    "commands": [
+      { "command": "brandy.focus", "title": "Open the Chat", "category": "Brandy Agents" },
+      { "command": "brandy.newChat", "title": "New Chat", "category": "Brandy Agents", "icon": "$(add)" },
+      { "command": "brandy.chats", "title": "Earlier Chats", "category": "Brandy Agents", "icon": "$(history)" },
+      { "command": "brandy.showInApp", "title": "Open This Chat in the App", "category": "Brandy Agents", "icon": "$(link-external)" },
+      { "command": "brandy.addSelection", "title": "Add to Brandy Agents", "category": "Brandy Agents" },
+      { "command": "brandy.addFile", "title": "Add to Brandy Agents", "category": "Brandy Agents" },
+      { "command": "brandy.agent", "title": "Pick the Agent for a New Chat", "category": "Brandy Agents" },
+      { "command": "brandy.brand", "title": "Pick the Brand for a New Chat", "category": "Brandy Agents" },
+      { "command": "brandy.model", "title": "Change the AI Model of This Chat", "category": "Brandy Agents" },
+      { "command": "brandy.access", "title": "How Often Agents Ask First", "category": "Brandy Agents" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "brandy.newChat", "when": "view == brandy.chat", "group": "navigation@1" },
+        { "command": "brandy.chats", "when": "view == brandy.chat", "group": "navigation@2" },
+        { "command": "brandy.showInApp", "when": "view == brandy.chat", "group": "navigation@3" },
+        { "command": "brandy.agent", "when": "view == brandy.chat", "group": "1_new@1" },
+        { "command": "brandy.brand", "when": "view == brandy.chat", "group": "1_new@2" },
+        { "command": "brandy.model", "when": "view == brandy.chat", "group": "2_chat@1" },
+        { "command": "brandy.access", "when": "view == brandy.chat", "group": "2_chat@2" }
+      ],
+      "editor/context": [{ "command": "brandy.addSelection", "when": "resourceScheme == file", "group": "z_commands" }],
+      "explorer/context": [{ "command": "brandy.addFile", "when": "resourceScheme == file", "group": "z_commands" }],
+      "commandPalette": [{ "command": "brandy.addFile", "when": "false" }]
+    }
+  }
+}

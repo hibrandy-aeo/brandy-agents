@@ -28,6 +28,7 @@ export function ModelSheet({
   sessionId = null,
   alsoNew = false,
   agent,
+  about,
   current,
   start = { at: 'choose' },
   onChanged,
@@ -39,6 +40,8 @@ export function ModelSheet({
   alsoNew?: boolean;
   /** The agent it is for. Then no chat changes, only what its next threads start with. */
   agent?: string;
+  /** What the choice changes, in place of the usual line. */
+  about?: string;
   current: Chosen | null;
   start?: ModelStep;
   onChanged?: (chosen: Chosen) => void;
@@ -71,11 +74,12 @@ export function ModelSheet({
           first={step.first}
           current={current}
           about={
-            agent
+            about ??
+            (agent
               ? `New threads and scheduled tasks of ${agent} start with this model.`
               : sessionId && !alsoNew
                 ? 'Only this thread changes. The main chat sets the model for new threads.'
-                : 'New threads start with this model. An agent can have its own, see Agents.'
+                : 'New threads start with this model. An agent can have its own, see Agents.')
           }
           onSameAsBrandy={agent ? () => void pickForAgent(null) : undefined}
           onPick={(choice, service) => void pick(choice, service)}

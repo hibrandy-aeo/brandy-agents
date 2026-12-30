@@ -17,6 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import type {
   AccountNeed,
+  AppPart,
   Ask,
   AskKind,
   BackgroundSettings,
@@ -46,6 +47,7 @@ import { ChatGptUse } from './chatgptUse';
 import { ClaudeCode } from './claudeCode';
 import { readClaudeGauge, readClaudeNames } from './claudeGauge';
 import { PlanPrograms } from './planPrograms';
+import { NO_BRAND } from './projects';
 import { Usage } from './usage';
 import { CloudRelay } from './cloud';
 import { CloudAccount } from './cloudAccount';
@@ -60,6 +62,7 @@ import { capture, capturePlaces } from './capture';
 import {
   binDir,
   chromeExtensionDir,
+  commandDir,
   configDir,
   dataRoot,
   defaultWorkingDir,
@@ -68,6 +71,7 @@ import {
   modelStorage,
   places,
   seedDir,
+  vscodeExtensionDir,
 } from './bootstrap';
 import { measureData, measureFolder, takeResult, writePlan } from './erase';
 import { documentPage, fileName, printPdf, saveResults } from './documents';
@@ -118,6 +122,8 @@ import { getLook, LOGO_ENDINGS, lookFromSite, setLook, takeLogo } from './studio
 import { setTitleBar } from './titleBar';
 import { howToUninstall } from './uninstall';
 import { prepareInstall, updateKind } from './installUpdate';
+import { EditorPart, notInStore, TerminalPart } from './outside/parts';
+import { Outside } from './outside/outside';
 import { OnlineServices } from './onlineServices';
 import { OtherSkills } from './otherSkills';
 import { Updates } from './updates';
@@ -140,6 +146,9 @@ const ASK_TITLES: Record<AskKind, string> = {
 };
 
 sealWith(safeStorage);
+
+let wasSeen = false;
+app.on('browser-window-focus', () => (wasSeen = true));
 
 const openPage = (url: string) =>
   void shell
@@ -270,6 +279,7 @@ const terminals = new Terminals(
 );
 app.on('will-quit', () => {
   terminals.stop();
+  outside.close();
   browserDoor.close();
   sharedTools.stop();
   sealKeys();
@@ -301,6 +311,7 @@ const lock = new AppLock(
   (state) => {
     if (state.locked) browser.hide();
     toAllWindows('brandy-lock-changed', state);
+    outside.lockChanged(state.locked);
   }
 );
 const account = new BrandyAccount(
@@ -317,6 +328,27 @@ const chrome = new ChromeLink({
   home: os.homedir(),
   program: fromStore ? lastingToolsProgram() : toolsProgram,
   extension: chromeExtensionDir,
+});
+
+const outside = new Outside({
+  configDir,
+  exe: process.execPath,
+  version: app.getVersion(),
+  isLocked: () => lock.state().locked,
+  parts: fromStore
+    ? { terminal: notInStore, vscode: notInStore }
+    : { terminal: new TerminalPart(commandDir), vscode: new EditorPart(vscodeExtensionDir) },
+  onChange: (state) => toAllWindows('brandy-apps-changed', state),
+  show: (chat) => {
+    const window = BrowserWindow.getAllWindows()[0];
+    if (!window) return;
+    show(window);
+    window.webContents.send(
+      'brandy-open-route',
+      `/pair?resumeSessionId=${encodeURIComponent(chat)}`
+    );
+  },
+  log: (line) => console.warn(`[Brandy] ${line}`),
 });
 
 /** A computer that goes to sleep stops the download, and large ones take hours. */
@@ -366,6 +398,8 @@ export async function prepareBrandy(log: (message: string) => void): Promise<voi
     // Holds only the way to Claude Code, so that it changes nothing for other programs.
     GOOSE_SEARCH_PATHS: JSON.stringify([path.join(binDir, 'claude')]),
     BRANDY_CLAUDE_FILE: claude.programFile,
+    // The "brandy" command is for the user. In here it would let an agent say yes to itself.
+    BRANDY_AGENT: '1',
   });
   void claude.look().then(() => claude.refresh());
   setInterval(() => void claude.refresh(), CLAUDE_UPDATES).unref();
@@ -431,7 +465,12 @@ function announce(ask: Ask, silent: boolean): void {
 const brandStore = () => readStore(configDir, 'brands') as BrandStore | null;
 const projectStore = () =>
   (readStore(configDir, 'projects') as ProjectStore | null) ?? { open: '', projects: [] };
-const folders = () => brandFolders(brandStore(), defaultWorkingDir, projectStore().projects);
+/** For chats that belong to no brand, so that they do not read what is written down for one. */
+const generalFolder = () => path.join(defaultWorkingDir, 'General chats');
+const folders = () => [
+  ...brandFolders(brandStore(), defaultWorkingDir, projectStore().projects),
+  { id: NO_BRAND, dir: generalFolder() },
+];
 /** For pictures and videos: also the small pictures of what agents made. */
 export function serveBrandFiles(session: Session): void {
   serveFiles(session, (file) =>
@@ -527,6 +566,29 @@ export function registerBrandyIpc(
     work: (window: BrowserWindow, ...args: A) => unknown
   ) => ipcMain.handle(channel, (event, ...args) => work(requireWindow(event), ...(args as A)));
 
+  void outside.begin();
+  outside.restWhenAlone(
+    () => wasSeen || BrowserWindow.getAllWindows().some((window) => window.isVisible()),
+    () => app.quit()
+  );
+  handle('brandy-apps-state', () => outside.state());
+  handle('brandy-apps-install', (_w, part: AppPart) => outside.install(part));
+  handle('brandy-apps-remove', (_w, part: AppPart) => outside.remove(part));
+  handle('brandy-outside-ready', ({ webContents }) => {
+    const { id } = webContents;
+    outside.ready({ id, send: (channel, value) => webContents.send(channel, value) });
+    const gone = () => outside.gone(id);
+    webContents.once('destroyed', gone);
+    webContents.once('render-process-gone', gone);
+    webContents.once('did-navigate', gone);
+  });
+  handle('brandy-outside-answer', (_w, id: number, answer: { result?: unknown; error?: string }) =>
+    outside.answer(id, answer)
+  );
+  handle('brandy-outside-tell', (_w, client: number, message: { event: string }) =>
+    outside.tell(client, message)
+  );
+
   handle('brandy-create-source', (_w, source: NewSource) => createSource(configDir, source));
   handle('brandy-store-read', (_w, name: string) => readStore(configDir, name));
   handle('brandy-store-write', (_w, name: string, value: unknown) => {
@@ -560,6 +622,10 @@ export function registerBrandyIpc(
     setTitleBar(window, colors)
   );
   handle('brandy-default-folder', () => defaultWorkingDir);
+  handle('brandy-general-folder', () => {
+    fs.mkdirSync(generalFolder(), { recursive: true });
+    return generalFolder();
+  });
   handle('brandy-choose-folder', async (window, title: string, start?: string) => {
     const { canceled, filePaths } = await dialog.showOpenDialog(window, {
       title,
@@ -833,6 +899,8 @@ export function registerBrandyIpc(
     if (kinds.includes('brands')) removeBrandNotes(configDir);
     if (uninstall || kinds.includes('settings')) setOpenAtLogin(false);
     if (uninstall || kinds.includes('settings')) await chrome.disconnect();
+    if (uninstall) await outside.removeAll();
+    else await outside.sendAway();
     writePlan(places, { kinds, uninstall });
     await stopWork(window);
     app.relaunch();
@@ -856,6 +924,7 @@ export function registerBrandyIpc(
     const install = await prepareInstall(await updates.file());
     updates.installing();
     await chrome.release();
+    await outside.sendAway();
     await stopWork(window);
     sealKeys();
     await install();

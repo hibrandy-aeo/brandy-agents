@@ -1,16 +1,18 @@
 #!/usr/bin/env node
-// One program, sixteen jobs: the marketing tools (default), the few of them that the main chat of a
+// One program, seventeen jobs: the marketing tools (default), the few of them that the main chat of a
 // brand needs ("lead"), web search ("search"), what agents remember ("memory"), leading the other
-// agents ("threads"), the user's Chrome ("chrome"), all of these in one program for all chats
+// agents ("threads"), the helper of the user ("buddy"), the user's Chrome ("chrome"), all of these in one program for all chats
 // ("shared"), a connection to a web API ("api"), the check that runs before every tool call ("guard"),
 // the way to the Claude Code that the user has installed ("claude"), the way to the program of another
 // plan ("plan") and the check before its tool calls ("plan-guard"), reading the colors and logo of a
 // website for the Brand page ("look"), the text of one PDF ("pdf"), a terminal of the side panel
-// ("terminal"), and the line to Chrome, which Chrome starts with the extension's address.
+// ("terminal"), the "brandy" command of the user's own terminal ("cli"), and the line to Chrome, which
+// Chrome starts with the extension's address.
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { apiServer, readOptions } from './api.js';
 import { runHost } from './chrome/host.js';
+import { buddyServer } from './buddy.js';
 import { usualConfigDir } from './chrome/place.js';
 import { chromeServer } from './chrome/server.js';
 import { printPdf } from './files/pdf.js';
@@ -43,6 +45,8 @@ if (job === 'guard') {
   serve(memoryServer(process.env.BRANDY_CONFIG_DIR, process.cwd()));
 } else if (job === 'threads') {
   serve(threadsServer(process.env.BRANDY_CONFIG_DIR));
+} else if (job === 'buddy') {
+  serve(buddyServer(process.env.BRANDY_CONFIG_DIR));
 } else if (job === 'claude') {
   // Half of this program's size, so it is a file of its own that no other job has to carry.
   const [file = path.join(import.meta.dirname, '../../claude-agent/src/run.js'), only] = rest;
@@ -71,6 +75,9 @@ if (job === 'guard') {
   const { runTerminal } = await import('./terminal.js');
   await runTerminal(rest.slice(1), rest[0]);
   process.exit(0);
+} else if (job === 'cli') {
+  const { runCli } = await import('./cli/run.js');
+  process.exit(await runCli(rest));
 } else if (job === 'chrome') {
   serve(chromeServer(process.env.BRANDY_CONFIG_DIR));
 } else if (job?.startsWith('chrome-extension://')) {

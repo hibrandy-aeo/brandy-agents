@@ -1,9 +1,10 @@
 // Adds to each request of the engine what Claude Code needs to work as an agent of this app.
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { isOff } from '../../marketing-tools/src/search.js';
 import { addedPlugins, Chats, serverKey } from './chats.js';
-import { instructions } from './instructions.js';
+import { instructions, LEADS_HERE } from './instructions.js';
 import { permission } from './permission.js';
 import { slimPlugin } from './slim.js';
 import { Trust } from './trust.js';
@@ -18,6 +19,9 @@ const HOOK_SECONDS = 16 * 60;
 const BUILT_IN = [
   'Agent', 'Bash', 'PowerShell', 'Edit', 'Glob', 'Grep', 'Read', 'Skill', 'ToolSearch', 'WebFetch', 'Write',
 ];
+
+/** The main chat answers and hands out work. Files are made in the threads, as with the engine's own models. */
+const FOR_LEAD = ['Read', 'Skill', 'ToolSearch', 'WebFetch'];
 
 const QUIET = {
   CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1',
@@ -62,6 +66,9 @@ function asPlugin(folder, about) {
 
 export class Sessions extends Chats {
   trust = new Trust();
+  chat = randomUUID();
+  /** They only turn on the tools of a connected service. Only the app itself answers them. */
+  openers = new Set();
 
   prepare(message) {
     if (OPENS.has(message?.method)) return { ...message, params: this.opening(message.params) };
@@ -76,12 +83,15 @@ export class Sessions extends Chats {
     // Claude searches better itself, and only when the user has web search on.
     const isSearch = (server) => this.jobOf(server) === 'search';
     const search = servers.some(isSearch) && !isOff(configDir);
+    const leads = servers.some((server) => this.jobOf(server) === 'threads');
+    const own = leads ? FOR_LEAD : BUILT_IN;
+    const here = leads ? LEADS_HERE : undefined;
     return {
       ...params,
       mcpServers: servers
         .filter((server) => !isSearch(server))
         .map((server) => ({ ...this.placed(server, params.cwd), name: serverKey(server.name) })),
-      systemPrompt: { mode: 'override', content: [{ type: 'text', text: instructions(configDir, params.cwd) }] },
+      systemPrompt: { mode: 'override', content: [{ type: 'text', text: instructions(configDir, params.cwd, here) }] },
       _meta: {
         ...params._meta,
         claudeCode: {
@@ -94,13 +104,13 @@ export class Sessions extends Chats {
               ...addedPlugins(configDir).map(({ folder, about }) => asPlugin(folder, about)),
               slimPlugin(this.dir),
             ],
-            tools: search ? [...BUILT_IN, 'WebSearch'] : BUILT_IN,
+            tools: search ? [...own, 'WebSearch'] : own,
             env: { ...QUIET, ...oneShell() },
             // It stays when all other bundled skills are off, and is about Claude Code itself.
             settings: { skillOverrides: { 'plugin-authoring': 'off' } },
             hooks: {
               PreToolUse: [
-                { hooks: [permission(configDir, this.job, this.trust)], timeout: HOOK_SECONDS, onFailure: 'block' },
+                { hooks: [permission(configDir, this.job, this.trust, this.openers)], timeout: HOOK_SECONDS, onFailure: 'block' },
               ],
               SessionStart: [{ matcher: 'compact', hooks: [this.role.sayAfterSummary] }],
             },
@@ -108,6 +118,14 @@ export class Sessions extends Chats {
         },
       },
     };
+  }
+
+  /** Claude Code hears when a list of tools changes, so the app may show those of a service once they are needed. */
+  reached(server) {
+    const way = super.reached(server);
+    if (way === server) return way;
+    this.openers.add(`mcp__${serverKey(server.name)}__open_tools`);
+    return { ...way, url: `${way.url}&chat=${this.chat}` };
   }
 
   asking(params) {

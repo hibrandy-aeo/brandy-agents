@@ -3,6 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { BackgroundSettings, WhenClosed } from './api';
 import { fromStore } from './microsoftStore';
+import { FOR_TERMINAL } from './outside/shared';
+
+/** The app was started by the "brandy" command or by VS Code. */
+export const startedForTerminal = process.argv.includes(FOR_TERMINAL);
 
 /** Also in `brandy/windows/store/package/AppxManifest.xml`. */
 const START_HIDDEN = '--in-background';
@@ -52,9 +56,11 @@ export class Background {
 
   /** Only for the first window after the computer started, and only with a way to open it. */
   startsHidden(hasTray: boolean): boolean {
-    const hidden = this.first && process.argv.includes(START_HIDDEN);
+    const first = this.first;
     this.first = false;
-    return hidden && hasTray && this.get().whenClosed === 'keep';
+    if (!first || !hasTray) return false;
+    if (startedForTerminal) return true;
+    return process.argv.includes(START_HIDDEN) && this.get().whenClosed === 'keep';
   }
 
   /** The page of this window is there to show the question. */

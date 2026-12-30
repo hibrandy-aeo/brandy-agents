@@ -32,6 +32,8 @@ interface CreateSessionOptions {
   allExtensions?: FixedExtensionEntry[];
   /** Exactly these, for a chat that may not use everything that is turned on. */
   gooseExtensions?: GooseExtension[];
+  /** Made ahead of time, before anyone asked for it. */
+  hidden?: boolean;
 }
 
 /**
@@ -81,7 +83,10 @@ export async function createSession(
   const gooseExtensions =
     options?.gooseExtensions ?? (await resolveGooseExtensions(selectedExtensionConfigs(options)));
   const recipeDeeplink = options?.agentRecipe && (await encodeRecipe(options.agentRecipe));
-  return acpChatSessionController.createSession(workingDir, gooseExtensions, { recipeDeeplink });
+  return acpChatSessionController.createSession(workingDir, gooseExtensions, {
+    recipeDeeplink,
+    hidden: options?.hidden,
+  });
 }
 
 /** Names a chat after its first message, which saves the extra AI call that would name it. */

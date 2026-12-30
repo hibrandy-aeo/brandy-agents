@@ -25,12 +25,12 @@ const seen = (here: object) => {
   return renderHook(() => useThreads()).result.current.threads.map(({ id }) => id);
 };
 
-it('keeps the threads and the main chat from before the first brand', () => {
-  const chats = { none: 'old-main', tea: 'new-main' };
+it('keeps chats that belong to no brand apart from its threads', () => {
+  const chats = { tea: 'new-main' };
   const tea = { id: 'tea', dir: '/work/tea' };
-  const here = { places: [tea], brand: tea, place: tea, placeId: 'tea' };
-  expect(seen({ ...here, chats })).toEqual(['old-main', 'old', 'new']);
-  expect(seen({ places: [], placeId: 'none', chats })).not.toContain('old-main');
+  const here = { places: [tea], brand: tea, place: tea, chats };
+  expect(seen({ ...here, placeId: 'tea' })).toEqual(['new']);
+  expect(seen({ ...here, placeId: 'none' })).toEqual(['old-main', 'old']);
 });
 
 it('keeps the threads of a project out of its brand', () => {

@@ -16,7 +16,7 @@ body{font-family:var(--body);-webkit-font-smoothing:antialiased;text-rendering:g
 .s-photo.whole .photo:not(.back){object-fit:contain}
 .shade{inset:0;background:linear-gradient(180deg,rgb(0 0 0/.4) 0,rgb(0 0 0/.08) 22%,rgb(0 0 0/.2) 34%,rgb(0 0 0/.68) 54%,rgb(0 0 0/.9) 100%)}
 .in{left:var(--pad);right:var(--pad);top:calc(var(--top) + var(--u)*11);bottom:calc(var(--h)*.2);display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*4.2*var(--k))}
-h1,h2{font-family:var(--head);font-weight:400;margin:0;line-height:1.02;letter-spacing:-.012em;text-wrap:balance;overflow-wrap:break-word}
+h1,h2{font-family:var(--head);font-weight:400;margin:0;line-height:1.02;letter-spacing:-.012em;word-spacing:.07em;text-wrap:balance;overflow-wrap:break-word}
 .sans{--head:var(--body)}
 .sans h1,.sans h2,.sans .num,.sans .big{font-weight:800;letter-spacing:-.035em;line-height:1}
 h1{font-size:calc(var(--u)*13.5*var(--k))}
@@ -75,6 +75,16 @@ h1 b,h2 b,h1 em,h2 em{font-weight:inherit;font-style:normal;color:var(--hi)}
 .has-art .in{justify-content:center;top:calc(var(--h)*.57 + var(--u)*4);bottom:calc(var(--bot) + var(--u)*8)}
 .has-art h1{font-size:calc(var(--u)*9.4*var(--k))}
 .has-art .top{top:auto;bottom:var(--bot);font-size:calc(var(--u)*3)}
+/* a drawing over the whole post, with the words in the room at its top */
+.scene{left:0;bottom:0;width:100%;height:var(--scene);object-fit:contain;object-position:50% 100%}
+/* where the drawing is narrower than the post, its edges go on to the sides */
+.sides{left:0;bottom:0;box-sizing:border-box;width:100%;height:var(--scene)}
+.has-scene .in{justify-content:flex-start;top:calc(var(--top) + var(--u)*9);bottom:calc(var(--scene)*.575)}
+.has-scene h1{font-size:calc(var(--u)*12.4*var(--k))}
+.has-scene p{max-width:none}
+.wide .scene{left:50%;width:50%;height:100%;object-fit:cover}
+.wide .has-scene .in{justify-content:center;right:52%;bottom:calc(var(--u)*9)}
+.wide .has-scene .top{right:52%}
 .wide .art{left:52%;width:48%;height:100%}
 .wide .has-art .in{top:calc(var(--u)*9);right:52%}
 .wide .has-art .top{right:52%}

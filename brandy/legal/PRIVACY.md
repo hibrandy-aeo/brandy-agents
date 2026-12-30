@@ -1,6 +1,6 @@
 # Privacy note for Brandy Agents
 
-Last changed on 29 December 2026.
+Last changed on 30 December 2026.
 
 Brandy Agents runs on your computer. Brandilite LLC, the company that makes it, does not receive your chats, files, brand notes, keys, saved logins or the sign-ins of your tools. The app has no usage tracking and no ads. A Brandy account is optional, and everything about it is under "If you have a Brandy account".
 
@@ -8,10 +8,12 @@ Text leaves your computer when you use something that is online: an AI service y
 
 ## What stays on your computer
 
-- **Chats, threads, schedules, settings, brand notes and memory** are in the app's own data folder. To see it, go to Settings, Advanced, "Open the folder".
+- **Chats, threads, schedules, reminders, settings, brand notes and memory** are in the app's own data folder. So is what you do with a thread, such as pinning or resolving it. To see it, go to Settings, Advanced, "Open the folder".
+- **Buddy**, the helping hand beside your main chat, is off until you turn it on. Its chat and its notes on what you like are in the same data folder, and you can read and delete the notes. If you run it with a model on this computer, what you write to it stays here. With an online model it goes to that service, like any other chat. Buddy looks for things that need you without any AI, and it is told to ask before it passes a job or a file on to Brandy. If Buddy runs on this computer and Brandy works online, the app itself asks you first, because the text would leave your computer.
 - **Files the agents make** are in the folder "Brandy Agents" in your user folder, unless you pick another one.
 - **Saved logins, the ChatGPT sign-in and the sign-in of your Brandy account** are encrypted with the protection that Windows gives each user, so only your Windows account on this computer can open them. The AI never sees a saved password. In the browser of the app, a saved login is filled in by the app itself, only on the website you saved it for. An agent has to ask you before it uses one there for the first time.
 - **The browser beside your chat** keeps what websites store there, such as cookies and sign-ins, in the app's own data folder, apart from Chrome and your other browsers. Cookies are encrypted with the protection of Windows too. It keeps no list of the pages you visited. "Clear browser data" in its menu deletes it.
+- **The terminal command and the VS Code extension** are on your computer only if you add them under "Apps and extensions". They talk only to the app on this computer, not to the internet. Installing the terminal command adds its folder to the search path of your Windows account. You can remove both there again.
 - **Keys and the sign-ins of your tools** are encrypted the same way when you quit the app. While it runs, and after a crash until the next normal quit, they are in a plain file in the data folder that only your Windows account can open, because the engine reads them from there. So don't share that folder. Programs from Google, xAI and Anthropic keep their own sign-ins in their own way.
 - **The app lock** uses Windows Hello. Windows tells the app only yes or no. Your PIN, face or fingerprint never reaches it.
 - **Logs** of errors stay on your computer. We see them only if you send them to us.
@@ -21,6 +23,7 @@ Text leaves your computer when you use something that is online: an AI service y
 | When | What is sent | Who gets it |
 | --- | --- | --- |
 | An agent works with an online AI service | Your message, the chat so far, your instructions and brand notes, and the files, pages and screenshots the agent works with | The service you chose, for example OpenAI, Anthropic, Google, xAI or OpenRouter, under your own account or key |
+| You give a job in the terminal or in VS Code | The same as in the app: your message and the text or files you add to it, see the first line | The AI service you chose, or nobody with a model on this computer |
 | An agent works with a model on this computer | Nothing | Nobody |
 | You connect a ChatGPT plan | You sign in on OpenAI's own page. The app registers itself there and sends a random number for this computer. It keeps the sign-in and your account's email address on your computer | OpenAI |
 | You connect a Claude plan | You sign in through Claude Code, a program from Anthropic. The app downloads what is missing for that from Anthropic and npm. It never sees that sign-in | Anthropic. Claude Code follows Anthropic's own privacy settings |

@@ -15,24 +15,37 @@ import {
 import { getEffectiveWorkingDir, getInitialWorkingDir } from '../../../utils/workingDir';
 import ChatInput from '../../ChatInput';
 import { useConfig } from '../../ConfigContext';
+import { useModelAndProvider } from '../../ModelAndProviderContext';
 import { AgentChip } from '../composer';
 import { AgentModel } from '../models/AgentModel';
+import { DueReminders } from '../reminders/DueReminders';
 import { useAgents } from '../useAgents';
-import { useAgentModels } from '../workflows/store';
-import { createMainChat, createThread, threadPath, useStart } from './chat';
+import { NO_BRAND, useAgentModels } from '../workflows/store';
+import { sendMail } from '../threads/mail';
+import { createMainChat, createThread, prepareThread, threadPath, useStart } from './chat';
 import { useHere } from './here';
 import { LeadHead } from './LeadHead';
+import { handOver } from './opening';
+import { OpeningChat } from './OpeningChat';
 import type { ChatPlace } from './place';
+import { dropSpareSoon } from './spare';
 import { NewChat, Welcome } from './Welcome';
 import { WherePick } from './WherePick';
+
+const PREPARE_AFTER_MS = 400;
 
 /** What another page asks for when it sends the user here with something to do. */
 interface ThreadRequest {
   workingDir?: string;
+  /** For a chat that belongs to no brand. */
+  general?: boolean;
   agent?: string;
   draft?: string;
   quote?: string;
 }
+
+const folderFor = (general: boolean, wanted?: string) =>
+  general && !wanted ? window.electron.brandy.generalFolder() : getEffectiveWorkingDir(wanted);
 
 function useVoiceAvailability() {
   const [availability, setAvailability] = useState<LiveVoiceAvailabilityResponse_unstable | null>(
@@ -64,20 +77,24 @@ export function Composer({
   place,
   draftRef,
   liveVoice,
-  opening = false,
+  opening,
+  onOpening,
 }: {
   place: ChatPlace;
   /** Unsent text, kept above this screen because it goes away with every other page. */
   draftRef: RefObject<string>;
   liveVoice: LiveVoiceController;
-  /** A message from another window is on its way into a thread of its own. */
-  opening?: boolean;
+  /** A message from another window, on its way into a thread of its own. */
+  opening?: UserInput;
+  /** Its first message is on its way into a thread beside the main chat. */
+  onOpening?: (opening: boolean) => void;
 }) {
   const navigate = useNavigate();
   const { state, key } = useLocation();
   const request = (place === 'thread' ? state : null) as ThreadRequest | null;
-  const { placeId, project } = useHere();
+  const { brand, placeId, project } = useHere();
   const { extensionsList } = useConfig();
+  const { currentModel, currentProvider } = useModelAndProvider();
   const { agents } = useAgents();
   const { starting, start } = useStart();
   const availability = useVoiceAvailability();
@@ -91,22 +108,28 @@ export function Composer({
   const pickedDir = useRef<string | null>(null);
   /** A folder the user picked in place of that of the brand. */
   const [ownDir, setOwnDir] = useState<string | null>(null);
+  const [isGeneral, setGeneral] = useState(!!request?.general);
+  const general = isGeneral && place === 'thread' && !!brand;
   const [tools, setTools] = useState<NextChatExtensionDraft | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const busy = starting || opening;
+  const [sent, setSent] = useState<UserInput | null>(null);
+  const shownMessage = sent ?? opening;
+  /** What the user writes after the first message, while its chat is still being made. */
+  const typed = useRef('');
+  const next = useRef<UserInput[]>([]);
 
   // Every brand has a folder of its own, and a computer elsewhere may bring another one.
   useEffect(() => {
     let current = true;
     pickedDir.current = null;
     setOwnDir(null);
-    void getEffectiveWorkingDir(request?.workingDir).then((dir) => {
+    void folderFor(general, request?.workingDir).then((dir) => {
       if (current && !pickedDir.current) setWorkingDir(dir);
     });
     return () => {
       current = false;
     };
-  }, [request?.workingDir, placeId]);
+  }, [request?.workingDir, placeId, general]);
 
   const applyStarter = useCallback(
     (prompt: string) => {
@@ -123,6 +146,7 @@ export function Composer({
 
   // Other pages send an agent or a text here while this screen may already be open.
   useEffect(() => {
+    if (request) setGeneral(!!request.general);
     if (request?.agent) setAgentName(request.agent);
     if (request?.draft) applyStarter(request.draft);
     if (request?.quote) setQuote(request.quote);
@@ -134,9 +158,31 @@ export function Composer({
     [extensionsList, tools]
   );
 
+  // Tools that are online take seconds to start, so they start while the user still writes.
+  const prepares = place === 'thread' && !agentName && !shownMessage && extensionsList.length > 0;
+  useEffect(() => {
+    if (!prepares) return;
+    const timer = window.setTimeout(() => {
+      prepareThread(workingDir, {
+        extensions: extensionsList,
+        onlyTools: tools ? selectNextChatExtensions(extensionsList, tools) : undefined,
+      }).catch(() => {});
+    }, PREPARE_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [prepares, workingDir, extensionsList, tools, currentModel, currentProvider]);
+  useEffect(() => (place === 'thread' ? dropSpareSoon : undefined), [place]);
+
+  useEffect(() => {
+    onOpening?.(!!shownMessage && !general);
+    return () => onOpening?.(false);
+  }, [onOpening, shownMessage, general]);
+
   const create = async (message?: UserInput) => {
+    const onMade = (id: string) => {
+      if (message) handOver(id, { message, typed: typed.current });
+    };
     // The folder of another computer may still be on its way when the user sends.
-    const dir = pickedDir.current ?? (await getEffectiveWorkingDir(request?.workingDir));
+    const dir = pickedDir.current ?? (await folderFor(general, request?.workingDir));
     if (place === 'lead') {
       return createMainChat({
         brand: placeId,
@@ -144,24 +190,32 @@ export function Composer({
         workingDir: dir,
         agents,
         message,
+        onMade,
       });
     }
     return createThread({
-      brand: placeId,
+      brand: general ? NO_BRAND : placeId,
       workingDir: dir,
       agent,
       extensions: extensionsList,
       onlyTools: tools ? selectNextChatExtensions(extensionsList, tools) : undefined,
       message,
+      onMade,
     });
   };
 
   const submit = async (message: UserInput) => {
     if (message.images.length === 0 && !message.msg.trim()) return;
-    const sent = draftRef.current;
+    typed.current = '';
+    next.current = [];
+    setSent(message);
     const id = await start(() => create(message));
-    if (!id) return;
-    if (draftRef.current === sent) draftRef.current = '';
+    if (!id) {
+      setSent(null);
+      return;
+    }
+    draftRef.current = '';
+    next.current.forEach((later) => sendMail(id, later));
     if (place === 'thread') navigate(threadPath(id), { replace: true });
   };
 
@@ -191,7 +245,7 @@ export function Composer({
       sessionId={null}
       draftRef={draftRef}
       handleSubmit={(message) => void submit(message)}
-      chatState={busy ? ChatState.LoadingConversation : ChatState.Idle}
+      chatState={starting ? ChatState.LoadingConversation : ChatState.Idle}
       hasActiveRun={false}
       initialValue={starter}
       quote={quote}
@@ -212,7 +266,11 @@ export function Composer({
           : 'Describe the job in your own words'
       }
       modelOfAgent={agent && agentModels[agent.name] && <AgentModel agent={agent.name} />}
-      where={place === 'thread' && <WherePick folder={ownDir} onFolder={pickDir} />}
+      where={
+        place === 'thread' && (
+          <WherePick folder={ownDir} onFolder={pickDir} general={general} onGeneral={setGeneral} />
+        )
+      }
       leading={
         place === 'thread' && (
           <AgentChip
@@ -223,7 +281,7 @@ export function Composer({
         )
       }
       liveVoice={{
-        availability: busy ? null : availability,
+        availability: starting ? null : availability,
         phase: 'idle',
         muted: false,
         activeInAnotherSession: liveVoice.activeSessionId !== null,
@@ -233,38 +291,52 @@ export function Composer({
       }}
     />
   );
-  const wait = busy && (
-    <p className="b-live b-starting" role="status">
-      {place === 'lead' ? 'Opening the chat' : 'Opening the thread'}
-      <i className="b-run-dots" aria-hidden="true" />
-    </p>
-  );
-
-  if (place === 'thread') {
-    return (
+  // The box stays there behind the chat, with all that was added to it, in case it does not start.
+  const room =
+    place === 'thread' ? (
       <div
         className="b-page b-newchat-room"
+        hidden={!!shownMessage}
         data-drop-zone="true"
         onDrop={handleDrop}
         onDragOver={handleDragOver}
       >
-        <NewChat agent={agent} onPick={applyStarter}>
-          {wait}
+        <NewChat agent={agent} general={general} onPick={applyStarter}>
           {box}
         </NewChat>
       </div>
-    );
-  }
-  return (
-    <div className="b-page b-runview">
-      <LeadHead />
-      <div className="b-log" data-drop-zone="true" onDrop={handleDrop} onDragOver={handleDragOver}>
-        <div className="b-scroll b-greet-room">
-          <Welcome onPick={applyStarter} />
+    ) : (
+      <div className="b-page b-runview" hidden={!!shownMessage}>
+        <LeadHead />
+        <div
+          className="b-log"
+          data-drop-zone="true"
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+        >
+          <div className="b-scroll b-greet-room">
+            <Welcome onPick={applyStarter} />
+          </div>
+          <DueReminders submit={(msg) => void submit({ msg, images: [] })} />
+          {box}
         </div>
-        {wait}
-        {box}
       </div>
-    </div>
+    );
+
+  return (
+    <>
+      {shownMessage && (
+        <OpeningChat
+          place={place}
+          message={shownMessage}
+          general={general}
+          agent={agent}
+          workingDir={workingDir}
+          typed={typed}
+          onSend={(later) => next.current.push(later)}
+        />
+      )}
+      {room}
+    </>
   );
 }

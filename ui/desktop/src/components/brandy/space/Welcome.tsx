@@ -205,10 +205,13 @@ function RecentArtifacts({ made }: { made: Made[] }) {
 /** A new chat: a greeting, the message box, and something to go on with. */
 export function NewChat({
   agent,
+  general,
   onPick,
   children,
 }: {
   agent: MarketingAgent | null;
+  /** It belongs to no brand, so nothing of one is offered. */
+  general: boolean;
   onPick: (prompt: string) => void;
   /** The message box. */
   children: ReactNode;
@@ -226,7 +229,7 @@ export function NewChat({
       </header>
       <ModelOnItsWay />
       {children}
-      {made.length > 0 && !agent ? (
+      {made.length > 0 && !agent && !general ? (
         <RecentArtifacts made={made} />
       ) : (
         <Starters agent={agent} onPick={onPick} />

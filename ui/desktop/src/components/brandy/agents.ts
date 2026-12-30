@@ -369,7 +369,7 @@ export async function deleteAgent(path: string): Promise<void> {
 }
 
 export function agentNameFromRecipe(instructions?: string | null): string | undefined {
-  return /^You are now working as the (.+)\. Answer as this specialist\./.exec(
+  return /^You are now working as the (.+)\. Answer as (?:this specialist|these specialists)\./.exec(
     instructions ?? ''
   )?.[1];
 }

@@ -19,6 +19,13 @@ const HERE = `# Your tools here
 - Your team is behind the Agent tool. Use it when a job has separate parts or the user asks for a specialist, and give each one the brand, the goal, the audience and the output you want. Do small jobs yourself.
 - Save files in the working folder with Write.`;
 
+/** The main chat hands work to threads, so it needs to know nothing about the tools for it. */
+export const LEADS_HERE = `# Your tools here
+
+- Tools of this app are named mcp__server__tool. Your instructions write them as server__tool: threads__start_thread is mcp__threads__start_thread for you.
+- Load all the tools you need in one ToolSearch call: select:mcp__threads__schedule_task,mcp__threads__list_schedules.
+- Skills are the guides of your agents. Name them in "guides" when you start a thread, and open one yourself only when the user asks what is in it.`;
+
 /** The part of the engine's template that is plain text, without what only the engine's own tools need. */
 export function plainPrompt(template) {
   return template

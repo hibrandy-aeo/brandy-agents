@@ -25,6 +25,9 @@ user:
     - threads__schedule_task
     - threads__list_schedules
     - threads__change_schedule
+    - threads__resolve_thread
+    - threads__set_reminder
+    - threads__list_reminders
     - search__search_web
     - search__search_news
     - write
@@ -48,6 +51,11 @@ user:
     - tree
     - memory__remember
     - memory__recall
+    - buddy__keep_note
+    - buddy__list_work
+    - buddy__read_work
+    - buddy__tell_brandy
+    - buddy__read_file
     - chatrecall__chatrecall
   ask_before: []
   never_allow: []

@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.8.4",
+    "date": "2026-12-30",
+    "items": [
+      "Meet Buddy, a helping hand beside your main chat. It plans with you, tells you when something needs your OK and passes jobs on to Brandy. It is off until you turn it on.",
+      "Reminders. Say \"Remind me tomorrow at 9 to check the ads\", or add one yourself. When it is time, Brandy asks if you would like to go on with it.",
+      "Resolve a thread when it is done and open it again at any time. Every thread has a menu with keys to pin, rename, copy, share or resolve it.",
+      "Chats open at once. General chats have a place of their own, apart from the chats of your brands.",
+      "Bigger previews and more room in the list of threads.",
+      "Apps and extensions, at the bottom left: Chrome, the terminal and VS Code. Type \"brandy\" in a terminal to give your team a job.",
+      "Tools of connected services load only when a chat needs them, which uses less of your plan."
+    ]
+  },
+  {
+    "version": "0.8.3",
+    "date": "2026-12-30",
+    "items": [
+      "Several agents on one job now share one thread. They read everything only once and check each other there, which uses less of your plan."
+    ]
+  },
+  {
     "version": "0.8.2",
     "date": "2026-12-30",
     "items": [

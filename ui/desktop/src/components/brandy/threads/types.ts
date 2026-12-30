@@ -40,9 +40,15 @@ export interface ThreadNote {
   /** The user stopped it and has not asked for more since. */
   stopped?: boolean;
   resolved?: boolean;
+  /** Stays on top of the list. */
+  pinned?: boolean;
+  /** The user does not want to see its files in the list. */
+  hideFiles?: boolean;
   unread?: boolean;
   /** When the first thing the user has not read began. */
   newSince?: number;
+  /** The open conversation with Buddy. It has a page of its own. */
+  assistant?: boolean;
   /** A message of the main chat it started from. */
   about?: string;
 }

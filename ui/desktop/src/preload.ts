@@ -199,9 +199,23 @@ const listen =
   };
 
 const brandyAPI: BrandyApi = {
+  apps: {
+    state: () => ipcRenderer.invoke('brandy-apps-state'),
+    install: (part) => ipcRenderer.invoke('brandy-apps-install', part),
+    remove: (part) => ipcRenderer.invoke('brandy-apps-remove', part),
+    onChange: listen('brandy-apps-changed'),
+  },
+  outside: {
+    ready: () => ipcRenderer.invoke('brandy-outside-ready'),
+    onWork: listen('brandy-outside-work'),
+    onLeft: listen('brandy-outside-left'),
+    answer: (id, answer) => ipcRenderer.invoke('brandy-outside-answer', id, answer),
+    tell: (client, message) => ipcRenderer.invoke('brandy-outside-tell', client, message),
+  },
   setTitleBar: (colors) => ipcRenderer.invoke('brandy-title-bar', colors),
   chooseFolder: (title, start) => ipcRenderer.invoke('brandy-choose-folder', title, start),
   defaultFolder: () => ipcRenderer.invoke('brandy-default-folder'),
+  generalFolder: () => ipcRenderer.invoke('brandy-general-folder'),
   capture: {
     places: () => ipcRenderer.invoke('brandy-capture-places'),
     take: (id) => ipcRenderer.invoke('brandy-capture-take', id),

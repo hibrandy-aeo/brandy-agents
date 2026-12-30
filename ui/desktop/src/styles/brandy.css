@@ -387,6 +387,9 @@ button.b-brand:hover,
   border-radius: 50%;
   background: var(--b-purple);
 }
+.b-new.b-is-need {
+  background: var(--b-orange);
+}
 .b-new.b-wants {
   background: var(--b-orange);
 }
@@ -543,6 +546,19 @@ button.b-brand:hover,
   width: 54%;
   height: 54%;
   fill: currentColor;
+}
+.b-faces {
+  display: inline-flex;
+  flex: none;
+}
+.b-faces .b-face {
+  outline: 2px solid var(--b-pane);
+}
+.b-faces .b-face + .b-face {
+  margin-left: -4px;
+}
+.b-faces.b-lg .b-face + .b-face {
+  margin-left: -10px;
 }
 .b-face.b-sm {
   width: 30px;
@@ -1868,6 +1884,17 @@ textarea.b-input {
     position: absolute;
     top: 0;
     right: 0;
+  }
+  .b-nav > .b-new {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+  }
+  .b-foot-row {
+    flex-direction: column-reverse;
+  }
+  .b-foot-row > .b-nav {
+    width: 100%;
   }
   .b-brand {
     padding: 4px 8px 14px;

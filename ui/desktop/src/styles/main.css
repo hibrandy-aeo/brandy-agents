@@ -8,6 +8,7 @@
 @import './brandy-chrome.css' layer(components);
 @import './brandy-space.css' layer(components);
 @import './brandy-pages.css' layer(components);
+@import './brandy-assistant.css' layer(components);
 @import './brandy-calm.css' layer(components);
 
 @source '../../index.html';

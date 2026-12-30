@@ -1,6 +1,6 @@
 // Turns plain slides ({ title, text, image }) into designed ones. What a slide holds decides how it
 // looks, so a small model only has to write words.
-import { tones } from './look.js';
+import { mix, textOn, tones } from './look.js';
 
 export const esc = (text) => String(text ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /** Text with the few marks that models use anyway. */
@@ -76,6 +76,16 @@ export function readSlides(input) {
 const labelled = (line) => /^\**([^:*]{1,40}?)\**\s*:\s*\**\s*(.+)$/.exec(line.replace(BULLET, ''));
 
 const DRAWING = /\.(svg|png|gif)$/i;
+
+/** A drawing that is taller than wide is a scene for the whole post, with room for the words at its top. Gives its background and its shape. */
+export function sceneOf(svg) {
+  const [tag = ''] = /<svg[^>]*>/i.exec(svg) ?? [];
+  const [, , width, height] = (/viewBox\s*=\s*["']([^"']+)/i.exec(tag)?.[1] ?? '').trim().split(/[\s,]+/).map(Number);
+  if (!(height > width * 1.1)) return;
+  const back = /<rect\b[^>]*\bfill\s*[=:]\s*["']?\s*(#[\da-f]{3,6})\b/i.exec(svg)?.[1] ?? '';
+  const color = /^#[\da-f]{3}$/i.test(back) ? back.replace(/[\da-f]/gi, '$&$&') : back;
+  return color.length === 7 ? { color, ratio: width / height } : undefined;
+}
 
 /** What kind of slide the words make. */
 export function kindOf(slide, index, count) {
@@ -254,12 +264,17 @@ export function slidesPage({ slides, size, look, style = 'bold', files, film = f
       // A photo fills the slide with the words on it. A drawing or a screenshot keeps its own room above them.
       const art = kind === 'cover' && DRAWING.test(slide.image ?? '');
       const photo = kind === 'cover' && slide.image && !art;
-      const t = photo ? { ...tone, bg: '#0a0a0a', fg: '#ffffff', mut: '#e6e6e6' } : tone;
-      const vars = `--bg:${t.bg};--fg:${t.fg};--hi:${t.hi};--onhi:${t.onhi};--pill:${t.pill};--onpill:${t.onpill};--rib:${t.rib};--mut:${t.mut};--card:${t.card};--bar:${t.bar}`;
+      const scene = art && !film && slide.scene;
+      const on = scene && textOn(scene.color);
+      // The words get at least two fifths of the post, also where it is lower than the drawing.
+      const tall = scene && Math.min(width / scene.ratio, height);
+      const free = scene && ratio <= 1.3 ? Math.round((width - tall * scene.ratio) / 2) : 0;
+      const t = scene ? { ...tone, bg: scene.color, fg: on, mut: mix(on, scene.color, 0.12) } : photo ? { ...tone, bg: '#0a0a0a', fg: '#ffffff', mut: '#e6e6e6' } : tone;
+      const vars = `--bg:${t.bg};--fg:${t.fg};--hi:${t.hi};--onhi:${t.onhi};--pill:${t.pill};--onpill:${t.onpill};--rib:${t.rib};--mut:${t.mut};--card:${t.card};--bar:${t.bar}${scene ? `;--scene:${Math.round(tall)}px` : ''}`;
       const who = logo || look.name ? `<span class="who">${logo ? `<img class="logo" src="${logo}" alt="">${look.name ? `<b>${esc(look.name)}</b>` : ''}` : esc(look.name)}</span>` : '<span></span>';
       const middle = ['cover', 'cta', 'quote'].includes(kind) ? '' : ' split';
-      return `<section class="s s-${kind}${middle}${photo ? ' has-photo' : art ? ' has-art' : ''}" style="${vars}">${
-        art ? `<img class="art" data-in="zoom" src="${files(slide.image)}" alt="">` : photo ? `<img class="photo" data-in="zoom" src="${files(slide.image)}" alt=""><div class="shade" data-in="still"></div>` : ribbon(index, count, width, height, film || kind === 'cover' || kind === 'cta')
+      return `<section class="s s-${kind}${middle}${photo ? ' has-photo' : scene ? ' has-scene' : art ? ' has-art' : ''}" style="${vars}">${
+        art ? `${free > 0 ? `<div class="sides" style="border:0 solid transparent;border-width:0 ${free + 1}px;border-image:url('${files(slide.image)}') 0 1% stretch"></div>` : ''}<img class="${scene ? 'scene' : 'art'}" data-in="zoom" src="${files(slide.image)}" alt="">` : photo ? `<img class="photo" data-in="zoom" src="${files(slide.image)}" alt=""><div class="shade" data-in="still"></div>` : ribbon(index, count, width, height, film || kind === 'cover' || kind === 'cta')
       }<div class="top"${photo ? ' data-in="still"' : ''}>${who}${art ? `<span>${esc(takeAct(lines(slide.text)).act)}</span>` : count > 1 && !film ? placeOf(index, count, shape) : ''}</div><div class="in">${inner(kind, slide, { files, look, count })}</div></section>`;
     })
     .join('\n');

@@ -3,6 +3,7 @@ import { formatAcpError } from '../../../acp/errors';
 import type { TeamRequest } from '../../../brandy/api';
 import { AppEvents } from '../../../constants/events';
 import { useConfig } from '../../ConfigContext';
+import { answerBuddy, isForBuddy } from '../assistant/work';
 import { forgetThread } from '../workflows/store';
 import { onThreadFinished } from './status';
 import { answerLead, answerWaiting, leadsHere, onFinished } from './team';
@@ -13,7 +14,10 @@ export function TeamHost() {
 
   const answer = useEffectEvent(async (request: TeamRequest) => {
     if (!leadsHere(request.session)) return;
-    const reply = await answerLead(request, extensionsList).catch((error) => ({
+    const answered = isForBuddy(request)
+      ? answerBuddy(request)
+      : answerLead(request, extensionsList);
+    const reply = await answered.catch((error) => ({
       problem: formatAcpError(error),
     }));
     await window.electron.brandy.team.answer(request.id, reply);

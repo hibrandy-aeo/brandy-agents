@@ -1,6 +1,9 @@
 import type { Brand, Look, Project, ProjectStore } from './api';
 import { brandText, moreFiles } from './brandText';
 
+/** Work that belongs to no brand has a place as well. */
+export const NO_BRAND = 'none';
+
 /** A project from before the first brand moves in with that brand. */
 export const brandOfProject = (project: Project, brands: Brand[]): Brand | undefined =>
   brands.find(({ id }) => id === project.brand) ?? brands[0];

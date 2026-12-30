@@ -29,6 +29,7 @@ const RULES: [string, DataKind][] = [
   // Whether it remembers at all. Deleting memories must not switch that on again.
   ['config/brandy/memory.json', 'settings'],
   ['config/brandy/memory', 'memory'],
+  ['config/brandy/assistant', 'memory'],
   ['config/memory', 'memory'],
   ['config/brandy/profile', 'brands'],
   ['config/brandy/brands', 'brands'],
@@ -46,6 +47,7 @@ const RULES: [string, DataKind][] = [
   ['config/brandy/space', 'jobs'],
   ['config/brandy/threads', 'jobs'],
   ['config/brandy/artifacts', 'jobs'],
+  ['config/brandy/reminders', 'jobs'],
   ['config/brandy/studio', 'jobs'],
   ['data/sessions', 'jobs'],
   ['data/schedule', 'jobs'],

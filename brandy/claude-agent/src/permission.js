@@ -31,10 +31,11 @@ const say = (permissionDecision, permissionDecisionReason) => ({
 });
 
 /** Answers "may this run?" before every tool call. No answer leaves it to Claude Code's own mode. */
-export function permission(configDir, job, trust = new Trust()) {
+export function permission(configDir, job, trust = new Trust(), openers = new Set()) {
   return async (input) => {
     const { tool_name: name, tool_input = {}, tool_use_id, cwd, permission_mode } = input;
     if (FROM_ACCOUNT.test(name)) return say('deny', 'This tool is not connected in Brandy Agents. The user can connect it under Tools.');
+    if (openers.has(name)) return say('allow', 'Only shows the tools of a connected service');
     const known = toolName(name);
     const result = await check(
       { tool_name: known, tool_input, tool_call_id: tool_use_id, session_id: job.id, working_dir: job.folder || cwd },

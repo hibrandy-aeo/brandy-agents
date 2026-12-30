@@ -38,7 +38,8 @@ function renderer(files) {
     const cell = (tag, c, i) => `<${tag}${number[i] ? ' class="n"' : ''}>${this.parser.parseInline(c.tokens)}</${tag}>`;
     const columns = columnWidths({ header, rows }, 104).map((width) => `<col style="width:${(100 * width).toFixed(2)}%">`).join('');
     // A short table stays on one page.
-    return `<table${rows.length < 9 ? ' class="short"' : ''}><colgroup>${columns}</colgroup>${header.some((c) => c.text.trim()) ? `<thead><tr>${header.map((c, i) => cell('th', c, i)).join('')}</tr></thead>` : ''}<tbody>${rows.map((row) => `<tr>${row.map((c, i) => cell('td', c, i)).join('')}</tr>`).join('')}</tbody></table>`;
+    const facts = header.length === 2 && rows.length > 1 && rows.length < 5 && !header.some((c) => c.text.trim()) && rows.every((row) => row[1].text.length < 70);
+    return `<table${rows.length < 9 ? ` class="short${facts ? ' facts' : ''}"` : ''}><colgroup>${columns}</colgroup>${header.some((c) => c.text.trim()) ? `<thead><tr>${header.map((c, i) => cell('th', c, i)).join('')}</tr></thead>` : ''}<tbody>${rows.map((row) => `<tr>${row.map((c, i) => cell('td', c, i)).join('')}</tr>`).join('')}</tbody></table>`;
   };
   return r;
 }
@@ -50,7 +51,7 @@ const PLAIN = new Set(['heading', 'paragraph', 'list', 'text']);
  * A section with a picture right under its heading gets it beside its words, and a short last
  * section that says where to go gets the color of the brand.
  */
-function sections(tokens, website) {
+function sections(tokens, website, one) {
   const groups = [[]];
   for (const token of tokens) {
     if (token.type === 'heading' && token.depth === 2) groups.push([]);
@@ -58,25 +59,60 @@ function sections(tokens, website) {
   }
   const host = String(website ?? '').replace(/^https?:\/\/(www\.)?|\/$/g, '');
   return groups.filter((group) => group.length).map((group, i, all) => {
-    if (isPicture(group[1]) && group.length > 2) return { kind: 'side', tokens: [group[0], ...group.slice(2)], picture: group[1] };
-    const words = group.map((token) => token.raw).join('');
-    const last = i > 0 && i === all.length - 1 && group[0].type === 'heading' && words.length < 420 && group.every(({ type }) => PLAIN.has(type));
-    return { kind: last && ((host && words.includes(host)) || /\S@\S+\.\w|https?:/.test(words)) ? 'act' : '', tokens: group };
+    const picture = isPicture(group[1]) && group.length > 2 ? group[1] : undefined;
+    const own = picture ? [group[0], ...group.slice(2)] : group;
+    const words = own.map((token) => token.raw).join('');
+    const isShort = own.length > 1 && own[0].type === 'heading' && words.length < 420 && own.every(({ type }) => PLAIN.has(type));
+    const leads = (host && words.includes(host)) || /\S@\S+\.\w|https?:/.test(words);
+    const isLast = isShort && i === all.length - 1 && i > (one ? 1 : 0);
+    if (isLast && (one || (leads && !picture))) return { kind: 'act', tokens: own, picture };
+    if (picture) return { kind: 'side', tokens: own, picture };
+    return { kind: one && isShort ? 'tile' : '', tokens: own };
   });
 }
 
-export function documentPage({ title, subtitle, tokens, rtl }, { look, files, date }) {
+/** The first picture of a page to hand out stands large beside its title, two more stand in a row. */
+function withHero(parts) {
+  // A picture before the first heading belongs to the title.
+  const loose = parts[0]?.tokens[0]?.type !== 'heading' && parts[0]?.tokens.find(isPicture);
+  const at = loose ? 0 : parts.findIndex(({ kind }) => kind === 'side');
+  if (at < 0) return { rest: parts };
+  const rest = (loose
+    ? parts.map((part, i) => (i ? part : { ...part, tokens: part.tokens.filter((token) => token !== loose) }))
+    : parts.map((part, i) => (i === at ? { ...part, kind: 'lead', picture: undefined } : part))
+  ).filter(({ tokens }) => tokens.some(({ type }) => type !== 'space'));
+  const others = rest.filter(({ kind }) => kind === 'side');
+  if (others.length > 1 && others.length < 4 && rest.indexOf(others.at(-1)) - rest.indexOf(others[0]) === others.length - 1) others.forEach((part) => (part.kind = 'card'));
+  return { hero: loose || parts[at].picture, rest };
+}
+
+/** Short sections without a picture stand together as colored tiles, so a page of plain words has a design as well. */
+function onOnePage(parts, parse) {
+  const html = parts.map(({ kind, tokens, picture }, i) => {
+    const words = parse(tokens);
+    if (!kind) return `<section class="part">${words}</section>`;
+    const inside = picture ? `${parse([picture])}<div>${words}</div>` : words;
+    const row = kind === 'tile' || kind === 'card';
+    const starts = row && parts[i - 1]?.kind !== kind;
+    const ends = row && parts[i + 1]?.kind !== kind;
+    return `${starts ? `<div class="${kind}s">` : ''}<section class="${kind}${picture && kind === 'act' ? ' side' : ''}">${inside}</section>${ends ? '</div>' : ''}`;
+  });
+  return html.join('');
+}
+
+export function documentPage({ title, subtitle, tokens, rtl }, { look, files, date, one }) {
   const { color } = tones(look.color, look.accent);
   const back = color.bg;
   let link = back;
   while (contrast(link, '#ffffff') < 4.5) link = mix(link, '#000000', 0.12);
   const parse = (list) => marked.parser(list, { renderer: renderer(files), gfm: true });
-  const body = sections(tokens, look.website)
+  const { hero, rest: parts } = one ? withHero(sections(tokens, look.website, one)) : { rest: sections(tokens, look.website, one) };
+  const body = one ? onOnePage(parts, parse) : parts
     .map(({ kind, tokens: own, picture }) => (kind === 'side' ? `<section class="side">${parse([picture])}<div>${parse(own)}</div></section>` : kind ? `<section class="${kind}">${parse(own)}</section>` : parse(own)))
     .join('');
   const logo = look.logo && files(look.logo);
-  const vars = `--color:${back};--on:${textOn(back)};--rib:${color.rib};--link:${link};--tint:${mix('#ffffff', back, 0.08)};--bar:${mix('#ffffff', back, 0.38)}`;
-  return `<!doctype html><html${rtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="stylesheet" href="/studio/base.css"><link rel="stylesheet" href="/studio/document.css"><style>:root{${vars}}</style></head><body class="${look.headline}"><header class="head s"><svg viewBox="0 0 210 34" preserveAspectRatio="none"><path d="M118 42 C150 36 176 22 212 17" stroke-width="13"/></svg><div class="who">${logo ? `<img class="logo" src="${logo}" alt="">${look.name ? `<b>${esc(look.name)}</b>` : ''}` : `<span>${esc(look.name)}</span>`}<span>${esc(date)}</span></div><h1>${esc(title)}</h1>${subtitle ? `<p>${esc(subtitle)}</p>` : ''}</header><main>${body}</main><script src="/studio/page.js"></script></body></html>`;
+  const vars = `--color:${back};--on:${textOn(back)};--rib:${color.rib};--onrib:${textOn(color.rib)};--link:${link};--tint:${mix('#ffffff', back, 0.08)};--bar:${mix('#ffffff', back, 0.38)}`;
+  return `<!doctype html><html${rtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="stylesheet" href="/studio/base.css"><link rel="stylesheet" href="/studio/document.css"><style>:root{${vars}}</style></head><body class="${look.headline}${one ? ' one' : ''}"><header class="head s${hero ? ' hero' : ''}">${hero ? parse([hero]) : '<svg viewBox="0 0 210 34" preserveAspectRatio="none"><path d="M118 42 C150 36 176 22 212 17" stroke-width="13"/></svg>'}<div class="who">${logo ? `<img class="logo" src="${logo}" alt="">${look.name ? `<b>${esc(look.name)}</b>` : ''}` : `<span>${esc(look.name)}</span>`}<span>${esc(date)}</span></div><h1>${esc(title)}</h1>${subtitle ? `<p>${esc(subtitle)}</p>` : ''}</header><main>${body}</main><script src="/studio/page.js"></script></body></html>`;
 }
 
 /** Page numbers. Chromium prints this in its own page, where none of our styles or fonts are. */

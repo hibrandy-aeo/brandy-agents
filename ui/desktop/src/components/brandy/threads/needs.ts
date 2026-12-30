@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { useAsks } from '../asks';
 import { useAutomationRows } from '../workflows/automationRows';
-import { useRuns, useSpace, useThreadNotes } from '../workflows/store';
+import { NO_BRAND, useRuns, useSpace, useThreadNotes } from '../workflows/store';
 import { useHere } from '../space/here';
+import { useDue } from '../reminders/reminders';
 import { useStatuses } from './status';
 
 export interface BrandNews {
@@ -20,7 +21,8 @@ export function useBrandNews(): Map<string, BrandNews> {
   const statuses = useStatuses();
   const notes = useThreadNotes();
   const { chats } = useSpace();
-  const { placeId, places } = useHere();
+  const { places } = useHere();
+  const due = useDue();
   return useMemo(() => {
     const planned = new Map(
       results.map(({ session, row }) => [session.sessionId, row.automation.brandId])
@@ -30,7 +32,7 @@ export function useBrandNews(): Map<string, BrandNews> {
         notes[id]?.brand,
         Object.keys(chats).find((place) => chats[place] === id),
         planned.get(id),
-      ].find((owner) => places.some((place) => place.id === owner)) ?? placeId;
+      ].find((owner) => places.some((place) => place.id === owner)) ?? NO_BRAND;
 
     const news = new Map<string, BrandNews>();
     const about = (id: string) => {
@@ -50,11 +52,16 @@ export function useBrandNews(): Map<string, BrandNews> {
         .map(({ session }) => session.sessionId),
     ]);
     waiting.forEach((id) => about(id).waiting++);
+    due.forEach(({ place }) => {
+      const owner = places.some(({ id }) => id === place) ? place : NO_BRAND;
+      if (!news.has(owner)) news.set(owner, { waiting: 0, unread: false });
+      news.get(owner)!.waiting++;
+    });
     const unread = [
       ...Object.keys(notes).filter((id) => notes[id].unread),
       ...results.filter((result) => result.unread).map(({ session }) => session.sessionId),
     ];
     unread.forEach((id) => (about(id).unread = true));
     return news;
-  }, [asks, runs, results, statuses, notes, chats, placeId, places]);
+  }, [asks, runs, results, statuses, notes, chats, places, due]);
 }

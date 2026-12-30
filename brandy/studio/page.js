@@ -74,6 +74,23 @@
     else slide.querySelector('.back').remove();
   }
 
+  /** A tall scene keeps its empty top for the words of a post. In a document only the part with the drawing shows, all of it. */
+  function showScene(img) {
+    if (img.naturalHeight < img.naturalWidth * 1.1) return;
+    img.style.objectPosition = '50% 100%';
+    const box = img.parentElement;
+    if (!box.matches('.card>p,.side>p,.hero>p') || !document.body.classList.contains('one')) return;
+    Object.assign(img.style, { inset: 'auto 0 0', height: '175%', objectFit: 'contain', borderRadius: 0 });
+    const c = document.createElement('canvas');
+    c.width = 40;
+    c.height = 50;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0, 40, 50);
+    box.style.background = `rgb(${[...x.getImageData(4, 4, 1, 1).data].slice(0, 3)})`;
+    box.style.overflow = 'hidden';
+    if (!box.matches('.hero>p')) box.style.borderRadius = '3mm';
+  }
+
   window.studioReady = (async () => {
     // Fonts load only once something uses them, so ask for all of them now.
     await Promise.all((document.querySelector('.in') ? ['16px Gloock', '500 16px Figtree', 'italic 500 16px Figtree'] : ['16px Gloock', '16px Text', '700 16px Text', 'italic 16px Text']).map((font) => document.fonts.load(font, 'Aa')));
@@ -82,6 +99,7 @@
     await Promise.all([...document.images].map((img) => img.decode().catch(() => broken.push(img))));
     broken.forEach((img) => img.remove());
     document.querySelectorAll('.logo').forEach(placeLogo);
+    document.querySelectorAll('main img,.hero img,.pic,.art').forEach(showScene);
     document.querySelectorAll('.s-photo').forEach(fitPicture);
     const slides = [...document.querySelectorAll('.s')].filter((slide) => slide.querySelector('.in'));
     const sizes = slides.map(fit);

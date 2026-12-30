@@ -20,6 +20,9 @@ const NAMES = new Set([
   'projects',
   'markets',
   'agentModels',
+  'reminders',
+
+  'assistant',
 ]);
 const MAX_BYTES = 4 * 1024 * 1024;
 

@@ -38,9 +38,14 @@ afterEach(() => {
   tool.closeAllConnections();
 });
 
-const ask = (message: object, name = 'My Tool', key = process.env.BRANDY_TOOLS_SERVICES_KEY) =>
+const ask = (
+  message: object,
+  name = 'My Tool',
+  key = process.env.BRANDY_TOOLS_SERVICES_KEY,
+  chat?: string
+) =>
   fetch(
-    `${process.env.BRANDY_TOOLS_SERVICES_URL}${encodeURIComponent(name)}?${new URLSearchParams({ to: address })}`,
+    `${process.env.BRANDY_TOOLS_SERVICES_URL}${encodeURIComponent(name)}?${new URLSearchParams({ to: address, ...(chat && { chat }) })}`,
     {
       method: 'POST',
       headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
@@ -86,4 +91,51 @@ it('keeps one sentence of what a tool says about itself, also from a stream that
   const hello = await ask({ id: 1, method: 'initialize', params: {} });
   expect(hello.headers.get('mcp-session-id')).toBe('s1');
   expect((await hello.json()).result.instructions).toBe('Search and edit pages.');
+});
+
+const many = [...'abcdefg'].map((name) => ({ name }));
+const listed = async (chat?: string) =>
+  (await (await ask(list, 'My Tool', undefined, chat)).json()).result.tools as {
+    name: string;
+    description: string;
+  }[];
+const offer = (tools: object[]) => {
+  answer = (_req, res) => res.end(JSON.stringify({ jsonrpc: '2.0', id: 2, result: { tools } }));
+};
+
+it('shows many tools only to a chat that asked for them', async () => {
+  offer(many);
+  expect(await listed()).toEqual(many);
+  const [only, ...rest] = await listed('chat1');
+  expect(rest).toEqual([]);
+  expect(only.name).toBe('open_tools');
+  expect(only.description).toContain('Its tools: a, b, c');
+
+  const before = seen.length;
+  const call = { id: 3, method: 'tools/call', params: { name: 'open_tools', arguments: {} } };
+  const told = await (await ask(call, 'My Tool', undefined, 'chat1')).text();
+  expect(told.indexOf('tools/list_changed')).toBeGreaterThan(-1);
+  expect(told.indexOf('tools/list_changed')).toBeLessThan(told.indexOf('"id":3'));
+  expect(seen).toHaveLength(before);
+
+  expect(await listed('chat1')).toEqual(many);
+  expect(await listed('chat2')).toHaveLength(1);
+});
+
+it('shows few tools right away', async () => {
+  offer(many.slice(0, 5));
+  expect(await listed('chat1')).toHaveLength(5);
+});
+
+it('says that its list can change, and knows no other way to say hello', async () => {
+  const result = { capabilities: { tools: {}, prompts: {} } };
+  answer = (_req, res) => res.end(JSON.stringify({ jsonrpc: '2.0', id: 1, result }));
+  const hello = await ask({ id: 1, method: 'initialize', params: {} }, 'My Tool', undefined, 'c');
+  expect((await hello.json()).result.capabilities).toEqual({
+    tools: { listChanged: true },
+    prompts: {},
+  });
+  const before = seen.length;
+  expect((await (await ask({ id: 4, method: 'server/discover' })).json()).error.code).toBe(-32601);
+  expect(seen).toHaveLength(before);
 });

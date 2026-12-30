@@ -41,6 +41,15 @@ export const chromeExtensionDir = app.isPackaged
   ? path.join(process.resourcesPath, 'chrome-extension')
   : path.join(app.getAppPath(), '..', '..', 'brandy', 'chrome-extension');
 
+export const vscodeExtensionDir = app.isPackaged
+  ? path.join(process.resourcesPath, 'vscode-extension')
+  : path.join(app.getAppPath(), '..', '..', 'brandy', 'vscode-extension');
+
+/** Holds only the "brandy" command, because everything in it can be started by name. */
+export const commandDir = app.isPackaged
+  ? path.join(process.resourcesPath, 'command')
+  : path.join(app.getAppPath(), 'src', 'command');
+
 export const binDir = app.isPackaged
   ? path.join(process.resourcesPath, 'bin')
   : path.join(app.getAppPath(), 'src', 'bin');

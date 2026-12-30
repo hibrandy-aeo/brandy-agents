@@ -266,6 +266,8 @@ export interface NewSessionOptions {
   recipeDeeplink?: string;
   /** Without one, the engine opens the session only once a model is set up. */
   provider?: string;
+  /** Nobody asked for it yet, so it stays out of every list until somebody does. */
+  hidden?: boolean;
 }
 
 /**
@@ -292,6 +294,7 @@ export async function acpNewSession(
   const request: NewSessionRequest = { cwd, mcpServers: [], _meta: meta };
   const response = await client.connection.agent.request(methods.agent.session.new, request);
   const sessionId = String(response.sessionId);
+  if (options.hidden) hiddenSessions.add(sessionId);
   rememberSessionAccess(sessionId, response.modes?.currentModeId);
   rememberThinking(sessionId, response.configOptions);
   const sessionInfoResponse = await client.goose.sessionInfo_unstable({ sessionId });

@@ -7,7 +7,7 @@ import { createSession } from '../../../sessions';
 import type { Message } from '../../../types/message';
 import type { Session } from '../../../types/session';
 import type { FixedExtensionEntry } from '../../ConfigContext';
-import { agentRecipe, listAgents, modelSettings } from '../agents';
+import { agentRecipe, listAgents, type MarketingAgent, modelSettings } from '../agents';
 import { filesWritten } from '../code/work';
 import { textOf } from '../job/documents';
 import { isAnswer } from '../job/unanswered';
@@ -15,6 +15,7 @@ import { isOnThisComputer } from '../modelNames';
 import { startsTurn } from '../cards/cards';
 import { CLOUD } from '../models/cloud';
 import type { Chosen } from '../models/useChangeModel';
+import { listReminders, setReminder } from '../reminders/teamReminders';
 import { listSkills } from '../skills/skills';
 import {
   NO_BRAND,
@@ -25,10 +26,10 @@ import {
 } from '../workflows/store';
 import { GO_ON, isLeftOver, LEFT_OVER, thisRun } from './leftOver';
 import { hasMail, sendMail } from './mail';
-import { fromLead, fromThread, parseFromThread, TEAM_ROLE } from './role';
+import { fromLead, fromThread, parseFromThread, sharedRole, TEAM_ROLE } from './role';
 import { loadSessions } from './sessions';
 import { isWorking, statusOf } from './status';
-import { agentNamed, plain, text } from './teamArgs';
+import { agentsNamed, guidesNamed, listOf, plain, text } from './teamArgs';
 import { changeSchedule, dropSchedule, listSchedules, scheduleTask } from './teamSchedules';
 import type { ThreadNote } from './types';
 import { parseUpdate, updateNote } from './update';
@@ -139,11 +140,11 @@ export async function leaveTeam(lead: string): Promise<void> {
 async function handedTo(name: string, task: string) {
   const agents = await listAgents();
   try {
-    return { agent: agentNamed(agents, name), task };
+    return { team: agentsNamed(agents, name), task };
   } catch (error) {
     const skill = (await listSkills()).find((one) => plain(one.name) === plain(name));
     if (!skill) throw error;
-    return { agent: null, task: `Use the skill "${skill.name}".\n\n${task}` };
+    return { team: [], task: `Use the skill "${skill.name}".\n\n${task}` };
   }
 }
 
@@ -156,6 +157,30 @@ const brandyRecipe = (title: string, model?: Chosen) => ({
   ...modelSettings(model),
 });
 
+const sharedRecipe = (team: MarketingAgent[], title: string, model?: Chosen) => ({
+  version: '1.0.0',
+  title,
+  description: 'Work that several agents do together',
+  instructions: sharedRole(team),
+  ...modelSettings(model),
+});
+
+/** A chat has one model, so agents that share a thread can not each bring their own. */
+async function modelFor(team: MarketingAgent[], brandys?: Chosen): Promise<Chosen | undefined> {
+  const models = await readAgentModels();
+  const own = team.map(({ name }) => models[name]);
+  const kinds = new Set(
+    own.map((model = brandys) => (model ? `${model.provider}/${model.model}` : ''))
+  );
+  if (kinds.size > 1) {
+    const list = team.map(({ name }, index) => `${name}: ${own[index]?.model ?? 'same as Brandy'}`);
+    throw new Error(
+      `The user gave these agents different AI models, so they can not share a thread (${list.join(', ')}). Start one thread for each model.`
+    );
+  }
+  return own[0] ?? brandys;
+}
+
 const modelOf = ({ provider_name, model_config }: Session): Chosen | undefined =>
   provider_name && model_config?.model_name
     ? { provider: provider_name, model: model_config.model_name }
@@ -167,19 +192,30 @@ async function openThread(
   extensions: FixedExtensionEntry[]
 ): Promise<TeamReply> {
   const title = text(args.title) || 'New thread';
-  const { agent, task } = await handedTo(text(args.agent), text(args.task));
+  const { team, task } = await handedTo(text(args.agent), text(args.task));
   const { session: leader, activePromptAttemptId: batch } = snapshotOf(lead)!;
   // "Same as Brandy" means this chat, also when other chats now start with another model.
-  const model = (agent && (await readAgentModels())[agent.name]) ?? modelOf(leader!);
+  const model = await modelFor(team, modelOf(leader!));
+  const names = team.map(({ name }) => name).join(', ');
+  const recipe =
+    team.length > 1
+      ? sharedRecipe(team, title, model)
+      : team.length
+        ? agentRecipe(team[0], title, model)
+        : brandyRecipe(title, model);
+  // They belong to what the thread is, so they are still there after the app was closed.
+  if (listOf(args.guides).length) {
+    recipe.instructions += guidesNamed(await listSkills(), args.guides);
+  }
   const session = await createSession(leader!.working_dir, {
     allExtensions: extensions,
-    agentRecipe: agent ? agentRecipe(agent, title, model) : brandyRecipe(title, model),
+    agentRecipe: recipe,
   });
   await acpRenameSession(session.id, title);
   await giveRole(session.id, TEAM_ROLE);
   await noteThread(session.id, {
     title,
-    agent: agent?.name,
+    agent: names || undefined,
     brand: await brandOf(lead),
     service: model?.provider,
     createdAt: new Date().toISOString(),
@@ -192,8 +228,8 @@ async function openThread(
   await startWaiting(lead);
   const waits = !!(await readThreadNotes())[session.id]?.task;
   return {
-    text: `${waits ? 'It is next in line and starts by itself when there is room, so do not say that all of them work now.' : `${agent?.name ?? 'Brandy'} is on it.`} Thread id: ${session.id}. The result comes back to this chat by itself, so do not wait for it.`,
-    show: { brandyThread: { id: session.id, title, agent: agent?.name ?? '' } },
+    text: `${waits ? 'It is next in line and starts by itself when there is room, so do not say that all of them work now.' : `${names || 'Brandy'} ${team.length > 1 ? 'are' : 'is'} on it.`} Thread id: ${session.id}. The result comes back to this chat by itself, so do not wait for it.`,
+    show: { brandyThread: { id: session.id, title, agent: names } },
   };
 }
 
@@ -207,7 +243,11 @@ async function findThread(lead: string, wanted: string): Promise<[string, Thread
   const byTitle =
     mine.findLast(([, note]) => plain(note.title ?? '') === plain(wanted)) ??
     // Agents often call each other by name. Then the newest thread of that agent is meant.
-    mine.findLast(([, note]) => !!note.agent && plain(note.agent) === plain(wanted)) ??
+    mine.findLast(([, note]) =>
+      [note.agent, ...(note.agent?.split(', ') ?? [])].some(
+        (name) => !!name && plain(name) === plain(wanted)
+      )
+    ) ??
     mine.findLast(([, note]) => plain(note.title ?? '').includes(plain(wanted)));
   if (byTitle) return byTitle;
   const session = (await loadSessions()).find(
@@ -421,6 +461,29 @@ async function readThread(lead: string, args: TeamRequest['args']): Promise<Team
   return { text: `State: ${stateOf(id, note)}\n\n${(await outcomeOf(id, note)).outcome}` };
 }
 
+async function resolveThread(lead: string, args: TeamRequest['args']): Promise<TeamReply> {
+  const wanted = text(args.thread)
+    .split('\n')
+    .map((name) => name.trim())
+    .filter(Boolean);
+  if (wanted.length === 0) throw new Error('Name the thread.');
+  const reopen = args.reopen === true;
+  const rows: string[] = [];
+  for (const name of wanted) {
+    const [id, note] = await findThread(lead, name);
+    const title = note.title ?? name;
+    const state = stateOf(id, note);
+    const open = isLeftOver(note) || note.task || note.awaits || isBusy(id);
+    if (!reopen && open) {
+      rows.push(`"${title}" stays open, because it is ${state}.`);
+      continue;
+    }
+    await noteThread(id, reopen ? { resolved: false } : { resolved: true, unread: false });
+    rows.push(`"${title}" is ${reopen ? 'open again' : 'resolved'}.`);
+  }
+  return { text: rows.join('\n') };
+}
+
 export async function answerLead(
   { session, tool, args }: TeamRequest,
   extensions: FixedExtensionEntry[]
@@ -447,6 +510,15 @@ export async function answerLead(
       return changeSchedule(await brandOf(lead), args);
     case 'delete_schedule':
       return dropSchedule(await brandOf(lead), args);
+    case 'resolve_thread':
+      return resolveThread(lead, args);
+    case 'set_reminder': {
+      const about = text(args.thread);
+      const thread = about ? (await findThread(lead, about))[0] : undefined;
+      return setReminder(await brandOf(lead), args, thread);
+    }
+    case 'list_reminders':
+      return listReminders();
   }
 }
 

@@ -56,7 +56,7 @@ export function tones(color, accent) {
     const fg = textOn(bg);
     // A button of the color of the ribbon would melt into it.
     const [pill, onpill] = hi === rib ? [fg, bg] : [hi, textOn(hi)];
-    return { bg, fg, hi, onhi: textOn(hi), pill, onpill, rib, mut: mix(fg, bg, bg === strong ? 0.14 : 0.3), card: mix(bg, fg, 0.09), bar: bg === strong ? mix(bg, fg, 0.3) : mix(bg, strong, bg === INK ? 0.75 : 0.36) };
+    return { bg, fg, hi, onhi: textOn(hi), pill, onpill, rib, mut: mix(fg, bg, bg === strong || bg === second ? 0.12 : 0.3), card: mix(bg, fg, 0.09), bar: bg === strong ? mix(bg, fg, 0.3) : mix(bg, strong, bg === INK ? 0.75 : 0.36) };
   };
   const paper = dull ? '#f4f4f5' : mix(WHITE, strong, 0.06);
   const onColor = second && contrast(second, strong) >= 1.35 ? second : textOn(strong);

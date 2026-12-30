@@ -292,7 +292,10 @@ export type TeamTool =
   | 'schedule_task'
   | 'list_schedules'
   | 'change_schedule'
-  | 'delete_schedule';
+  | 'delete_schedule'
+  | 'resolve_thread'
+  | 'set_reminder'
+  | 'list_reminders';
 
 /** What the agent who leads a chat asks of the app. */
 export interface TeamRequest {
@@ -772,10 +775,47 @@ export interface ChromeState {
   folder: string;
 }
 
+/** The parts of the app outside of it: the "brandy" command, and the extension for VS Code. */
+export type AppPart = 'terminal' | 'vscode';
+export interface AppPartState {
+  /** "old" is one of another version. The app renews it at its next start. */
+  step: 'missing' | 'installed' | 'old';
+  /** One sentence for the user. May be empty. */
+  note: string;
+  /** Whether it can be installed or removed here. */
+  can: boolean;
+}
+export type AppPartsState = Record<AppPart, AppPartState>;
+
+/** Something that the terminal or VS Code asks for. The window does it, because the chats live there. */
+export interface OutsideWork {
+  id: number;
+  client: number;
+  action: string;
+  args: Record<string, unknown>;
+}
+
 export interface BrandyApi {
+  apps: {
+    state: () => Promise<AppPartsState>;
+    /** Each gives the new state, or fails with a sentence for the user. */
+    install: (part: AppPart) => Promise<AppPartsState>;
+    remove: (part: AppPart) => Promise<AppPartsState>;
+    onChange: (listener: (state: AppPartsState) => void) => () => void;
+  };
+  outside: {
+    ready: () => Promise<void>;
+    onWork: (listener: (work: OutsideWork) => void) => () => void;
+    /** The terminal or VS Code window with this number was closed. */
+    onLeft: (listener: (client: number) => void) => () => void;
+    answer: (id: number, answer: { result?: unknown; error?: string }) => Promise<void>;
+    tell: (client: number, message: { event: string }) => Promise<void>;
+  };
   setTitleBar: (colors: { color: string; symbolColor: string }) => Promise<void>;
   chooseFolder: (title: string, start?: string) => Promise<string | null>;
   defaultFolder: () => Promise<string>;
+  /** Where chats work that belong to no brand. */
+  generalFolder: () => Promise<string>;
   capture: {
     /** Null when the Mac does not allow it yet. */
     places: () => Promise<CapturePlace[] | null>;

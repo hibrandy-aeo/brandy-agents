@@ -7,7 +7,7 @@ import type { GooseExtension } from '@aaif/goose-acp-client';
 import { getAcpClient } from './acpConnection';
 
 const PROGRAM = 'brandy-tools';
-const JOBS = new Set(['marketing', 'lead', 'search', 'memory', 'threads', 'chrome']);
+const JOBS = new Set(['marketing', 'lead', 'search', 'memory', 'threads', 'buddy', 'chrome']);
 /** The engine fills these in each time it opens a chat, because they change with each start. */
 const URL_KEY = 'BRANDY_TOOLS_URL';
 const SECRET_KEY = 'BRANDY_TOOLS_KEY';

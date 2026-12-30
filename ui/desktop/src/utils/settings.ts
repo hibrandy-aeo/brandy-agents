@@ -36,7 +36,7 @@ export type LanguageSetting =
 
 export type ShowThinking = 'always' | 'collapsed' | 'never';
 
-export type NoticeKind = 'needs' | 'done' | 'schedules' | 'downloads';
+export type NoticeKind = 'needs' | 'done' | 'schedules' | 'reminders' | 'downloads';
 
 /** How the app looks to this user, next to light and dark. */
 export interface Appearance {

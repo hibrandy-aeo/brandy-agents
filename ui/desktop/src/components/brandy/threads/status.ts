@@ -63,12 +63,12 @@ const putNews = (next: Map<string, number>) => {
   listeners.forEach((listener) => listener());
 };
 
-async function markUnread(id: string, since: number): Promise<void> {
+export async function markUnread(id: string, since: number): Promise<void> {
   const note = (await readThreadNotes())[id];
   await noteThread(id, { unread: true, newSince: note?.unread ? note.newSince : since });
 }
 
-async function markRead(id: string): Promise<void> {
+export async function markRead(id: string): Promise<void> {
   const note = (await readThreadNotes())[id];
   if (!note?.unread) return;
   if (note.newSince) putNews(new Map(news).set(id, note.newSince));

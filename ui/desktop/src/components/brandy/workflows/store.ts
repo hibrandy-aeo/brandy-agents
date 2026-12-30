@@ -7,10 +7,12 @@ import {
   type Project,
   type ProjectStore,
 } from '../../../brandy/api';
-import { brandOfProject, openProjectOf } from '../../../brandy/projects';
+import { brandOfProject, NO_BRAND, openProjectOf } from '../../../brandy/projects';
 import { setBrandFolder } from '../../../utils/workingDir';
 import { BUILT_IN_WORKFLOWS } from './library';
+import type { Assistant } from '../assistant/types';
 import type { Chosen } from '../models/useChangeModel';
+import type { Reminder } from '../reminders/types';
 import type { Space, SpaceView, ThreadNote } from '../threads/types';
 import type { Automation, Workflow, WorkflowRun } from './types';
 
@@ -31,6 +33,9 @@ interface Lists {
   space: Space;
   threads: Record<string, ThreadNote>;
   agentModels: Record<string, Chosen>;
+  reminders: Reminder[];
+
+  assistant: Assistant;
 }
 type Name = keyof Lists;
 
@@ -46,6 +51,9 @@ const EMPTY: Lists = {
   space: { chats: {}, pins: {}, views: {} },
   threads: {},
   agentModels: {},
+  reminders: [],
+
+  assistant: { on: false, chat: '', notes: [], handOffs: [], desktop: true, briefed: '' },
 };
 const state: Lists = { ...EMPTY };
 const loaded = new Set<Name>();
@@ -311,12 +319,12 @@ export async function saveProject(project: Project): Promise<void> {
 export const savePlace = (place: Brand | Project): Promise<void> =>
   'brand' in place ? saveProject(place) : saveBrand(place);
 
-/** Shows a brand or a project, whichever has this id. */
+/** Shows a brand or a project, whichever has this id. General chats have no place to show. */
 export async function openPlace(id: string): Promise<void> {
   const project = (await readProjects()).find((one) => one.id === id);
   if (!project) {
-    if (id === NO_BRAND) await closeProject();
-    else await chooseBrand(id);
+    if (id !== NO_BRAND) await chooseBrand(id);
+    else if ((await ensure('brands')).brands.length === 0) await closeProject();
     return;
   }
   const { brands, current } = await ensure('brands');
@@ -381,8 +389,7 @@ export async function saveGuardrails(rules: Guardrails): Promise<void> {
 
 // The main chat of each brand, what is pinned beside it, and the user's own views
 
-/** Work that belongs to no brand has a place as well. */
-export const NO_BRAND = 'none';
+export { NO_BRAND };
 
 export const useSpace = (): Space => useList('space');
 
@@ -410,6 +417,25 @@ export const giveAgentModel = (agent: string, chosen: Chosen | null) =>
   change('agentModels', ({ [agent]: _before, ...rest }) =>
     chosen ? { ...rest, [agent]: chosen } : rest
   );
+
+// What the user wants to be reminded of
+
+export const useReminderList = (): Reminder[] => useList('reminders');
+
+export const readReminders = () => ensure('reminders');
+
+export const changeReminders = (next: (all: Reminder[]) => Reminder[]) => change('reminders', next);
+
+// Buddy, the helper beside the main chat
+
+export const useAssistant = (): Assistant => useList('assistant');
+
+export const readAssistant = () => ensure('assistant');
+
+export const changeAssistant = (next: (now: Assistant) => Assistant) => change('assistant', next);
+
+/** Its open conversation, as far as the file was read. */
+export const buddysChat = (): string => state.assistant.chat;
 
 // What the app knows about a thread and the engine does not
 

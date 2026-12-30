@@ -601,6 +601,12 @@ export const acpChatSessionActions: AcpChatSessionActions = actionsFromStore(
   acpChatSessionStoreInternal
 );
 
+/** Follows a chat outside of a page, such as in the terminal. */
+export const watchAcpChatSession = (
+  sessionId: string,
+  listener: (snapshot: AcpChatSessionSnapshot) => void
+) => acpChatSessionStoreInternal.subscribe(sessionId, listener);
+
 interface AcpChatSessionSnapshotState {
   sessionId: string;
   snapshot: AcpChatSessionSnapshot | undefined;

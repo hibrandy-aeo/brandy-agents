@@ -22,6 +22,27 @@ export function toastSuccess({ title, msg }: { title: string; msg?: string }) {
   );
 }
 
+/** For something done to many things at once, which the user can take back. */
+export function toastUndo({ title, undo }: { title: string; undo: () => void | Promise<void> }) {
+  return toast(
+    ({ closeToast }) => (
+      <div className="b-undo">
+        <b>{title}</b>
+        <button
+          type="button"
+          onClick={() => {
+            void undo();
+            closeToast();
+          }}
+        >
+          Undo
+        </button>
+      </div>
+    ),
+    { ...OPTIONS, autoClose: 7000, closeOnClick: false }
+  );
+}
+
 interface ToastErrorProps {
   title: string;
   msg: string;

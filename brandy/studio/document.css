@@ -17,13 +17,13 @@ h1,h2,h3,h4{break-after:avoid;margin:0;text-wrap:balance}
 .head .who img.solid{border-radius:1.6mm}
 .head .who img.tile{background:#fff;padding:1.2mm 1.8mm;border-radius:1.6mm;height:9.5mm}
 .head .who img.tile.dark{background:#0a0a0a}
-.head h1{font:400 29pt/1.06 var(--head);letter-spacing:-.01em;max-width:150mm}
+.head h1{font:400 29pt/1.06 var(--head);letter-spacing:-.01em;word-spacing:.07em;max-width:150mm}
 .sans .head h1{font-weight:700;letter-spacing:-.03em}
 .head p{font-size:12.5pt;line-height:1.45;margin:4mm 0 0;max-width:135mm}
 .head svg{position:absolute;right:0;bottom:0;width:100%;height:34mm}
 .head svg path{fill:none;stroke:var(--rib)}
 .head>*:not(svg){position:relative}
-h2{font:400 17pt/1.15 var(--head);margin:9mm 0 3mm;letter-spacing:-.005em}
+h2{font:400 17pt/1.15 var(--head);margin:9mm 0 3mm;letter-spacing:-.005em;word-spacing:.07em}
 .sans h2{font-weight:700;letter-spacing:-.02em}
 main>h2:first-child,main>h3:first-child{margin-top:0}
 h3{font-size:12pt;font-weight:700;line-height:1.3;margin:6mm 0 1.6mm}
@@ -74,6 +74,62 @@ main img{max-width:100%;max-height:120mm;border-radius:2mm;display:block;margin:
 .act a,.act li::marker{color:inherit}
 .who b{display:none}
 .who .sign+b{display:inline;margin-inline:3mm auto}
+/* A page to hand out: fills the sheet, and has a design with and without pictures */
+.one main{display:flex;flex-direction:column;gap:5mm}
+.one main>*{margin:0}
+.one main>.part:first-child:not(:has(h2)){font-size:12.4pt;line-height:1.5}
+.one .part>:last-child,.one .tile>:last-child{margin-bottom:0}
+.one h2{font-size:19pt;margin-top:0}
+.one .side{grid-template-columns:62mm 1fr;gap:8mm;flex:1 0 auto;min-height:36mm}
+.one .side:nth-of-type(even):not(.act){grid-template-columns:1fr 62mm}
+.one .side:nth-of-type(even):not(.act)>p{order:2}
+.one .side>p{height:100%;min-height:36mm;position:relative}
+.one .side img{position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:3mm}
+.one .side h2{font-size:18pt;margin-bottom:2mm}
+.one .side p,.one .side li,.tile p,.tile li{font-size:11.4pt;line-height:1.5}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:5mm;flex:1 0 auto}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:5mm;padding:6.5mm 7mm;border-radius:3mm;background:var(--tint);break-inside:avoid}
+.tile h2{margin:0}
+.tile>*{margin-bottom:0}
+.tile:first-child{background:var(--rib);color:var(--onrib)}
+.tile:first-child a,.tile:first-child li::marker{color:inherit}
+.tile:first-child:nth-last-child(odd){grid-column:1/-1}
+.tile:first-child:nth-last-child(odd) h2{font-size:25pt;max-width:130mm}
+.tile:first-child:nth-last-child(odd) p{font-size:12.4pt;max-width:135mm}
+.one .act{flex:0 0 auto}
+.one .act.side{padding:0;overflow:hidden;flex:1 0 auto;gap:0}
+.one .act.side>div{padding:6mm 8mm}
+.one .act.side img{border-radius:0}
+.tile,.act{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* its first picture stands large beside the title */
+.hero{display:flex;flex-direction:column;min-height:104mm;padding-right:98mm}
+.hero>p:first-child{position:absolute;inset:0 0 0 auto;width:90mm;max-width:none;margin:0}
+.hero img:not(.logo){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .who{margin-bottom:auto}
+.hero h1{font-size:37pt;line-height:1.02;margin-top:8mm}
+.sans .hero h1{font-size:35pt}
+.one .lead h2{font-size:23pt;margin-bottom:2mm}
+.one .lead p,.one .lead li{font-size:12.4pt;line-height:1.5}
+.one .lead>:last-child,.card>div>:last-child{margin-bottom:0}
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-rows:1fr auto;gap:4mm 7mm;flex:1 0 auto}
+.card{display:grid;grid-row:span 2;grid-template-rows:subgrid;break-inside:avoid}
+.card>p{min-height:34mm;margin:0;position:relative}
+.card img{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0;object-fit:cover;border-radius:3mm}
+.card>p::after,.one .side:not(.act)>p::after{content:"";position:absolute;inset:0;border:.3mm solid rgb(0 0 0/.14);border-radius:3mm}
+.one .card h2{font-size:17pt;margin-bottom:1.6mm}
+.card p,.card li{font-size:11pt;line-height:1.5}
+.one .card>p{min-height:46mm}
+.tight.one .card>p{min-height:34mm}
+.hero~main .act{background:var(--rib);color:var(--onrib)}
+.hero~main .act a{color:inherit;font-weight:700}
+/* a few facts stand in a row */
+.one table.facts,.one .facts tbody{display:block;margin:0}
+.one table.facts:not(:last-child){margin-bottom:5mm}
+.one .facts tbody{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6mm}
+.one .facts colgroup{display:none}
+.one .facts tr{display:block;border-top:.6mm solid var(--rib);padding-top:2.4mm}
+.one .facts td{display:block;border:0;padding:0;font-size:11pt;line-height:1.4}
+.one .facts td:first-child{font-weight:700;font-size:12.4pt;margin-bottom:.6mm}
 /* Used when it saves a page. */
 .tight{font-size:10.1pt;line-height:1.48}
 .tight .head{margin-bottom:8mm;padding:11mm 18mm 10mm}
@@ -86,3 +142,12 @@ main img{max-width:100%;max-height:120mm;border-radius:2mm;display:block;margin:
 .tight .bars{row-gap:1.6mm;margin-bottom:4.5mm}
 main,.head,table,blockquote,.bars{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 [dir=rtl] .head svg{transform:scaleX(-1)}
+.tight.one main{gap:4mm}
+.tight.one h2,.tight.one .side h2{font-size:16pt;margin:0 0 1.6mm}
+.tight .tile{padding:5mm 5.5mm;gap:3mm}
+.tight .tile h2{margin:0}
+.tight.one .side p,.tight.one .side li,.tight .tile p,.tight .tile li{font-size:10.4pt}
+.tight .hero{min-height:88mm;padding-right:98mm}
+.tight .hero h1{font-size:31pt}
+.tight.one .lead h2{font-size:19pt}
+.tight.one .lead p,.tight .card p{font-size:10.6pt}

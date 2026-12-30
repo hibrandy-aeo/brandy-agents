@@ -23,3 +23,4 @@ src/bin/cua-driver*
 src/bin/llama-*
 src/bin/featcode*
 src/bin/uv*.exe
+src/command/

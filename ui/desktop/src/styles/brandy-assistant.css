@@ -1,0 +1,308 @@
+/* Buddy: the chat, and beside it what needs the user */
+.b-buddy {
+  position: relative;
+  display: flex;
+  height: 100%;
+  container-type: inline-size;
+}
+.b-buddy-chat {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+.b-buddy-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  height: 100%;
+  border-left: 1px solid var(--b-line);
+  background: var(--b-pane);
+}
+.b-buddy .b-side-btn {
+  display: none;
+}
+.b-buddy-paper {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(100%, 560px);
+  border-left: 1px solid var(--b-line);
+  background: var(--b-pane);
+}
+.b-buddy-paper[hidden] {
+  display: none;
+}
+@container (width < 760px) {
+  .b-buddy .b-side-btn {
+    display: grid;
+  }
+  .b-buddy-side {
+    display: none;
+  }
+  .b-buddy-side.b-peek {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: auto;
+    border-left: 0;
+  }
+}
+.b-buddy-runs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--b-dim);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.b-buddy-side section + section {
+  margin-top: 18px;
+}
+.b-buddy-side .b-day-h {
+  margin: 0 0 6px 8px;
+}
+.b-buddy-side .b-thread-t {
+  text-align: left;
+}
+.b-buddy-side .b-thread-b > .b-ic {
+  align-self: center;
+  color: var(--b-dim);
+}
+.b-pass {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 14px;
+  border: 1px solid var(--b-orange);
+  border-radius: 12px;
+}
+.b-pass b {
+  font-weight: 600;
+}
+.b-pass-text {
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.b-pass .b-act {
+  margin-top: 4px;
+}
+.b-buddy-none {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--b-line);
+  border-radius: 12px;
+  color: var(--b-dim);
+}
+.b-buddy-none b {
+  display: block;
+  color: var(--b-ink);
+  font-weight: 500;
+}
+.b-buddy-side .b-join {
+  margin-top: 14px;
+}
+.b-buddy-empty {
+  margin-top: 16px;
+  color: var(--b-dim);
+}
+.b-buddy-notes {
+  margin-top: 10px;
+}
+.b-buddy-notes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--b-line);
+}
+.b-buddy-notes span {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+  overflow-wrap: anywhere;
+}
+.b-buddy-side .b-setrows {
+  margin-bottom: 12px;
+}
+.b-buddy-side .b-setrows > li {
+  gap: 14px;
+}
+.b-buddy-side .b-model {
+  max-width: 150px;
+}
+.b-buddy-side .b-act {
+  margin-top: 16px;
+}
+.b-buddy-greet {
+  padding-top: 8vh;
+}
+
+/* before it is turned on */
+.b-meet {
+  overflow: auto;
+}
+.b-meet-in {
+  width: 100%;
+  max-width: 640px;
+  margin: auto;
+  padding: 40px 24px;
+}
+.b-meet-in .b-h1 {
+  margin: 16px 0 6px;
+  font-size: 38px;
+}
+.b-meet-does {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px 24px;
+  margin: 26px 0 30px;
+}
+.b-meet-does li {
+  display: flex;
+  gap: 12px;
+}
+.b-meet-does .b-ic {
+  flex: none;
+  margin-top: 2px;
+  color: var(--b-tlink);
+}
+.b-meet-does b {
+  font-weight: 500;
+}
+.b-meet-does p {
+  color: var(--b-dim);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.b-meet-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+.b-meet-ways button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: 2px 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--b-line);
+  border-radius: 12px;
+  text-align: left;
+}
+.b-meet-ways button:hover {
+  border-color: var(--b-strong);
+  background: var(--b-raise);
+}
+.b-meet-ways button.b-on {
+  border-color: var(--b-purple);
+  box-shadow: inset 0 0 0 1px var(--b-purple);
+}
+.b-meet-ways b {
+  font-weight: 500;
+}
+.b-meet-ways :is(span, p) {
+  grid-column: 2;
+  font-size: 14px;
+}
+.b-meet-ways p {
+  margin-top: 4px;
+  color: var(--b-dim);
+  line-height: 1.45;
+}
+.b-meet .b-note {
+  margin-top: 12px;
+}
+
+/* in the list of apps */
+.b-buddy-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 268px;
+  overflow: hidden;
+  border: 1px solid var(--b-line);
+  border-radius: 16px;
+  background: var(--b-box);
+}
+.b-buddy-card > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px 12px 24px 24px;
+}
+.b-buddy-card h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.b-buddy-card h3 small {
+  display: block;
+  margin-top: 4px;
+  color: var(--b-dim);
+  font-size: 14px;
+  font-weight: 400;
+}
+.b-buddy-card h3 small.b-needs::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--b-orange);
+}
+.b-buddy-card > div:first-child > p {
+  margin: 10px 0 20px;
+  color: var(--b-dim);
+}
+.b-buddy-card > div:first-child > button {
+  margin-top: auto;
+}
+.b-buddy-pic {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  padding: 20px 28px 20px 40px;
+  font-size: 14px;
+}
+.b-buddy-pic > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--b-purple);
+  opacity: 0.5;
+}
+.b-buddy-pic > p {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 330px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--b-line);
+  border-radius: 14px;
+  background: var(--b-pane);
+}
+.b-buddy-pic > .b-said {
+  justify-self: end;
+  border-color: transparent;
+  background: var(--b-lilac);
+  color: var(--b-onlilac);
+}
+.b-buddy-pic .b-face {
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 760px) {
+  .b-buddy-card {
+    grid-template-columns: 1fr;
+  }
+}

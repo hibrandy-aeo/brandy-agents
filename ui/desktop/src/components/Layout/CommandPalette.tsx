@@ -6,6 +6,7 @@ import { iconOf } from '../brandy/projects/icons';
 import { inLibrary, type LibraryItem } from '../brandy/library/items';
 import { useOpenItem } from '../brandy/library/useOpenItem';
 import { askForSchedule } from '../brandy/space/ask';
+import { GENERAL } from '../brandy/space/general';
 import { useHere } from '../brandy/space/here';
 import { toBrowser } from '../brandy/browser/browser';
 import { toTerminal } from '../brandy/terminal/terminals';
@@ -13,6 +14,8 @@ import { useMade, type MadeKind } from '../brandy/space/made';
 import { showTab, type PanelTab } from '../brandy/space/panel';
 import { useEveryThread } from '../brandy/threads/useThreads';
 import { useAgents } from '../brandy/useAgents';
+import { openApps } from '../brandy/apps/apps';
+import { BUDDY_PATH } from '../brandy/assistant';
 import { openGuide } from '../brandy/guide';
 import { writeToUs } from '../brandy/mail';
 import type { IconName } from '../brandy/marks';
@@ -47,6 +50,7 @@ const TABS: { tab: PanelTab; label: string; icon: IconName; words: string }[] = 
   { tab: 'threads', label: 'Threads', icon: 'threads', words: 'jobs history artifacts' },
   { tab: 'context', label: 'Context', icon: 'folder', words: 'files folders instructions pinned' },
   { tab: 'scheduled', label: 'Scheduled', icon: 'automations', words: 'automations calendar' },
+  { tab: 'reminders', label: 'Reminders', icon: 'bell', words: 'remind me later alarm' },
 ];
 
 const matches = (hit: Hit, query: string): boolean => {
@@ -88,7 +92,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
 
   const all = useMemo<Hit[]>(() => {
     const nameOf = ({ made: file, thread }: LibraryItem) =>
-      places.find(({ id }) => id === (file?.placeId ?? thread?.placeId))?.name;
+      places.find(({ id }) => id === (file?.placeId ?? thread?.placeId))?.name ?? GENERAL;
     const dark = resolvedTheme === 'dark';
     return [
       {
@@ -97,7 +101,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         kind: 'Action',
         mark: <Icon name="edit" />,
         words: 'start job thread',
-        go: () => navigate('/pair'),
+        go: () => navigate('/pair', { state: { general: true } }),
       },
       ...TABS.map(({ tab, label, icon, words }) => ({
         id: tab,
@@ -131,6 +135,30 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           navigate('/');
           void toBrowser();
         },
+      },
+      {
+        id: 'apps',
+        label: 'Apps and extensions',
+        kind: 'Page',
+        mark: <Icon name="devices" />,
+        words: 'chrome terminal vs code install buddy',
+        go: openApps,
+      },
+      {
+        id: 'buddy',
+        label: 'Buddy',
+        kind: 'Page',
+        mark: <Icon name="buddy" />,
+        words: 'assistant helper plan day decide',
+        go: () => navigate(BUDDY_PATH),
+      },
+      {
+        id: 'chats',
+        label: GENERAL,
+        kind: 'Page',
+        mark: <Icon name="chat" />,
+        words: 'no brand history',
+        go: () => navigate('/chats'),
       },
       ...[...WORK_PAGES, ...SETUP_PAGES].map((page) => ({
         id: page.path,

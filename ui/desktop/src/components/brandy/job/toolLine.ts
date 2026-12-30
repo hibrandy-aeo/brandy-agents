@@ -198,6 +198,12 @@ const KNOWN: Record<string, (args: Args) => ToolLine> = {
       `start a thread${quoted(said(a, 'title'))}`,
       `Started a thread${quoted(said(a, 'title'))}`
     ),
+  keep_note: (a) =>
+    line('memory', `keep this note: ${said(a, 'note')}`, `Kept a note: ${said(a, 'note')}`),
+  drop_note: () => line('memory', 'delete a note', 'Deleted a note'),
+  list_work: () => line('agents', 'look at your threads', 'Looked at your threads'),
+  read_work: () => line('agents', 'read a thread', 'Read a thread'),
+  tell_brandy: () => line('chat', 'pass this on to Brandy', 'Wrote a message for Brandy'),
   message_thread: () => line('talk', 'write to a thread', 'Wrote to a thread'),
   write_to_thread: (a) =>
     line('talk', `write to${quoted(said(a, 'thread'))}`, `Wrote to${quoted(said(a, 'thread'))}`),
@@ -222,6 +228,17 @@ const KNOWN: Record<string, (args: Args) => ToolLine> = {
       `delete the schedule${quoted(nameOnly(a))}`,
       `Deleted the schedule${quoted(nameOnly(a))}`
     ),
+  resolve_thread: (a) =>
+    line(
+      'check',
+      a.reopen ? 'reopen a thread' : 'resolve a thread',
+      a.reopen ? 'Reopened a thread' : 'Resolved a thread'
+    ),
+  set_reminder: (a) =>
+    a.remove
+      ? line('bell', 'remove a reminder', 'Removed a reminder')
+      : line('bell', 'set a reminder', a.reminder ? 'Changed a reminder' : 'Set a reminder'),
+  list_reminders: () => line('bell', 'look at the reminders', 'Looked at the reminders'),
   chatrecall: () => line('history', 'look through past jobs', 'Looked through past jobs'),
   remember: (a) =>
     line('memory', `remember this: ${said(a, 'text')}`, `Remembered: ${said(a, 'text')}`),
@@ -243,6 +260,7 @@ const KNOWN: Record<string, (args: Args) => ToolLine> = {
   xlsx_tool: (a) => office(a, 'a spreadsheet'),
   search_available_extensions: () => line('tools', 'look for a tool', 'Looked for a tool'),
   enable_tools: ready,
+  open_tools: ready,
   manage_extensions: () => line('tools', 'turn a tool on or off', 'Turned a tool on or off'),
   web_search: searched,
   search_web: searched,
@@ -288,6 +306,7 @@ const BROWSER: Record<string, (args: Args) => ToolLine> = {
 const OURS = new Set([
   'marketing',
   'threads',
+  'buddy',
   'search',
   'developer',
   'summon',

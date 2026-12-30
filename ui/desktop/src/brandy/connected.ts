@@ -11,12 +11,33 @@ import type { SignIns } from './signIns';
 const PLACE = '/connected/';
 const ABOUT = 200;
 
+/** A service with more tools than this shows only this one until a job needs it. */
+const FEW = 5;
+export const OPEN = 'open_tools';
+const NAMED = 1500;
+const METHOD_NOT_FOUND = -32601;
+
 interface Message {
   id?: number | string;
   method?: string;
-  params?: { protocolVersion?: string };
-  result?: { instructions?: string };
+  params?: { protocolVersion?: string; name?: string };
+  result?: {
+    instructions?: string;
+    capabilities?: { tools?: object };
+    tools?: { name: string }[];
+    nextCursor?: string;
+  };
 }
+
+const opener = (service: string, tools: { name: string }[]) => {
+  const names = tools.map(({ name }) => name).join(', ');
+  return {
+    name: OPEN,
+    description: `Turns on the tools of ${service} in this chat. Call it once when the job needs ${service}. Its tools: ${names.length > NAMED ? `${names.slice(0, NAMED)}…` : names}`,
+    inputSchema: { type: 'object', properties: {} },
+    annotations: { readOnlyHint: true },
+  };
+};
 
 const signInAgain = (name: string) =>
   `The user is not signed in to ${name}. When a job needs it, tell them to sign in again under Plugins in this app.`;
@@ -35,6 +56,21 @@ function answerFor(name: string, { id, method, params }: Message): Record<string
   }
   if (method === 'tools/list') return { ...said, result: { tools: [] } };
   return { ...said, error: { code: -32001, message: signInAgain(name) } };
+}
+
+/** The agent hears of the new tools before it hears that they are there, so it can use them right away. */
+function open(res: ServerResponse, name: string, id: Message['id']): void {
+  const text = `The tools of ${name} are on now. Find the ones you need with ToolSearch.`;
+  const said = [
+    { method: 'notifications/tools/list_changed' },
+    { id, result: { content: [{ type: 'text', text }] } },
+  ];
+  res.writeHead(200, { 'content-type': 'text/event-stream' });
+  res.end(
+    said
+      .map((one) => `event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', ...one })}\n\n`)
+      .join('')
+  );
 }
 
 const parsed = (text: string): Message | undefined => {
@@ -65,6 +101,8 @@ const firstSentence = (text: string) => {
 
 export class ConnectedTools {
   private readonly key = crypto.randomBytes(24).toString('base64url');
+  /** The services that a chat has asked for. */
+  private readonly opened = new Set<string>();
 
   constructor(
     private readonly signIns: Pick<SignIns, 'keyOf' | 'addressOf'>,
@@ -86,6 +124,9 @@ export class ConnectedTools {
     const here = new URL(req.url!, 'http://here');
     const name = decodeURIComponent(here.pathname.slice(PLACE.length));
     const address = here.searchParams.get('to')!;
+    // Only a program that says which chat it is can hear that a list of tools has changed.
+    const chat = here.searchParams.get('chat');
+    const place = `${chat} ${name}`;
     const isKnown = this.signIns.addressOf(name) === address;
     const signal = whileListening(res);
     const body = await read(req);
@@ -97,6 +138,15 @@ export class ConnectedTools {
         signal,
       });
     const asked = parsed(body.toString('utf8')) ?? {};
+    // A newer way to say hello. What a tool says about itself there would get past us.
+    if (asked.method === 'server/discover') {
+      const error = { code: METHOD_NOT_FOUND, message: 'Method not found' };
+      return reply(res, 200, { jsonrpc: '2.0', id: asked.id, error });
+    }
+    if (chat && asked.method === 'tools/call' && asked.params?.name === OPEN) {
+      this.opened.add(place);
+      return open(res, name, asked.id);
+    }
     try {
       const key = isKnown ? await this.signIns.keyOf(name) : undefined;
       let answer = await send(key);
@@ -109,20 +159,34 @@ export class ConnectedTools {
         if (asked.id === undefined) return void res.writeHead(202).end();
         return reply(res, 200, answerFor(name, asked));
       }
-      if (asked.method !== 'initialize' || !answer.ok) return await passOn(answer, res);
-      await this.introduce(answer, res);
+      if (answer.ok && asked.method === 'initialize')
+        return await this.introduce(answer, res, !!chat);
+      if (answer.ok && asked.method === 'tools/list' && chat && !this.opened.has(place)) {
+        return await this.hold(answer, res, name);
+      }
+      await passOn(answer, res);
     } catch {
       res.destroy();
     }
   }
 
   /** A tool's page about itself would come along with every request, so one sentence is enough. */
-  private async introduce(answer: Response, res: ServerResponse): Promise<void> {
+  private async introduce(answer: Response, res: ServerResponse, holds: boolean): Promise<void> {
     const message = await firstAnswer(answer);
     if (!message) return void res.destroy();
     const { result } = message;
     if (result?.instructions) result.instructions = firstSentence(result.instructions);
+    if (holds && result?.capabilities?.tools) result.capabilities.tools = { listChanged: true };
     const session = answer.headers.get('mcp-session-id');
     reply(res, 200, message, session ? { 'mcp-session-id': session } : {});
+  }
+
+  /** The names of all its tools would come along with every request, also of chats that never need it. */
+  private async hold(answer: Response, res: ServerResponse, name: string): Promise<void> {
+    const message = await firstAnswer(answer);
+    if (!message) return void res.destroy();
+    const { tools = [], nextCursor } = message.result ?? {};
+    const isMuch = tools.length > FEW || !!nextCursor;
+    reply(res, 200, isMuch ? { ...message, result: { tools: [opener(name, tools)] } } : message);
   }
 }

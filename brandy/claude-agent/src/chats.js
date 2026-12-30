@@ -24,7 +24,7 @@ export function addedPlugins(configDir) {
 }
 
 /** Our tools that one program answers for all chats. See `shared.js` of the marketing tools. */
-const SHARED = new Set(['marketing', 'lead', 'threads', 'chrome', 'memory']);
+const SHARED = new Set(['marketing', 'lead', 'threads', 'buddy', 'chrome', 'memory']);
 /** The engine leaves this in an address when it couldn't fill it in. */
 const PLACE = '${BRANDY_TOOLS_URL}/';
 const isOurs = (command) => /^brandy-tools(\.exe)?$/i.test(path.basename(String(command ?? '')));

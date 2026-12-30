@@ -20,6 +20,7 @@ import { RoomRing } from './brandy/job/RoomRing';
 import { ToolsSheet } from './brandy/job/ToolsSheet';
 import { useJobTools } from './brandy/job/useJobTools';
 import type { MenuItem } from './brandy/menu';
+import { BuddyModel } from './brandy/assistant/BuddyModel';
 import type { ChatPlace } from './brandy/space/place';
 import { MessageQueue, QueuedMessage } from './MessageQueue';
 import { detectInterruption } from '../utils/interruptionDetector';
@@ -1275,7 +1276,7 @@ export default function ChatInput({
       : null;
   const own: MenuItem[] = [
     {
-      heading: `For this ${place === 'lead' ? 'chat' : 'thread'}`,
+      heading: `For this ${place === 'thread' ? 'thread' : 'chat'}`,
       icon: 'folder',
       label: 'Working folder',
       hint: folderName(currentWorkingDir),
@@ -1466,7 +1467,10 @@ export default function ChatInput({
         <PermissionSwitch sessionId={sessionId} />
         <span className="b-grow" />
         {modelOfAgent}
-        {!opening && !modelOfAgent && (
+        {!opening && place === 'assistant' && (
+          <BuddyModel sessionId={sessionId} current={chosen} busy={busy} />
+        )}
+        {!opening && !modelOfAgent && place !== 'assistant' && (
           <ModelMenu
             sessionId={sessionId}
             alsoNew={place === 'lead'}

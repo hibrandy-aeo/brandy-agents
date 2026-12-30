@@ -19,15 +19,17 @@ td:first-child { width: 28% }
 </style>
 <main>
 <h1>Privacy note for Brandy Agents</h1>
-<p>Last changed on 29 December 2026.</p>
+<p>Last changed on 30 December 2026.</p>
 <p>Brandy Agents runs on your computer. Brandilite LLC, the company that makes it, does not receive your chats, files, brand notes, keys, saved logins or the sign-ins of your tools. The app has no usage tracking and no ads. A Brandy account is optional, and everything about it is under &quot;If you have a Brandy account&quot;.</p>
 <p>Text leaves your computer when you use something that is online: an AI service you chose, a web search, a website or a tool you connected. This note lists each case.</p>
 <h2>What stays on your computer</h2>
 <ul>
-<li><strong>Chats, threads, schedules, settings, brand notes and memory</strong> are in the app&#39;s own data folder. To see it, go to Settings, Advanced, &quot;Open the folder&quot;.</li>
+<li><strong>Chats, threads, schedules, reminders, settings, brand notes and memory</strong> are in the app&#39;s own data folder. So is what you do with a thread, such as pinning or resolving it. To see it, go to Settings, Advanced, &quot;Open the folder&quot;.</li>
+<li><strong>Buddy</strong>, the helping hand beside your main chat, is off until you turn it on. Its chat and its notes on what you like are in the same data folder, and you can read and delete the notes. If you run it with a model on this computer, what you write to it stays here. With an online model it goes to that service, like any other chat. Buddy looks for things that need you without any AI, and it is told to ask before it passes a job or a file on to Brandy. If Buddy runs on this computer and Brandy works online, the app itself asks you first, because the text would leave your computer.</li>
 <li><strong>Files the agents make</strong> are in the folder &quot;Brandy Agents&quot; in your user folder, unless you pick another one.</li>
 <li><strong>Saved logins, the ChatGPT sign-in and the sign-in of your Brandy account</strong> are encrypted with the protection that Windows gives each user, so only your Windows account on this computer can open them. The AI never sees a saved password. In the browser of the app, a saved login is filled in by the app itself, only on the website you saved it for. An agent has to ask you before it uses one there for the first time.</li>
 <li><strong>The browser beside your chat</strong> keeps what websites store there, such as cookies and sign-ins, in the app&#39;s own data folder, apart from Chrome and your other browsers. Cookies are encrypted with the protection of Windows too. It keeps no list of the pages you visited. &quot;Clear browser data&quot; in its menu deletes it.</li>
+<li><strong>The terminal command and the VS Code extension</strong> are on your computer only if you add them under &quot;Apps and extensions&quot;. They talk only to the app on this computer, not to the internet. Installing the terminal command adds its folder to the search path of your Windows account. You can remove both there again.</li>
 <li><strong>Keys and the sign-ins of your tools</strong> are encrypted the same way when you quit the app. While it runs, and after a crash until the next normal quit, they are in a plain file in the data folder that only your Windows account can open, because the engine reads them from there. So don&#39;t share that folder. Programs from Google, xAI and Anthropic keep their own sign-ins in their own way.</li>
 <li><strong>The app lock</strong> uses Windows Hello. Windows tells the app only yes or no. Your PIN, face or fingerprint never reaches it.</li>
 <li><strong>Logs</strong> of errors stay on your computer. We see them only if you send them to us.</li>
@@ -45,6 +47,11 @@ td:first-child { width: 28% }
 <td>An agent works with an online AI service</td>
 <td>Your message, the chat so far, your instructions and brand notes, and the files, pages and screenshots the agent works with</td>
 <td>The service you chose, for example OpenAI, Anthropic, Google, xAI or OpenRouter, under your own account or key</td>
+</tr>
+<tr>
+<td>You give a job in the terminal or in VS Code</td>
+<td>The same as in the app: your message and the text or files you add to it, see the first line</td>
+<td>The AI service you chose, or nobody with a model on this computer</td>
 </tr>
 <tr>
 <td>An agent works with a model on this computer</td>

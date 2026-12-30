@@ -5,6 +5,8 @@ import { errorMessage } from '../../../utils/conversionUtils';
 import { BrowserPanel } from '../browser/BrowserPanel';
 import { openInBrowser, useBrowser } from '../browser/browser';
 import { MoreMenu } from '../menu';
+import { useDue } from '../reminders/reminders';
+import { RemindersTab } from '../reminders/RemindersTab';
 import { TerminalTab } from '../terminal/TerminalTab';
 import { openTerminal, useTerminals } from '../terminal/terminals';
 import { useThreads } from '../threads/useThreads';
@@ -27,13 +29,17 @@ export function PanelTabs() {
   const terminals = useTerminals(placeId);
   const pages = useBrowser().tabs;
   const { threads, loading, error } = useThreads();
-  const waiting = threads.filter(({ group }) => group === 'waiting').length;
+  const counts: Partial<Record<PanelTab, number>> = {
+    threads: threads.filter(({ group }) => group === 'waiting').length,
+    reminders: useDue().length,
+  };
   const bar = useRef<HTMLDivElement>(null);
 
   const tabs: { id: PanelTab; label: string; icon: IconName }[] = [
     { id: 'threads', label: 'Threads', icon: 'threads' },
     { id: 'context', label: 'Context', icon: 'book' },
     { id: 'scheduled', label: 'Scheduled', icon: 'automations' },
+    { id: 'reminders', label: 'Reminders', icon: 'bell' },
     ...(pages.length > 0
       ? [{ id: 'browser' as const, label: 'Browser', icon: 'globe' as const }]
       : []),
@@ -107,9 +113,9 @@ export function PanelTabs() {
             >
               <Icon name={icon} className="b-s" />
               <span>{label}</span>
-              {id === 'threads' && waiting > 0 && (
-                <b className="b-count" aria-label={`${waiting} waiting for you`}>
-                  {waiting}
+              {!!counts[id] && (
+                <b className="b-count" aria-label={`${counts[id]} waiting for you`}>
+                  {counts[id]}
                 </b>
               )}
             </button>
@@ -141,6 +147,7 @@ export function PanelTabs() {
         {current === 'threads' && <ThreadsTab threads={threads} loading={loading} error={error} />}
         {current === 'context' && <ContextTab />}
         {current === 'scheduled' && <ScheduledTab />}
+        {current === 'reminders' && <RemindersTab />}
         {current === 'browser' && <BrowserPanel />}
         {view && <CustomTab key={view.id} view={view} />}
         {terminal && <TerminalTab key={terminal.id} terminal={terminal} />}

@@ -33,11 +33,16 @@ import { SignInHost } from './components/brandy/tools/signedOut';
 import { DownloadHost } from './components/brandy/models/DownloadHost';
 import { withChat, type OpenChat } from './components/brandy/space/openChats';
 import { ToTab } from './components/brandy/space/ToTab';
+import { thisRun } from './components/brandy/threads/leftOver';
 import { hasMail } from './components/brandy/threads/mail';
 import { keepMemoryFree } from './components/brandy/quiet';
 import { isWorking } from './components/brandy/threads/status';
+import { AppsHost } from './components/brandy/apps/AppsSheet';
+import { ReminderHost } from './components/brandy/reminders/ReminderHost';
 import { TeamHost } from './components/brandy/threads/TeamHost';
-import { readSpace, readThreadNotes } from './components/brandy/workflows/store';
+import { BUDDY_PATH } from './components/brandy/assistant/buddy';
+import { buddysChat, readSpace, readThreadNotes } from './components/brandy/workflows/store';
+import { OutsideHost } from './components/brandy/outside/OutsideHost';
 import { ErasedNote } from './components/brandy/settings/ErasedNote';
 import { UpdatedNote } from './components/brandy/updates/UpdatedNote';
 import { AppLayout } from './components/Layout/AppLayout';
@@ -62,6 +67,7 @@ import { PluginPage } from './components/brandy/plugins/PluginPage';
 import PluginsView from './components/brandy/plugins/PluginsView';
 import { ToPlugins } from './components/brandy/plugins/ToPlugins';
 import LibraryView from './components/brandy/library/LibraryView';
+import { GeneralChats } from './components/brandy/space/GeneralChats';
 import ProjectsView from './components/brandy/projects/ProjectsView';
 import { UploadPage } from './components/brandy/plugins/UploadPage';
 import StandaloneAppView from './components/apps/StandaloneAppView';
@@ -190,7 +196,7 @@ export function AppInner() {
   const { activeSessionId: activeLiveVoiceSessionId, stop: stopLiveVoice } = liveVoice;
 
   useEffect(() => {
-    const hasLiveVoiceEntryPoint = shown.pathname === '/' || shown.pathname === '/pair';
+    const hasLiveVoiceEntryPoint = ['/', '/pair', BUDDY_PATH].includes(shown.pathname);
     if (!hasLiveVoiceEntryPoint && activeLiveVoiceSessionId) {
       void stopLiveVoice();
     }
@@ -228,6 +234,8 @@ export function AppInner() {
           initialMessage?: UserInput;
         }>
       ).detail;
+      // Buddy's chat is open on its own page.
+      if (sessionId === buddysChat()) return;
 
       setActiveSessions((prev) =>
         withChat(prev, { sessionId, initialMessage }, (id) => isWorking(id) || hasMail(id))
@@ -276,13 +284,16 @@ export function AppInner() {
     Promise.all([acpListSessions(), readSpace(), readThreadNotes()])
       .then(([{ sessions }, { chats }, notes]) => {
         const mains = Object.values(chats);
+        const startedAt = parseInt(thisRun(), 36);
         const phantom = sessions.filter(
           (s) =>
             s.messageCount === 0 &&
             !s.userSetName &&
             !s.hasRecipe &&
             !mains.includes(s.id) &&
-            !notes[s.id]?.task
+            !notes[s.id]?.task &&
+            // Another window may have made it just now, for what its user is writing.
+            Date.parse(s.createdAt) < startedAt
         );
         for (const s of phantom) {
           acpDeleteSession(s.id).catch(() => {});
@@ -291,7 +302,7 @@ export function AppInner() {
       .catch(() => {});
   }, []);
 
-  const startThread = useEffectEvent(() => void navigate('/pair'));
+  const startThread = useEffectEvent(() => void navigate('/pair', { state: { general: true } }));
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -481,6 +492,9 @@ export function AppInner() {
                   />
                 }
               />
+              <Route path="chats" element={<GeneralChats />} />
+
+              <Route path="assistant" element={null} />
               <Route path="projects" element={<ProjectsView />} />
               <Route path="library" element={<LibraryView />} />
               <Route path="plugins" element={<PluginsView />} />
@@ -531,6 +545,9 @@ export default function App() {
             <WriteToUs />
             <LockHost />
             <TeamHost />
+            <ReminderHost />
+            <AppsHost />
+            <OutsideHost />
             <ErasedNote />
             <UpdatedNote />
           </HashRouter>

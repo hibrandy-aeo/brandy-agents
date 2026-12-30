@@ -28,6 +28,7 @@ describe('the tools of the app', () => {
     ['marketing', 'lead'],
     ['threads', 'threads'],
     ['memory', 'memory'],
+    ['buddy', 'buddy'],
     ['chrome', 'chrome'],
   ])('has every tool of %s (%s) at hand from the first step', (source, job) => {
     const names = toolsOf(job).map((tool) => `${source}__${tool}`);

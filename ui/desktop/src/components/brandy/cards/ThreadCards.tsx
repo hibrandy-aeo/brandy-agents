@@ -20,7 +20,7 @@ function ThreadCard({ thread }: { thread: ThreadLink }) {
         <span className="b-thread-t">
           <b>{note?.title || thread.title || 'Thread'}</b>
           <small>
-            {agent || 'Brandy'}
+            <em>{agent || 'Brandy'}</em>
             <span>{line}</span>
           </small>
         </span>

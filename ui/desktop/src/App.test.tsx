@@ -357,7 +357,7 @@ describe('App Component - Brand New State', () => {
 
     newChatHandler?.({} as any);
 
-    expect(mockNavigate).toHaveBeenCalledWith('/pair');
+    expect(mockNavigate).toHaveBeenCalledWith('/pair', { state: { general: true } });
   });
 
   it('keeps menu listeners stable across navigation and starts a new thread', async () => {
@@ -406,7 +406,7 @@ describe('App Component - Brand New State', () => {
     }
 
     ipc.emit('new-chat', {});
-    expect(navigate).toHaveBeenCalledExactlyOnceWith('/pair');
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/pair', { state: { general: true } });
     expect(acpChatSessionStore.getSnapshot('website')?.session?.working_dir).toBe(
       '/projects/website'
     );

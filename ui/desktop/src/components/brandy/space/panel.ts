@@ -1,7 +1,13 @@
 import { live } from '../live';
 
 export type PanelTab =
-  'threads' | 'context' | 'scheduled' | 'browser' | `view:${string}` | `term:${string}`;
+  | 'threads'
+  | 'context'
+  | 'scheduled'
+  | 'reminders'
+  | 'browser'
+  | `view:${string}`
+  | `term:${string}`;
 
 interface PanelState {
   open: boolean;

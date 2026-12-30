@@ -2,7 +2,7 @@
   "name": "brandy-agents",
   "productName": "Brandy Agents",
   "desktopName": "brandy-agents.desktop",
-  "version": "0.8.2",
+  "version": "0.8.4",
   "description": "Free, open source marketing agents that run on your own computer. Built on Goose.",
   "engines": {
     "node": "^24.22.3",

@@ -10,6 +10,7 @@ import {
   Bell,
   Blocks,
   BookOpen,
+  BotMessageSquare,
   Brain,
   CalendarDays,
   ChartColumn,
@@ -53,6 +54,7 @@ import {
   MicOff,
   Minimize2,
   Monitor,
+  MonitorSmartphone,
   Moon,
   Palette,
   PanelLeft,
@@ -99,6 +101,21 @@ const ring = { fill: 'none', stroke: 'currentColor' } as const;
 /** One bold mark per agent, drawn on a 24 grid. The empty name is Brandy, the manager. */
 const MARKS: Record<string, Mark> = {
   '': { tone: 'a', shape: <path d={SPARK} /> },
+  Buddy: {
+    tone: 'a',
+    shape: (
+      <>
+        <path
+          d="M4 10.5a8 7.5 0 1 1 5.2 7L4.8 19.6l1-4A7.4 7.4 0 0 1 4 10.5z"
+          {...ring}
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+        />
+        <circle cx="9.2" cy="10.2" r="1.5" />
+        <circle cx="14.8" cy="10.2" r="1.5" />
+      </>
+    ),
+  },
   'SEO Specialist': {
     tone: 'b',
     shape: (
@@ -243,12 +260,14 @@ export const ICONS = {
   mute: MicOff,
   screen: Scan,
   monitor: Monitor,
+  devices: MonitorSmartphone,
   slides: Presentation,
   speak: Volume2,
   mic: Mic,
   stop: Square,
   brand: Flag,
   memory: Brain,
+  buddy: BotMessageSquare,
   side: PanelRight,
   expand: Maximize2,
   shrink: Minimize2,

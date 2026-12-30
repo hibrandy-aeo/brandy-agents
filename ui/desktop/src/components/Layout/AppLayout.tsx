@@ -10,6 +10,9 @@ import {
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import type { LiveVoiceController } from '../../liveVoice/useLiveVoice';
 import { cn } from '../../utils';
+import { BuddyHost } from '../brandy/assistant/BuddyHost';
+import { BuddyPage } from '../brandy/assistant/BuddyPage';
+import { BUDDY_PATH } from '../brandy/assistant/buddy';
 import { AskHost } from '../brandy/AskHost';
 import { ReadyHost } from '../brandy/ReadyHost';
 import { useHere } from '../brandy/space/here';
@@ -66,6 +69,9 @@ function AppLayoutContent({ settings, ...props }: AppLayoutProps) {
   // Before the effects of the new page run, so that a sheet it opens right away stays.
   useLayoutEffect(closeSheets, [pathname, search]);
   const atWork = pathname === '/' || pathname === '/pair';
+  const atBuddy = pathname === BUDDY_PATH;
+  const metBuddy = useRef(false);
+  metBuddy.current ||= atBuddy;
   const { isNavExpanded, setIsNavExpanded, navWidth, setNavWidth } = useNavigationContext();
   const { finding, setFinding } = useFind();
   useTerminalKey();
@@ -93,13 +99,19 @@ function AppLayoutContent({ settings, ...props }: AppLayoutProps) {
           onPointerUp={() => (drag.current = null)}
         />
         <main className="b-pane">
-          <div className={cn('b-pane-in b-fresh', atWork && 'hidden')}>
+          <div className={cn('b-pane-in b-fresh', (atWork || atBuddy) && 'hidden')}>
             <Outlet />
           </div>
           {/* The chats stay mounted when the user looks at another page, so they keep working. */}
           <div className={atWork ? 'b-pane-in' : 'hidden'}>
             <Workspace shown={atWork} {...props} />
           </div>
+          {metBuddy.current && (
+            <div className={atBuddy ? 'b-pane-in' : 'hidden'}>
+              <BuddyPage shown={atBuddy} liveVoice={props.liveVoice} />
+            </div>
+          )}
+          <BuddyHost />
           <AskHost />
           <ReadyHost />
         </main>

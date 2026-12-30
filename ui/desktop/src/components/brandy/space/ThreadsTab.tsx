@@ -10,13 +10,17 @@ import { reloadSessions, useFoundSessions } from '../threads/sessions';
 import { STATES } from '../threads/StateMark';
 import type { ThreadGroup, ThreadItem } from '../threads/useThreads';
 import { Btn, Icon, IconBtn, Problem } from '../ui';
+import { useThreadNotes } from '../workflows/store';
 import { timeAgo } from '../workflows/text';
 import { useMadeHere } from './made';
 import { MadeFace } from './Preview';
+import { resolveThreads } from './threadMenu';
 import { ThreadRow } from './ThreadRow';
 import { useOpen } from './useOpen';
 
-const GROUPS: ThreadGroup[] = ['working', 'waiting', 'review', 'idle', 'resolved'];
+const GROUPS: ThreadGroup[] = ['waiting', 'working', 'review', 'idle', 'resolved'];
+/** What the user can put away in one go, because nothing in it goes on. */
+const TIDY = new Set<ThreadGroup>(['review', 'idle']);
 const FIRST = 15;
 const ON_STRIP = 20;
 const DAY = 86400000;
@@ -84,10 +88,12 @@ function Group({
   label,
   threads,
   folds,
+  tidy,
 }: {
   label: string;
   threads: ThreadItem[];
   folds: boolean;
+  tidy?: boolean;
 }) {
   const [folded, setFolded] = useState(folds);
   const [all, setAll] = useState(false);
@@ -95,16 +101,27 @@ function Group({
   const shown = all ? threads : threads.slice(0, FIRST);
   return (
     <section>
-      <button
-        type="button"
-        className="b-group-h"
-        aria-expanded={!folded}
-        onClick={() => setFolded(!folded)}
-      >
-        {label}
-        <small>{threads.length}</small>
-        <Icon name={folded ? 'right' : 'down'} className="b-s" />
-      </button>
+      <div className="b-group-row">
+        <button
+          type="button"
+          className="b-group-h"
+          aria-expanded={!folded}
+          onClick={() => setFolded(!folded)}
+        >
+          {label}
+          <small>{threads.length}</small>
+          <Icon name={folded ? 'right' : 'down'} className="b-s" />
+        </button>
+        {tidy && !folded && threads.length > 1 && (
+          <button
+            type="button"
+            className="b-link"
+            onClick={() => void resolveThreads(threads.map(({ id }) => id))}
+          >
+            Resolve all
+          </button>
+        )}
+      </div>
       {!folded && (
         <ul className="b-threads">
           {shown.map((thread) => (
@@ -144,12 +161,16 @@ export function ThreadsTab({
   threads,
   loading,
   error,
+  general,
 }: {
   threads: ThreadItem[];
   loading: boolean;
   error: string;
+  /** Chats that belong to no brand. */
+  general?: boolean;
 }) {
   const navigate = useNavigate();
+  const notes = useThreadNotes();
   const [query, setQuery] = useState('');
   const words = useDeferredValue(query.trim());
   const { found, error: searchError, search } = useFoundSessions(words);
@@ -165,6 +186,7 @@ export function ThreadsTab({
           .toLowerCase()
           .includes(words.toLowerCase()))
   );
+  const isPinned = ({ id, group }: ThreadItem) => !!notes[id]?.pinned && group !== 'resolved';
   const quiet = threads.length === 0 && !loading && !error;
 
   return (
@@ -174,8 +196,8 @@ export function ThreadsTab({
           <Icon name="search" />
           <input
             value={query}
-            placeholder="Search threads"
-            aria-label="Search threads"
+            placeholder={general ? 'Search chats' : 'Search threads'}
+            aria-label={general ? 'Search chats' : 'Search threads'}
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
@@ -197,8 +219,8 @@ export function ThreadsTab({
             { icon: 'folder', label: 'Open a saved thread', onSelect: () => void openSaved() },
           ]}
         />
-        <Btn icon="plus" onClick={() => navigate('/pair')}>
-          New thread
+        <Btn icon="plus" onClick={() => navigate('/pair', { state: { general } })}>
+          {general ? 'New chat' : 'New thread'}
         </Btn>
       </div>
 
@@ -208,24 +230,32 @@ export function ThreadsTab({
         </Problem>
       )}
 
-      {!words && source === 'all' && <Strip />}
+      {!words && source === 'all' && !general && <Strip />}
 
+      <Group
+        key={`pinned-${words ? 'found' : 'all'}`}
+        label="Pinned"
+        folds={false}
+        threads={matches.filter(isPinned)}
+      />
       {GROUPS.map((id) => (
         <Group
           key={`${id}-${words ? 'found' : 'all'}`}
           label={STATES[id]}
           folds={id === 'resolved' && !words}
-          threads={matches.filter(({ group }) => group === id)}
+          tidy={TIDY.has(id) && !words}
+          threads={matches.filter((thread) => thread.group === id && !isPinned(thread))}
         />
       ))}
 
       {quiet && (
         <div className="b-blank">
           <Icon name="threads" />
-          <b>No threads yet</b>
+          <b>{general ? 'No general chats yet' : 'No threads yet'}</b>
           <p>
-            Ask for something in the main chat. Brandy opens a thread for each part of the job and
-            gives it to the right agent.
+            {general
+              ? 'For everything that has nothing to do with a brand. These chats do not read the notes of your brands.'
+              : 'Ask for something in the main chat. Brandy opens a thread for each part of the job and gives it to the right agent.'}
           </p>
         </div>
       )}

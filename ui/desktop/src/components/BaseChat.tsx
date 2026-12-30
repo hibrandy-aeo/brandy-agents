@@ -38,10 +38,15 @@ import { agentLabel } from './brandy/workflows/compile';
 import { useSavedResults } from './brandy/job/useSavedResults';
 import { Btn, Face } from './brandy/ui';
 import { useHere } from './brandy/space/here';
+import { BuddyHead } from './brandy/assistant/BuddyHead';
+import { BuddyStart } from './brandy/assistant/BuddyStart';
+import { startOver } from './brandy/assistant/buddy';
 import { LeadHead } from './brandy/space/LeadHead';
+import { forgetOpening, openingOf } from './brandy/space/opening';
 import type { ChatPlace } from './brandy/space/place';
 import { setPaperOpen, useStageRoom } from './brandy/space/stage';
 import { ThreadHead } from './brandy/space/ThreadHead';
+import { DueReminders } from './brandy/reminders/DueReminders';
 import { useMail } from './brandy/threads/mail';
 import { lastAnswer } from './brandy/job/retry';
 import { isFromTeam } from './brandy/threads/role';
@@ -54,6 +59,7 @@ import { GO_ON, isLeftOver } from './brandy/threads/leftOver';
 import { WaitsForTurn } from './brandy/threads/WaitsForTurn';
 import { setMainChat, useThreadNotes } from './brandy/workflows/store';
 import {
+  createUserMessage,
   getTextAndImageContent,
   imageDataFromMessage,
   type ImageData,
@@ -265,12 +271,31 @@ export default function BaseChat({
     [session, updateSession]
   );
 
+  const [opened, setOpened] = useState(() => openingOf(sessionId));
+  const [typedBefore] = useState(opened?.typed ?? '');
+  const first = opened?.message ?? initialMessage;
+  /** Its first message is on the way to the engine, and on screen since the user sent it. */
+  const opening = !!first && messages.length === 0 && !sessionLoadError;
+  const shownMessages = useMemo(
+    () => (opening ? [createUserMessage(first.msg, first.images)] : messages),
+    [opening, first, messages]
+  );
+  useEffect(() => {
+    if (!opened || opening) return;
+    forgetOpening(sessionId);
+    setOpened(null);
+  }, [opened, opening, sessionId]);
+
   const recipe = session?.recipe as Recipe | null | undefined;
 
   useRole(sessionId, place, sessionLoaded);
   useMail(
     sessionId,
-    sessionLoaded && chatState === ChatState.Idle && !hasActiveRun && !acpRecovering,
+    sessionLoaded &&
+      chatState === ChatState.Idle &&
+      !hasActiveRun &&
+      !acpRecovering &&
+      !initialMessage,
     handleSubmit
   );
 
@@ -467,7 +492,7 @@ export default function BaseChat({
     const text = getTextAndImageContent(ask).textContent;
     void onMessageUpdate(ask.id!, text, 'edit', imageDataFromMessage(ask));
   }, [last, onMessageUpdate]);
-  const empty = sessionLoaded && messages.length === 0 && !busy;
+  const empty = sessionLoaded && messages.length === 0 && !busy && !opening;
 
   if (sessionLoadError) {
     return (
@@ -480,6 +505,8 @@ export default function BaseChat({
           </Btn>
           {place === 'lead' ? (
             <Btn onClick={() => void setMainChat(placeId, null)}>Start a new conversation</Btn>
+          ) : place === 'assistant' ? (
+            <Btn onClick={() => void startOver()}>Start a new conversation</Btn>
           ) : (
             <Btn onClick={() => navigate('/')}>Back to all threads</Btn>
           )}
@@ -492,12 +519,13 @@ export default function BaseChat({
     <div className="b-page b-runview">
       {place === 'lead' ? (
         <LeadHead session={session} messages={messages} />
+      ) : place === 'assistant' ? (
+        <BuddyHead session={session} messages={messages} />
       ) : (
         <ThreadHead
           session={session}
           title={run?.name}
           agent={run ? undefined : agent}
-          messages={messages}
           onSessionChange={updateSession}
         />
       )}
@@ -522,7 +550,8 @@ export default function BaseChat({
           data-drop-zone="true"
         >
           <div className="b-log-in">
-            {empty && !run && (
+            {empty && place === 'assistant' && <BuddyStart />}
+            {empty && !run && place !== 'assistant' && (
               <WaitsForTurn sessionId={sessionId}>
                 <div className="b-hello">
                   <Face agent={agent} className="b-lg" />
@@ -546,22 +575,22 @@ export default function BaseChat({
                 >
                   <div className="b-talk">
                     <MessageList
-                      messages={messages}
+                      messages={shownMessages}
                       agent={agent}
                       sessionId={sessionId}
                       toolCallNotifications={toolCallNotifications}
                       append={isSubagentSession ? undefined : appendToChat}
                       isUserMessage={isUserMessage}
-                      isStreamingMessage={busy && !reading}
+                      isStreamingMessage={(busy || opening) && !reading}
                       newSince={newSince}
                       onRenderingComplete={handleRenderingComplete}
                       onMessageUpdate={isSubagentSession ? undefined : onMessageUpdate}
                       submitElicitationResponse={submitElicitationResponse}
                     />
-                    {busy && !reading && (
+                    {(busy || opening) && !reading && (
                       <LiveLine
                         sessionId={sessionId}
-                        chatState={chatState}
+                        chatState={opening ? ChatState.Thinking : chatState}
                         messages={messages}
                         message={progressMessage}
                         writing={page.writing && isLong(page.document!.text)}
@@ -611,6 +640,8 @@ export default function BaseChat({
           />
         )}
 
+        {place === 'lead' && !busy && !opening && <DueReminders submit={appendToChat} />}
+
         <Question sessionId={sessionId} agent={agent} messages={messages} />
 
         {isSubagentSession ? (
@@ -632,13 +663,15 @@ export default function BaseChat({
             pauseQueueOnStop={pauseQueueOnStop}
             queueProcessingBlocked={queueProcessingBlocked || acpRecovering}
             commandHistory={commandHistory}
-            initialValue={initialPrompt}
+            initialValue={typedBefore || initialPrompt}
             placeholder={
               run
                 ? 'Ask for a change'
-                : messages.length > 0
-                  ? `Reply to ${agent || 'Brandy'}`
-                  : undefined
+                : shownMessages.length > 0
+                  ? `Reply to ${agent.includes(', ') ? 'the team' : agent || 'Brandy'}`
+                  : place === 'assistant'
+                    ? 'Ask Buddy'
+                    : undefined
             }
             totalTokens={tokenState?.totalTokens ?? session?.usage?.total_tokens ?? undefined}
             contextLimit={tokenState?.contextLimit}
